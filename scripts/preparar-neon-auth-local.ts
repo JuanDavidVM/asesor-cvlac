@@ -24,17 +24,26 @@ import { crearPool } from "@/server/db/connection";
 
 const HOSTS_LOCALES = new Set(["localhost", "127.0.0.1", "::1", "db", "postgres"]);
 
+/**
+ * Réplica de neon_auth."user" tal como la crea Managed Better Auth.
+ * Verificado el 2026-11-25 contra una rama real con Better Auth 1.7.12.
+ * Las columnas son camelCase y van entrecomilladas a propósito.
+ */
 const DDL = `
 create schema if not exists neon_auth;
 
 create table if not exists neon_auth."user" (
   id uuid primary key default gen_random_uuid(),
-  name text,
+  name text not null,
   email text not null unique,
-  email_verified boolean default false,
+  "emailVerified" boolean not null default false,
   image text,
-  created_at timestamptz default now(),
-  updated_at timestamptz default now()
+  "createdAt" timestamptz not null default current_timestamp,
+  "updatedAt" timestamptz not null default current_timestamp,
+  role text,
+  banned boolean,
+  "banReason" text,
+  "banExpires" timestamptz
 );
 `;
 

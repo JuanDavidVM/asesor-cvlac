@@ -36,6 +36,11 @@ Un único camino de código para PostgreSQL local y para Neon.
 - En Neon hay que usar la cadena de conexión del endpoint con `-pooler`. Cada
   invocación serverless abre su propio pool; el pooler de Neon es el que evita
   agotar las conexiones del cómputo.
+- Los parámetros `sslmode` y `channel_binding` de la cadena que entrega Neon se
+  retiran antes de pasarla a `pg`. `pg-connection-string` trata hoy
+  `sslmode=require` como `verify-full`, pero avisa de que en pg 9 adoptará la
+  semántica de libpq, más débil. La decisión de TLS queda en un único lugar:
+  `requiereTls`, con `rejectUnauthorized: true` para todo host remoto.
 
 Consecuencia aceptada: la aplicación queda en el runtime de Node, no en edge.
 Si más adelante se necesita edge, habrá que revisar esta decisión y las
@@ -69,14 +74,34 @@ sigue generando la clave foránea hacia `neon_auth.user(id)` pero ya no emite DD
 contra el esquema gestionado. Es decir, conservamos el tipado y la integridad
 referencial sin tocar lo que es de Neon.
 
-### 3. Emulación local de `neon_auth`
+### 3. Los nombres de columna de `neon_auth.user` son camelCase
+
+Verificado el 2026-11-25 contra una rama real con Better Auth 1.7.12:
+
+| Columna | Tipo | Nulo |
+|---|---|---|
+| `id` | uuid | no, `gen_random_uuid()` |
+| `name` | text | **no** |
+| `email` | text | no |
+| `"emailVerified"` | boolean | no |
+| `image` | text | sí |
+| `"createdAt"` | timestamptz | no |
+| `"updatedAt"` | timestamptz | no |
+| `role`, `banned`, `"banReason"`, `"banExpires"` | — | sí |
+
+Better Auth usa identificadores entrecomillados en camelCase, **no** snake_case.
+Como `drizzle.config.ts` fija `casing: "snake_case"`, los nombres de estas
+columnas van explícitos en `neon-auth.ts`; sin eso, Drizzle generaría
+`email_verified` y las consultas fallarían en ejecución, no en compilación.
+
+### 4. Emulación local de `neon_auth`
 
 `npm run db:auth-local` crea en PostgreSQL local la parte de `neon_auth.user`
 que usamos, para que el esquema local sea fiel al de Neon y las migraciones con
 claves foráneas se puedan aplicar. El script se niega a ejecutarse contra un
 host remoto.
 
-### 4. La sesión se consume a través de un puerto
+### 5. La sesión se consume a través de un puerto
 
 La identidad sigue siendo Managed Better Auth (`@neon/auth`). Pero las
 operaciones de servidor no llaman al SDK directamente: obtienen el identificador
