@@ -2,17 +2,58 @@
 
 Aplicación para que investigadores en Colombia organicen su trayectoria y preparen la información que ingresarán manualmente en CvLAC.
 
-**Estado del repositorio:** base web inicial. El plan describe las funcionalidades pendientes.
+**Estado del repositorio:** base web inicial e infraestructura de backend (PostgreSQL, Drizzle, migraciones y validación de entorno). Identidad, perfil y publicaciones pendientes. El plan describe el resto.
 
 ## Desarrollo local
 
-Con Node.js 22 y npm, ejecuta `npm install` y `npm run dev`. Abre http://localhost:3000. La portada inicial funciona sin credenciales. `npm run build` genera la aplicación para producción.
+Con Node.js 22 y npm:
+
+```
+npm install
+cp .env.example .env.local   # completa DATABASE_URL
+npm run dev                  # http://localhost:3000
+```
+
+La portada funciona sin credenciales. `npm run build` genera la aplicación para
+producción.
+
+### Base de datos
+
+`DATABASE_URL` admite una rama de Neon o un PostgreSQL local. Para trabajar en
+local sin credenciales de Neon:
+
+```
+createdb asesor_cvlac_dev
+createdb asesor_cvlac_test
+npm run db:auth-local            # emula neon_auth.user
+npm run db:auth-local -- --test
+npm run db:migrate
+npm run db:verify                # conexión, permisos y migraciones aplicadas
+```
+
+Las operaciones de identidad requieren una rama de Neon con Managed Better Auth
+habilitado. El detalle de entornos y el procedimiento de migración están en
+[Operación](docs/operacion.md).
+
+### Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Build de producción |
+| `npm run typecheck` | Comprobación de tipos |
+| `npm test` | Pruebas. Las de integración se omiten sin `TEST_DATABASE_URL` |
+| `npm run db:generate` | Genera el SQL de migración |
+| `npm run db:migrate` | Aplica migraciones pendientes |
+| `npm run db:verify` | Comprobación de salud de la base de datos |
+| `npm run db:auth-local` | Solo local: emula `neon_auth.user` |
 
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
 | [Arquitectura](docs/arquitectura.md) | Stack, módulos, datos y recorrido de una publicación |
+| [ADR-0002](docs/adr/0002-driver-postgresql-y-frontera-neon-auth.md) | Driver de PostgreSQL y frontera con el esquema `neon_auth` |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |
 | [Operación](docs/operacion.md) | Entornos, Neon, despliegue y recuperación |

@@ -1,0 +1,25 @@
+import "@/server/solo-servidor";
+
+/**
+ * Punto único de entrada del esquema de datos que gestionamos.
+ *
+ * `drizzle.config.ts` apunta a ESTA CARPETA. Todo lo que se exporte aquí entra
+ * en las migraciones generadas, y todo lo que se exporte aquí debe vivir en el
+ * esquema `public`.
+ *
+ * IMPORTANTE: `neon_auth` lo crea y lo mantiene Managed Better Auth. Su
+ * declaración vive en `src/server/db/neon-auth.ts`, a propósito FUERA de esta
+ * carpeta. Verificado en la Etapa 1.1: si se declara aquí dentro,
+ * `drizzle-kit generate` emite `CREATE SCHEMA "neon_auth"` y
+ * `CREATE TABLE "neon_auth"."user"` incluso con `schemaFilter: ['public']`, y
+ * aplicar eso contra una rama con auth habilitado rompe la identidad.
+ * Declarado fuera, las claves foráneas hacia `neon_auth.user(id)` sí se
+ * generan, que es justo lo que queremos.
+ *
+ * Tablas de dominio por etapa:
+ *  - Etapa 1.3: investigador (perfil; su id es el id del usuario de auth)
+ *  - Etapa 1.4: publicaciones e investigaciones
+ *  - Entrega 2: formación, proyectos, contribuciones y experiencia
+ */
+
+export {};
