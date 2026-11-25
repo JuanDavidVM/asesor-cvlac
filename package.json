@@ -17,9 +17,11 @@
     "db:check": "drizzle-kit check",
     "db:studio": "drizzle-kit studio",
     "db:verify": "tsx scripts/verificar-db.ts",
-    "db:auth-local": "tsx scripts/preparar-neon-auth-local.ts"
+    "db:auth-local": "tsx scripts/preparar-neon-auth-local.ts",
+    "auth:verificar": "tsx scripts/verificar-auth.ts"
   },
   "dependencies": {
+    "@neon/auth": "^0.8.2",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "pg": "^8.23.1",

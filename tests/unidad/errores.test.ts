@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   ErrorConflicto,
@@ -36,6 +36,13 @@ describe("taxonomía de errores", () => {
 });
 
 describe("aRespuestaError", () => {
+  // `aRespuestaError` registra en el servidor a propósito: es la mitad del
+  // contrato (registrar el detalle, no devolverlo). Interceptamos la salida
+  // para no ensuciar el informe de pruebas, y comprobamos que sí registra.
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
   it("conserva los errores por campo de una validación", () => {
     const respuesta = aRespuestaError(
       new ErrorValidacion("Revisa el formulario.", { titulo: ["Es obligatorio."] }),
@@ -55,6 +62,11 @@ describe("aRespuestaError", () => {
     expect(respuesta.codigo).toBe("ERROR_INTERNO");
     expect(respuesta.mensaje).not.toContain("publicacion");
     expect(respuesta.mensaje).not.toContain("relation");
+    // El detalle sí queda registrado en el servidor.
+    expect(console.error).toHaveBeenCalledWith(
+      "[error-no-controlado]",
+      expect.any(Error),
+    );
   });
 
   it("también neutraliza valores lanzados que no son Error", () => {

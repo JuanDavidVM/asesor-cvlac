@@ -47,6 +47,7 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | `npm run db:migrate` | Aplica migraciones pendientes |
 | `npm run db:verify` | Comprobación de salud de la base de datos |
 | `npm run db:auth-local` | Solo local: emula `neon_auth.user` |
+| `npm run auth:verificar` | Verifica los flujos reales de identidad contra Neon |
 
 ## Documentación
 
@@ -54,6 +55,7 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 |---|---|
 | [Arquitectura](docs/arquitectura.md) | Stack, módulos, datos y recorrido de una publicación |
 | [ADR-0002](docs/adr/0002-driver-postgresql-y-frontera-neon-auth.md) | Driver de PostgreSQL y frontera con el esquema `neon_auth` |
+| [Contratos de identidad](docs/contratos-identidad.md) | Operaciones de acceso, validaciones y errores para Frontend |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |
 | [Operación](docs/operacion.md) | Entornos, Neon, despliegue y recuperación |

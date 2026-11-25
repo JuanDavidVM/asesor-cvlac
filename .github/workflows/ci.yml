@@ -35,10 +35,14 @@ jobs:
         run: npm test
 
       - name: Build de producción
-        # DATABASE_URL no se usa en el build (no hay prerenderizado con datos),
-        # pero el esquema de entorno exige su formato si algún módulo la lee.
+        # Valores ficticios con el formato correcto. El build no se conecta a
+        # ningún servicio: la ruta de auth y el cliente de base de datos se
+        # inicializan de forma perezosa, en tiempo de peticion. Estas variables
+        # solo satisfacen al esquema de entorno si algún módulo lo evalúa.
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          NEON_AUTH_BASE_URL: https://ejemplo.invalid/auth
+          NEON_AUTH_COOKIE_SECRET: solo-para-ci-sin-valor-real-0123456789
         run: npm run build
 
       - name: Revisar migraciones
