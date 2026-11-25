@@ -79,3 +79,48 @@ ejecutamos, y `drizzle-kit` es dependencia de desarrollo: no entra en el bundle
 de producción. El arreglo automático propone bajar `drizzle-kit` a 0.18.1, un
 salto hacia atrás incompatible. Se acepta el aviso y se revisa cuando
 `drizzle-kit` actualice `esbuild`.
+
+## Proyecto Neon
+
+| Dato | Valor |
+|---|---|
+| Proyecto | `asesor-cvlac` (`mute-term-71911477`) |
+| Rama | `main` (por defecto) |
+| PostgreSQL | 17 |
+| Región | `aws-us-east-1` |
+| Base de datos | `neondb`, rol `neondb_owner` |
+| Identidad | Managed Better Auth (Better Auth 1.7.12), esquema `neon_auth` |
+
+Las cadenas de conexión y los secretos se leen de la consola de Neon y se
+guardan en `.env.local`. No se versionan.
+
+La región se eligió por ruta de red desde Colombia y por coincidir con la región
+por defecto de Vercel, para que la aplicación quede cerca de la base de datos.
+
+Mientras no haya datos reales, la rama `main` hace de entorno de desarrollo.
+Antes del piloto hay que crear una rama de revisión aparte, con datos ficticios,
+tal como define la tabla de entornos de este documento. Cada rama de Neon recibe
+su propio entorno de identidad aislado, de modo que tendrá su propia
+`NEON_AUTH_BASE_URL`.
+
+### Configuración de identidad
+
+| Ajuste | Valor | Nota |
+|---|---|---|
+| Email y contraseña | Habilitado, con registro abierto | HU-01 y HU-03 |
+| Proveedores OAuth | Ninguno | Google venía activo por defecto y se retiró: el backlog no lo pide |
+| Verificación de correo | Obligatoria, por código OTP | El proveedor de correo compartido de Neon **no admite enlaces de verificación**, solo códigos. Para enlaces con dominio propio hay que configurar SMTP propio |
+| Inicio automático tras verificar | Sí | |
+| Revocar sesiones al restablecer contraseña | Sí | Evita que una sesión robada sobreviva al cambio de clave |
+| `allow_localhost` | `true` | **Desactivar antes de producción** |
+| `trusted_origins` | Vacío | **Registrar la URL real de cada entorno antes del piloto** |
+
+El plugin de organizaciones viene activo por defecto y crea las tablas
+`organization`, `member` e `invitation` en `neon_auth`. No está en el alcance de
+las entregas 1 y 2; se deja como está porque no interfiere.
+
+### Correo de verificación
+
+El remitente compartido es `auth@mail.myneon.app`. Para el piloto conviene
+configurar un proveedor SMTP propio: mejora la entregabilidad y permite usar
+enlaces en vez de códigos.
