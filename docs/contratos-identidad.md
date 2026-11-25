@@ -58,7 +58,10 @@ Crea la cuenta. Neon envía un código de verificación al correo.
 
 - Éxito: `{ verificado: true }`. **Queda sesión abierta**, porque en Neon está
   activo el inicio automático tras verificar. No hay que pedir la contraseña.
-- `VALIDACION` con `errores.codigo` si el código es incorrecto o expiró.
+- `VALIDACION` con `errores.codigo` si el código es incorrecto o expiró. El
+  servicio usa el mismo código de error para ambos casos, así que el mensaje
+  es "El código no es válido o ya expiró. Solicita uno nuevo." No se puede
+  distinguir uno de otro en pantalla.
 
 ### `reenviarCodigoVerificacion({ correo })`
 
@@ -91,6 +94,8 @@ Crea la cuenta. Neon envía un código de verificación al correo.
 - Éxito: `{ restablecida: true }`. **Las sesiones anteriores quedan
   invalidadas**, así que hay que pedir iniciar sesión de nuevo.
 - `VALIDACION` con `errores.codigo` o `errores.contrasena`.
+- Si el servicio rechaza la contraseña por su propia política, llega en
+  `errores.contrasena` aunque haya pasado nuestra validación de longitud.
 
 ### `sesionActual()`
 

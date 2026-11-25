@@ -1,7 +1,7 @@
 "use server";
 
 import { obtenerAuth } from "@/server/auth/instancia";
-import { aErrorApp, type ErrorAuth } from "@/server/auth/errores";
+import { aErrorApp, type ContextoAuth, type ErrorAuth } from "@/server/auth/errores";
 import { obtenerCodigoCorreo } from "@/server/auth/email-otp";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import type { Sesion } from "@/server/auth/sesion";
@@ -31,9 +31,16 @@ import {
  * salen de aquí vienen de nuestra tabla de traducción, no del servicio remoto.
  */
 
-/** Lanza el error traducido si el SDK devolvió uno. */
-function fallarSi(error: ErrorAuth | null | undefined): void {
-  if (error) throw aErrorApp(error);
+/**
+ * Lanza el error traducido si el SDK devolvió uno.
+ *
+ * El `contexto` es obligatorio porque el servicio usa códigos genéricos:
+ * `validation_failed` llega tanto por un código OTP inválido como por
+ * cualquier otro fallo de validación, y solo la operación de origen permite
+ * distinguirlos.
+ */
+function fallarSi(error: ErrorAuth | null | undefined, contexto: ContextoAuth): void {
+  if (error) throw aErrorApp(error, contexto);
 }
 
 export async function registrar(
@@ -47,7 +54,7 @@ export async function registrar(
       password: datos.contrasena,
       name: datos.nombre,
     });
-    fallarSi(error);
+    fallarSi(error, "registro");
 
     // El proyecto tiene verificación obligatoria y envío automático al
     // registrarse, así que en este punto ya salió un código al correo.
@@ -67,7 +74,7 @@ export async function verificarCorreo(
       email: datos.correo,
       otp: datos.codigo,
     });
-    fallarSi(error);
+    fallarSi(error, "verificacion");
 
     // En Neon está activo `auto_sign_in_after_verification`, así que al
     // verificar queda sesión abierta.
@@ -87,7 +94,7 @@ export async function reenviarCodigoVerificacion(
       email: datos.correo,
       type: "email-verification",
     });
-    fallarSi(error);
+    fallarSi(error, "verificacion");
 
     return exito({ enviado: true as const });
   } catch (error) {
@@ -103,17 +110,20 @@ export async function iniciarSesion(entrada: unknown): Promise<Respuesta<{ sesio
       email: datos.correo,
       password: datos.contrasena,
     });
-    fallarSi(error);
+    fallarSi(error, "acceso");
 
     // Releemos la sesión desde el servidor en lugar de confiar en la respuesta
     // del inicio: así lo que devolvemos es lo que el servidor reconoce.
     const sesion = await fuenteDeSesionNeon.obtenerSesion();
     if (!sesion) {
-      throw aErrorApp({
-        message: "sesión ausente tras un inicio correcto",
-        status: 500,
-        code: "INTERNAL_ERROR",
-      });
+      throw aErrorApp(
+        {
+          message: "sesión ausente tras un inicio correcto",
+          status: 500,
+          code: "internal_error",
+        },
+        "acceso",
+      );
     }
 
     return exito({ sesion });
@@ -125,7 +135,7 @@ export async function iniciarSesion(entrada: unknown): Promise<Respuesta<{ sesio
 export async function cerrarSesion(): Promise<Respuesta<{ cerrada: true }>> {
   try {
     const { error } = await obtenerAuth().signOut();
-    fallarSi(error);
+    fallarSi(error, "generico");
     return exito({ cerrada: true as const });
   } catch (error) {
     return aRespuestaError(error);
@@ -175,7 +185,7 @@ export async function restablecerContrasena(
       otp: datos.codigo,
       password: datos.contrasena,
     });
-    fallarSi(error);
+    fallarSi(error, "restablecimiento");
 
     // En Neon está activo `revoke_sessions_on_password_reset`: las sesiones
     // anteriores quedan invalidadas, así que una sesión robada no sobrevive al

@@ -124,3 +124,33 @@ las entregas 1 y 2; se deja como está porque no interfiere.
 El remitente compartido es `auth@mail.myneon.app`. Para el piloto conviene
 configurar un proveedor SMTP propio: mejora la entregabilidad y permite usar
 enlaces en vez de códigos.
+
+### Vocabulario de errores del servicio de identidad
+
+Managed Better Auth **no** devuelve los códigos de Better Auth. Normaliza al
+vocabulario de Supabase Auth: `snake_case` minúsculo, el de `@supabase/auth-js`,
+que es dependencia de `@neon/auth`. La lista completa está en
+`node_modules/@supabase/auth-js/dist/module/lib/error-codes.d.ts`.
+
+Observado contra la rama `main` el 2026-11-25 con `npm run auth:verificar -- codigos`:
+
+| Situación provocada | Código | Estado |
+|---|---|---|
+| Inicio con cuenta inexistente | `invalid_credentials` | 401 |
+| Registro con correo mal formado | `email_address_invalid` | 400 |
+| Registro con contraseña corta | `weak_password` | 400 |
+| Verificación con código inválido | `validation_failed` | 400 |
+| Restablecimiento con código inválido | `validation_failed` | 400 |
+
+Dos cosas que conviene recordar:
+
+- La cuenta inexistente responde `invalid_credentials`, no `user_not_found`: el
+  propio servicio ya evita la enumeración de cuentas.
+- `validation_failed` es genérico y es lo que llega por un código OTP inválido,
+  así que no se puede decidir solo por el código. `aErrorApp` recibe el contexto
+  de la operación para desambiguarlo.
+
+Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo
+detecta: imprime el código real de cada fallo. El respaldo por estado HTTP de
+`src/server/auth/errores.ts` evita que un código desconocido se convierta en un
+error 500 mientras se actualiza la tabla.
