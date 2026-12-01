@@ -1,0 +1,206 @@
+"use server";
+
+import { obtenerAuth } from "@/server/auth/instancia";
+import { aErrorApp, type ContextoAuth, type ErrorAuth } from "@/server/auth/errores";
+import { obtenerCodigoCorreo } from "@/server/auth/email-otp";
+import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
+import type { Sesion } from "@/server/auth/sesion";
+import { aRespuestaError, exito, type Respuesta } from "@/server/errors";
+import { analizar } from "@/features/auth/analizar";
+import {
+  esquemaInicioSesion,
+  esquemaReenviarCodigo,
+  esquemaRegistro,
+  esquemaRestablecerContrasena,
+  esquemaSolicitarRestablecimiento,
+  esquemaVerificarCorreo,
+} from "@/features/auth/validaciones";
+
+/**
+ * Operaciones de identidad. Este archivo ES el contrato con el Frontend.
+ *
+ * Todas devuelven la misma forma: `{ ok: true, datos }` o
+ * `{ ok: false, codigo, mensaje, errores }`, con `errores` indexado por nombre
+ * de campo del formulario.
+ *
+ * Ninguna redirige: la navegación es responsabilidad del Frontend. Así estas
+ * operaciones se pueden llamar desde un formulario, desde una ruta o desde una
+ * prueba sin cambiar de comportamiento.
+ *
+ * Las contraseñas nunca se registran ni se devuelven. Los mensajes de error que
+ * salen de aquí vienen de nuestra tabla de traducción, no del servicio remoto.
+ */
+
+/**
+ * Lanza el error traducido si el SDK devolvió uno.
+ *
+ * El `contexto` es obligatorio porque el servicio usa códigos genéricos:
+ * `validation_failed` llega tanto por un código OTP inválido como por
+ * cualquier otro fallo de validación, y solo la operación de origen permite
+ * distinguirlos.
+ */
+function fallarSi(error: ErrorAuth | null | undefined, contexto: ContextoAuth): void {
+  if (error) throw aErrorApp(error, contexto);
+}
+
+export async function registrar(
+  entrada: unknown,
+): Promise<Respuesta<{ requiereVerificacion: true; correo: string }>> {
+  try {
+    const datos = analizar(esquemaRegistro, entrada);
+
+    const { error } = await obtenerAuth().signUp.email({
+      email: datos.correo,
+      password: datos.contrasena,
+      name: datos.nombre,
+    });
+    fallarSi(error, "registro");
+
+    // El proyecto tiene verificación obligatoria y envío automático al
+    // registrarse, así que en este punto ya salió un código al correo.
+    return exito({ requiereVerificacion: true as const, correo: datos.correo });
+  } catch (error) {
+    return aRespuestaError(error);
+  }
+}
+
+export async function verificarCorreo(
+  entrada: unknown,
+): Promise<Respuesta<{ verificado: true }>> {
+  try {
+    const datos = analizar(esquemaVerificarCorreo, entrada);
+
+    const { error } = await obtenerCodigoCorreo().verifyEmail({
+      email: datos.correo,
+      otp: datos.codigo,
+    });
+    fallarSi(error, "verificacion");
+
+    // En Neon está activo `auto_sign_in_after_verification`, así que al
+    // verificar queda sesión abierta.
+    return exito({ verificado: true as const });
+  } catch (error) {
+    return aRespuestaError(error);
+  }
+}
+
+export async function reenviarCodigoVerificacion(
+  entrada: unknown,
+): Promise<Respuesta<{ enviado: true }>> {
+  try {
+    const datos = analizar(esquemaReenviarCodigo, entrada);
+
+    const { error } = await obtenerCodigoCorreo().sendVerificationOtp({
+      email: datos.correo,
+      type: "email-verification",
+    });
+    fallarSi(error, "verificacion");
+
+    return exito({ enviado: true as const });
+  } catch (error) {
+    return aRespuestaError(error);
+  }
+}
+
+export async function iniciarSesion(entrada: unknown): Promise<Respuesta<{ sesion: Sesion }>> {
+  try {
+    const datos = analizar(esquemaInicioSesion, entrada);
+
+    const { error } = await obtenerAuth().signIn.email({
+      email: datos.correo,
+      password: datos.contrasena,
+    });
+    fallarSi(error, "acceso");
+
+    // Releemos la sesión desde el servidor en lugar de confiar en la respuesta
+    // del inicio: así lo que devolvemos es lo que el servidor reconoce.
+    const sesion = await fuenteDeSesionNeon.obtenerSesion();
+    if (!sesion) {
+      throw aErrorApp(
+        {
+          message: "sesión ausente tras un inicio correcto",
+          status: 500,
+          code: "internal_error",
+        },
+        "acceso",
+      );
+    }
+
+    return exito({ sesion });
+  } catch (error) {
+    return aRespuestaError(error);
+  }
+}
+
+export async function cerrarSesion(): Promise<Respuesta<{ cerrada: true }>> {
+  try {
+    const { error } = await obtenerAuth().signOut();
+    fallarSi(error, "generico");
+    return exito({ cerrada: true as const });
+  } catch (error) {
+    return aRespuestaError(error);
+  }
+}
+
+/**
+ * Solicita un código para restablecer la contraseña.
+ *
+ * SIEMPRE responde correctamente, exista o no la cuenta. Si distinguiéramos
+ * ambos casos, cualquiera podría comprobar qué correos están registrados.
+ * Los fallos reales se registran en el servidor.
+ */
+export async function solicitarRestablecimiento(
+  entrada: unknown,
+): Promise<Respuesta<{ enviado: true }>> {
+  try {
+    const datos = analizar(esquemaSolicitarRestablecimiento, entrada);
+
+    const { error } = await obtenerCodigoCorreo().sendVerificationOtp({
+      email: datos.correo,
+      type: "forget-password",
+    });
+
+    if (error) {
+      console.error(
+        `[auth] fallo al enviar código de restablecimiento: ${error.code ?? ""} ${error.message}`,
+      );
+    }
+
+    return exito({ enviado: true as const });
+  } catch (error) {
+    // Un error de validación sí se devuelve: el correo está mal escrito y eso
+    // no revela nada sobre qué cuentas existen.
+    return aRespuestaError(error);
+  }
+}
+
+export async function restablecerContrasena(
+  entrada: unknown,
+): Promise<Respuesta<{ restablecida: true }>> {
+  try {
+    const datos = analizar(esquemaRestablecerContrasena, entrada);
+
+    const { error } = await obtenerCodigoCorreo().resetPassword({
+      email: datos.correo,
+      otp: datos.codigo,
+      password: datos.contrasena,
+    });
+    fallarSi(error, "restablecimiento");
+
+    // En Neon está activo `revoke_sessions_on_password_reset`: las sesiones
+    // anteriores quedan invalidadas, así que una sesión robada no sobrevive al
+    // cambio de contraseña.
+    return exito({ restablecida: true as const });
+  } catch (error) {
+    return aRespuestaError(error);
+  }
+}
+
+/** Sesión actual, o `null`. Para que el Frontend pinte el estado de acceso. */
+export async function sesionActual(): Promise<Respuesta<{ sesion: Sesion | null }>> {
+  try {
+    return exito({ sesion: await fuenteDeSesionNeon.obtenerSesion() });
+  } catch (error) {
+    return aRespuestaError(error);
+  }
+}
