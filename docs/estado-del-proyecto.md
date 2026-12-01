@@ -1,0 +1,502 @@
+# Estado del proyecto — Asesor CvLAC
+
+Documento de contexto para retomar el desarrollo del Backend en una sesión
+nueva. Resume lo construido, las decisiones tomadas con su razón, los hallazgos
+que corrigieron suposiciones equivocadas, y lo que sigue.
+
+**Última actualización:** 2026-12-01
+**Rama de trabajo:** `feature/backend-database-setup`
+**Responsable:** B · Backend
+
+---
+
+## 1. El proyecto
+
+Aplicación web para que investigadores colombianos organicen su trayectoria
+académica, científica y profesional **antes** de ingresarla manualmente a CvLAC.
+No automatiza la publicación en CvLAC: prepara y ordena los registros, señala
+qué información falta, y permite marcar lo ya reportado.
+
+Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
+
+### Pila tecnológica
+
+| Capa | Elección |
+|---|---|
+| Aplicación | Next.js 16.4.6 (App Router, Turbopack), React 19 |
+| Lenguaje | TypeScript 5.9, modo estricto con `noUncheckedIndexedAccess` |
+| Base de datos | PostgreSQL 17 en Neon |
+| Driver | `pg` (node-postgres) 8.23 |
+| ORM | Drizzle 0.45.4 + drizzle-kit 0.31.11 |
+| Identidad | Neon Managed Better Auth vía `@neon/auth` 0.8.2 |
+| Validación | Zod 4.6 |
+| Pruebas | Vitest 5.1 |
+
+### Entregas
+
+- **Entrega 1:** cuenta, perfil y publicaciones (en curso)
+- **Entrega 2:** formación académica, proyectos, contribuciones, experiencia
+- **Entrega 3** (no planificada aún): evidencias, recordatorios
+
+---
+
+## 2. Estado por etapa
+
+| Etapa | Alcance | Estado |
+|---|---|---|
+| 0 | Base Next.js, documentación, backlog, ADR-0001 | Completada (previa) |
+| **1.1** | Infraestructura: PostgreSQL, Drizzle, entorno, migraciones | **Completada y verificada** |
+| **1.2** | Registro, verificación, acceso, cierre, recuperación, rutas privadas | **Completada; falta ver la salida del restablecimiento** |
+| **1.3** | Perfil del investigador | **Implementada, migración aplicada en Neon; falta probar con sesión real** |
+| 1.4 | Publicaciones e investigaciones (HU-02) | **Siguiente** |
+| 1.5 | Checklist de publicaciones (HU-10, primera versión) | Pendiente |
+| 1.6 | Seguridad y pruebas, incluido aislamiento entre dos cuentas | Pendiente |
+
+**Verificación actual:** 105 pruebas en verde (92 de unidad + 13 de integración),
+`tsc --noEmit` limpio, `next build` correcto.
+
+Sobre la 1.2: el flujo de registro, verificación por código, inicio automático,
+acceso y cierre de sesión se ejecutó contra Neon real y pasó entero. El
+restablecimiento de contraseña quedó sin confirmar por salida de terminal, pero
+la credencial de la cuenta en `neon_auth.account` se actualizó el 2026-11-25 a
+las 03:11 UTC, lo que es consistente con un restablecimiento correcto. Conviene
+pedir esa salida o volver a ejecutarlo para cerrarla formalmente.
+
+---
+
+## 3. Entorno
+
+### Neon
+
+| Dato | Valor |
+|---|---|
+| Proyecto | `asesor-cvlac` — ID `mute-term-71911477` |
+| Rama por defecto | `main` — ID `br-raspy-salad-bb4td0e2` |
+| Base de datos | `neondb`, rol `neondb_owner` |
+| Región | `aws-us-east-1` |
+| PostgreSQL | 17 |
+
+Región elegida por ruta de red desde Colombia y por coincidir con la región por
+defecto de Vercel, para que la aplicación quede cerca de la base de datos.
+
+Mientras no haya datos reales, `main` hace de entorno de desarrollo. Antes del
+piloto hay que crear una rama de revisión aparte. **Cada rama de Neon recibe su
+propio entorno de identidad aislado**, con su propia `NEON_AUTH_BASE_URL`.
+
+### Identidad: configuración aplicada
+
+| Ajuste | Valor |
+|---|---|
+| Email y contraseña | Habilitado, registro abierto |
+| Proveedores OAuth | Ninguno. Google venía activo por defecto y se retiró: el backlog no lo pide |
+| Verificación de correo | **Obligatoria, por código OTP** |
+| Inicio automático tras verificar | Sí |
+| Revocar sesiones al restablecer contraseña | Sí |
+| `allow_localhost` | `true` — **desactivar antes de producción** |
+| `trusted_origins` | Vacío — **registrar la URL real antes del piloto** |
+
+El proveedor de correo compartido de Neon (`auth@mail.myneon.app`) **no admite
+enlaces de verificación, solo códigos**. Esto condicionó el diseño: hay que usar
+los endpoints de OTP, no los del flujo por enlace. Para enlaces con dominio
+propio hace falta configurar SMTP propio, que conviene antes del piloto por
+entregabilidad.
+
+El plugin de organizaciones viene activo por defecto y crea `organization`,
+`member` e `invitation` en `neon_auth`. No está en el alcance de las entregas 1
+y 2; se deja porque no interfiere.
+
+### Variables de entorno
+
+Definidas en `.env.local`, que está en `.gitignore`. Referencia completa en
+`.env.example`.
+
+| Variable | Obligatoria | Uso |
+|---|---|---|
+| `DATABASE_URL` | Sí | Conexión. En Neon, endpoint con `-pooler` |
+| `TEST_DATABASE_URL` | No | Base de las pruebas de integración. **Distinta** de la anterior: las pruebas borran datos. Si falta, las de integración se omiten |
+| `NEON_AUTH_BASE_URL` | Desde 1.2 | URL del servicio de identidad de la rama |
+| `NEON_AUTH_COOKIE_SECRET` | Desde 1.2 | Firma de cookies. Mínimo 32 caracteres, distinto por entorno |
+| `APP_URL` | No | URL pública, para redirecciones. Por defecto `http://localhost:3000` |
+
+El esquema de `src/server/env.ts` valida al primer acceso y falla con el
+**nombre** de la variable inválida, nunca con su valor.
+
+### Entorno de la máquina de Juan
+
+Windows con PowerShell, repositorio en `C:\Users\.PC\asesor-cvlac`, Node 22.
+
+### Sesiones de Claude en la máquina de Juan
+
+Desde el 2026-12-01 se trabaja directamente en el repositorio local: hay ruta de
+red a Neon y no hacen falta parches. Las migraciones a Neon se aplican solo con
+aprobación de Juan sobre el SQL. Las pruebas de integración necesitan un
+PostgreSQL local y `TEST_DATABASE_URL`.
+
+---
+
+## 4. Decisiones arquitectónicas
+
+Las tres primeras están registradas en
+`docs/adr/0002-driver-postgresql-y-frontera-neon-auth.md`, aprobadas por Juan.
+
+### 4.1 Driver `pg`, un solo camino de código
+
+Se descartó `@neondatabase/serverless`. Razones:
+
+- `neon-http` **no soporta transacciones**, y las necesitamos para comprobar
+  propiedad y escribir de forma atómica en la misma operación.
+- `pg` corre igual contra PostgreSQL local y contra Neon, así que las pruebas de
+  integración y las pruebas obligatorias de aislamiento se ejecutan contra una
+  base real sin depender de credenciales de Neon.
+- Se descartó también la opción de dos drivers conmutables: duplica rutas de
+  código y deja una sin probar.
+
+Consecuencia aceptada: la aplicación queda en el runtime de Node, no en edge.
+
+Los parámetros `sslmode` y `channel_binding` se **retiran** de la cadena antes
+de pasarla a `pg`: `pg-connection-string` trata hoy `require` como
+`verify-full`, pero avisa de que en pg 9 adoptará la semántica de libpq, más
+débil. TLS queda decidido en un único lugar, `requiereTls`, con
+`rejectUnauthorized: true` para todo host remoto.
+
+### 4.2 `neon_auth` fuera de las migraciones
+
+Nuestras migraciones solo gestionan el esquema `public`. `neon_auth` lo crea y
+mantiene Managed Better Auth.
+
+**`schemaFilter: ['public']` no basta por sí solo.** La regla es de **ubicación
+de archivo**:
+
+- `src/server/db/schema/` — solo tablas de `public`. Es lo que lee `drizzle-kit`.
+- `src/server/db/neon-auth.ts` — declaración de `neon_auth.user`, a propósito
+  **fuera** de esa carpeta.
+
+Declarada fuera, drizzle-kit sigue generando las claves foráneas hacia
+`neon_auth.user(id)` pero ya no emite DDL contra el esquema gestionado.
+
+### 4.3 Puerto de sesión
+
+Las operaciones de negocio **no llaman al SDK de identidad directamente**:
+obtienen el identificador del investigador a través de `src/server/auth/sesion.ts`.
+Producción usa `fuenteDeSesionNeon`; las pruebas inyectan `fuenteDeSesionFija`.
+
+Motivo: Managed Better Auth es un servicio gestionado que exige una rama de Neon
+con auth habilitado, así que no se puede ejecutar en CI ni contra una base local.
+Sin este puerto, las pruebas obligatorias de aislamiento entre dos cuentas
+quedarían bloqueadas. Las reglas de propiedad viven en la capa de consultas, que
+es exactamente lo que esas pruebas deben demostrar.
+
+### 4.4 Sin middleware, a propósito
+
+Next 16 acepta `middleware.ts` y `proxy.ts`, y `@neon/auth` ofrece
+`auth.middleware()`. **No se usa.** Aporta redirección temprana y refresco de
+sesión, pero solo ve la cookie, así que no puede ser la frontera de seguridad.
+Además, configurar sus rutas públicas exigiría adivinar un mapa de rutas que el
+Frontend aún no tiene.
+
+La frontera real es server-side: el layout de `(privado)` más la comprobación
+que cada operación hace por su cuenta. Se puede añadir el middleware más
+adelante como capa adicional, **nunca como sustituto**.
+
+### 4.5 Política de contraseñas
+
+10 a 128 caracteres, **sin** exigir mayúsculas, números ni símbolos. Es la
+recomendación del NIST SP 800-63B: las reglas de composición empujan a
+contraseñas predecibles mientras que la longitud aporta más entropía real.
+
+Al **iniciar sesión** la contraseña solo se valida como no vacía: una cuenta
+creada con una política anterior debe poder entrar.
+
+---
+
+## 5. Hallazgos verificados contra la realidad
+
+Esta sección es la más valiosa del documento. Cada punto es una suposición que
+resultó falsa y se corrigió con evidencia, no con razonamiento.
+
+### 5.1 `schemaFilter` no protege el esquema gestionado
+
+Con `neon_auth.user` declarada dentro de `schema/`, `drizzle-kit generate` emitió
+
+```sql
+CREATE SCHEMA "neon_auth";
+CREATE TABLE "neon_auth"."user" (...);
+```
+
+a pesar del filtro. Aplicar eso contra una rama con auth habilitado rompe la
+identidad. Se detectó con una tabla desechable antes de que afectara a la 1.3.
+
+### 5.2 Las columnas de `neon_auth.user` son camelCase
+
+Verificado contra la rama real. **No** son snake_case:
+
+| Columna | Tipo | Nulo |
+|---|---|---|
+| `id` | uuid | no, `gen_random_uuid()` |
+| `name` | text | **no** |
+| `email` | text | no |
+| `"emailVerified"` | boolean | no |
+| `image` | text | sí |
+| `"createdAt"` | timestamptz | no |
+| `"updatedAt"` | timestamptz | no |
+| `role`, `banned`, `"banReason"`, `"banExpires"` | — | sí |
+
+Como `drizzle.config.ts` fija `casing: "snake_case"`, los nombres van explícitos
+en `neon-auth.ts`. Sin eso, Drizzle generaría `email_verified` y las consultas
+fallarían **en ejecución, no en compilación**.
+
+### 5.3 Neon normaliza los errores al vocabulario de Supabase Auth
+
+**No** devuelve los códigos de Better Auth. Usa `snake_case` minúsculo, el de
+`@supabase/auth-js` (dependencia de `@neon/auth`). Lista completa en
+`node_modules/@supabase/auth-js/dist/module/lib/error-codes.d.ts`.
+
+Observado contra la rama real:
+
+| Situación | Código | Estado |
+|---|---|---|
+| Inicio con cuenta inexistente | `invalid_credentials` | 401 |
+| Registro con correo mal formado | `email_address_invalid` | 400 |
+| Registro con contraseña corta | `weak_password` | 400 |
+| Verificación con código inválido | `validation_failed` | 400 |
+| Inicio sin verificar el correo | `email_not_confirmed` | **422** |
+
+Tres consecuencias:
+
+1. La primera tabla de traducción estaba **equivocada por completo**. Lo que
+   evitó errores 500 en cada fallo fue el **respaldo por estado HTTP**. Hay una
+   prueba con un comentario explícito de no quitarlo.
+2. La cuenta inexistente responde `invalid_credentials`, no `user_not_found`: el
+   servicio **ya evita la enumeración de cuentas** por su cuenta. Nuestras
+   medidas quedan como refuerzo, no como única barrera.
+3. `validation_failed` es genérico y es lo que llega por un OTP inválido, así que
+   no se puede decidir solo por el código. `aErrorApp` recibe un **contexto de
+   operación** (`registro`, `acceso`, `verificacion`, `restablecimiento`,
+   `generico`) para desambiguarlo. Sin eso, un error de registro pintaría "el
+   código no es válido" junto a un input que no existe.
+
+El código manda sobre el estado: `email_not_confirmed` con estado 422 produce
+`NO_AUTENTICADO`, no `VALIDACION`. Hay una prueba de esa precedencia, porque si
+el estado mandara, intentar entrar sin verificar pintaría un error de formulario
+en lugar de llevar a la pantalla del código.
+
+### 5.4 `auth.emailOtp` no tiene tipos en `@neon/auth` 0.8.2
+
+El servidor monta esos endpoints (verificado en `API_ENDPOINTS` del paquete) pero
+el tipo de cliente resuelve `auth.emailOtp` como `unknown`. Es un hueco en los
+tipos, no un endpoint ausente. Y son obligatorios, porque el proveedor de correo
+compartido no admite enlaces.
+
+El hueco está confinado en `src/server/auth/email-otp.ts`: interfaz mínima más
+comprobación en ejecución de que los métodos existen. Las formas de los cuerpos
+salen del código de `better-auth` 1.7.28, la dependencia real:
+
+```
+send-verification-otp   { email, type }
+verify-email            { email, otp }
+reset-password          { email, otp, password }
+```
+
+### 5.5 Falla cerrada, comprobado
+
+Con el servicio de identidad deliberadamente inalcanzable:
+
+```
+GET /panel  →  307  →  /acceso
+GET /       →  200
+[auth] no se pudo leer la sesión: NETWORK_DNS
+```
+
+Si Neon no responde, la petición se trata como **no autenticada** en lugar de
+concederse. El registro aparece dos veces porque layout y página comprueban cada
+uno por su cuenta.
+
+### 5.6 La longitud del código OTP no está en el paquete
+
+La decide Neon del lado servidor. Los códigos observados son de 6 dígitos, pero
+la validación acepta un rango de 4 a 10 a propósito: fijar 6 sería una suposición
+que rompería en silencio si Neon la cambia.
+
+### 5.7 `server-only` rompe scripts y pruebas
+
+`server-only` de React lanza un error en cualquier entorno que no sea React
+Server Components, así que rompería `drizzle-kit`, los scripts de migración y
+Vitest. Por eso hay dos guardas:
+
+- `src/server/solo-servidor.ts` — comprobación de `window`, funciona en Node.
+  La usan `env.ts`, `connection.ts` y `sesion.ts`.
+- `server-only` real — solo en `db/client.ts`, `auth/instancia.ts`,
+  `auth/fuente-neon.ts`, `auth/guardia.ts` y `auth/email-otp.ts`, que únicamente
+  importa la aplicación.
+
+Verificado: importar `db/client.ts` desde un componente de cliente rompe el build
+con código 1 y el mensaje `'server-only' cannot be imported from a Client
+Component module`.
+
+### 5.8 Las carpetas con guion bajo no se compilan
+
+`src/app/_prueba-guarda/` no apareció en el build: Next.js trata las carpetas con
+`_` como privadas y las excluye del enrutado. Útil saberlo al intentar probar algo.
+
+---
+
+## 6. Mapa del código
+
+```
+src/
+  app/
+    (privado)/              grupo de rutas: no aparece en la URL
+      layout.tsx            frontera de seguridad: exige sesión verificada
+      panel/page.tsx        recurso privado mínimo (marcador, Frontend lo reemplaza)
+    api/auth/[...path]/
+      route.ts              proxy HTTP de Managed Better Auth, init perezosa
+  features/
+    auth/
+      acciones.ts           8 Server Actions: ES el contrato con Frontend
+      validaciones.ts       esquemas Zod
+      analizar.ts           valida y agrupa errores por campo
+    perfil/
+      acciones.ts           2 Server Actions: contrato con Frontend
+      operaciones.ts        sesión y validación, dependencias inyectables
+      casos-de-uso.ts       leer y guardar, por { db, usuarioId }
+      validaciones.ts       esquema Zod
+      limites.ts            longitudes máximas
+  server/
+    solo-servidor.ts        guarda de módulo compatible con Node
+    env.ts                  validación de entorno, falla con el nombre
+    auth/
+      instancia.ts          createNeonAuth, singleton
+      sesion.ts             PUERTO DE SESIÓN
+      fuente-neon.ts        implementación de producción
+      guardia.ts            exigirSesionEnRuta para Server Components
+      errores.ts            traducción de códigos reales a la taxonomía
+      email-otp.ts          puerto tipado del hueco de tipos
+    db/
+      connection.ts         fábricas sin estado, usables en scripts y pruebas
+      client.ts             singleton de la aplicación
+      migrate.ts            ejecutor de migraciones
+      neon-auth.ts          declaración de neon_auth.user (FUERA de schema/)
+      schema/               solo tablas de public: investigador
+    errors/index.ts         taxonomía y forma única de respuesta
+
+scripts/
+  verificar-db.ts            salud de la base: conexión, DDL, neon_auth, migraciones
+  preparar-neon-auth-local.ts  emula neon_auth.user en local
+  verificar-auth.ts          ejercita los flujos reales contra Neon
+
+drizzle/migrations/          0000_perfil_investigador
+```
+
+### Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest. Sin `TEST_DATABASE_URL` omite las de integración |
+| `npm run db:verify` | Conexión, permisos DDL, estado de `neon_auth`, migraciones aplicadas |
+| `npm run db:generate` | Genera SQL de migración |
+| `npm run db:migrate` | Aplica migraciones pendientes. Idempotente |
+| `npm run db:check` | Revisa migraciones corruptas o en conflicto |
+| `npm run db:auth-local` | Solo local: emula `neon_auth.user`. `-- --test` para la base de pruebas |
+| `npm run auth:verificar` | Flujos reales de identidad. Subcomandos: `codigos`, `registrar`, `verificar`, `entrar`, `restablecer-pedir`, `restablecer` |
+
+---
+
+## 7. Contrato con Frontend
+
+Documentado en `docs/contratos-identidad.md`. Resumen:
+
+Toda operación devuelve `{ ok: true, datos }` o
+`{ ok: false, codigo, mensaje, errores }`, con `errores` indexado por **nombre de
+campo del formulario**. `mensaje` ya viene en español y apto para mostrar.
+Ninguna operación redirige: la navegación es del Frontend.
+
+Códigos: `VALIDACION` 422, `NO_AUTENTICADO` 401, `SIN_PERMISO` 403,
+`NO_ENCONTRADO` 404, `CONFLICTO` 409, `ERROR_INTERNO` 500/503.
+
+Operaciones disponibles: `registrar`, `verificarCorreo`,
+`reenviarCodigoVerificacion`, `iniciarSesion`, `cerrarSesion`,
+`solicitarRestablecimiento`, `restablecerContrasena`, `sesionActual`.
+
+Rutas que el Frontend debe implementar, porque el guardia redirige a ellas:
+`/acceso` y `/verificar-correo?correo=...`.
+
+### Reglas que el Frontend no debe romper
+
+- **No enviar el identificador del propietario** en formularios ni en la URL. El
+  servidor lo saca de la sesión y solo de ahí.
+- **No tratar el layout como única protección.** Protege lo que se pinta, no una
+  Server Action invocada directamente. Cada operación comprueba por su cuenta;
+  eso es deliberado.
+- **No mostrar el mensaje técnico de un error.** El detalle se queda en los
+  registros del servidor.
+- `solicitarRestablecimiento` **siempre** devuelve éxito, exista la cuenta o no.
+  La pantalla debe decir "si ese correo está registrado, te llegará un código",
+  nunca "no encontramos esa cuenta".
+- Al fallar el inicio de sesión, el mensaje es el mismo si el correo no existe o
+  si la contraseña está mal. No conviene matizarlo.
+
+---
+
+## 8. Reglas de trabajo
+
+Del prompt maestro y de ADR-0001:
+
+- Trunk-Based Development: `main` como rama principal, ramas cortas
+  `feature/*`, Pull Requests, Conventional Commits, CI en verde.
+- Trabajar por etapas. No desarrollar la Entrega 2 antes de cerrar la 1.
+- No declarar funcionalidades terminadas sin evidencia real de ejecución.
+- No ocultar errores de compilación ni pruebas fallidas.
+- Solicitar aprobación antes de cambios estructurales o decisiones
+  arquitectónicas no contempladas.
+- Toda operación privada comprueba sesión **y** propiedad del recurso.
+- Las migraciones van versionadas. Revisar el SQL generado antes de aplicarlo: solo
+  se admite `REFERENCES "neon_auth"."user"` en `investigador`. Con DDL sobre
+  `neon_auth`, **no aplicarlo**.
+- Nada de secretos en el repositorio.
+- Presentar informe al cerrar cada etapa, con el formato de la sección 27 del
+  prompt maestro.
+
+**Trampa de PowerShell:** nunca escribir marcadores con `<...>` en los comandos.
+`<` es el operador de redirección y la orden falla con "El operador '<' está
+reservado para uso futuro" antes de llegar al script.
+
+---
+
+## 9. Etapa 1.3 y lo que sigue
+
+Perfil en `public.investigador`: `titulo_profesional`, `area_investigacion`,
+`institucion` y `resumen`, todos opcionales. Contrato en
+[contratos-perfil.md](contratos-perfil.md). Aislamiento entre dos cuentas
+ficticias probado en `tests/integracion/perfil.test.ts`.
+
+La migración `0000_perfil_investigador` se aplicó en la rama `main` de Neon el
+2026-12-01 y la lectura se comprobó allí. Para cerrarla falta ejercitar las
+operaciones con una sesión real.
+
+La etapa 1.4 (publicaciones) debe apuntar a `investigador(id)`. Esa fila se crea
+al guardar el perfil, así que una cuenta puede no tenerla: la 1.4 debe crearla
+antes de insertar su primera publicación.
+
+### Antes de cerrar la Entrega 1
+
+- Etapa 1.6 exige pruebas con **dos cuentas ficticias**: A solo ve lo suyo, B
+  solo lo suyo, A no puede modificar registros de B, B no puede borrar los de A,
+  y las operaciones sin sesión se rechazan. El puerto de sesión existe
+  precisamente para que esto sea ejecutable.
+- Desactivar `allow_localhost` y registrar `trusted_origins` antes del piloto.
+- Considerar SMTP propio, para enlaces de verificación y mejor entregabilidad.
+
+---
+
+## 10. Pendientes y deuda conocida
+
+| Asunto | Detalle |
+|---|---|
+| Salida del restablecimiento | Nunca se vio en terminal. La evidencia en base de datos sugiere que funcionó |
+| `npm audit` | 4 avisos `moderate` en `esbuild`, transitivo de `drizzle-kit`, solo desarrollo. El arreglo automático baja drizzle-kit a 0.18.1, incompatible. Aceptado y documentado |
+| Middleware | Omitido a propósito. Reconsiderar cuando el Frontend tenga su mapa de rutas |
+| Rama de revisión en Neon | Crear antes del piloto, con su propia `NEON_AUTH_BASE_URL` |
+| Plugin de organizaciones | Activo por defecto en Neon, fuera de alcance. Sin efecto por ahora |
+| Tabla de errores | Vive de evidencia observada. Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo detecta |

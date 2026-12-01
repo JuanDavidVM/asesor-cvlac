@@ -43,8 +43,9 @@ falla con el **nombre** de la variable inválida, nunca con su valor.
 
 1. Cambiar el esquema en `src/server/db/schema/`.
 2. `npm run db:generate`.
-3. **Revisar el SQL generado.** Si menciona `neon_auth`, no aplicarlo: ese
-   esquema lo gestiona Managed Better Auth. Ver
+3. **Revisar el SQL generado.** Solo se admite `REFERENCES "neon_auth"."user"` en
+   la clave foránea de `investigador`. Si hay `CREATE`, `ALTER` o `DROP` sobre
+   `neon_auth`, no aplicarlo: ese esquema lo gestiona Managed Better Auth. Ver
    [ADR-0002](adr/0002-driver-postgresql-y-frontera-neon-auth.md).
 4. `npm run db:migrate` en la rama de revisión de Neon.
 5. `npm run db:verify` para comprobar integridad.
@@ -67,6 +68,9 @@ npm run db:migrate
 npm run db:verify
 npm test
 ```
+
+Las pruebas del perfil aplican ellas mismas las migraciones a la base de
+`TEST_DATABASE_URL` y se niegan a correr contra un host remoto.
 
 Las operaciones de identidad sí requieren una rama de Neon con Managed Better
 Auth habilitado: es un servicio gestionado y no tiene equivalente local.

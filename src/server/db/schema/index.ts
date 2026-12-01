@@ -22,4 +22,4 @@ import "@/server/solo-servidor";
  *  - Entrega 2: formación, proyectos, contribuciones y experiencia
  */
 
-export {};
+export * from "./investigador";

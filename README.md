@@ -2,7 +2,7 @@
 
 Aplicación para que investigadores en Colombia organicen su trayectoria y preparen la información que ingresarán manualmente en CvLAC.
 
-**Estado del repositorio:** base web inicial e infraestructura de backend (PostgreSQL, Drizzle, migraciones y validación de entorno). Identidad, perfil y publicaciones pendientes. El plan describe el resto.
+**Estado del repositorio:** base web, infraestructura de datos, identidad y perfil del investigador en el backend. Publicaciones, checklist y pantallas pendientes. El plan describe el resto.
 
 ## Desarrollo local
 
@@ -53,9 +53,11 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 
 | Documento | Contenido |
 |---|---|
+| [Estado del proyecto](docs/estado-del-proyecto.md) | Contexto completo: qué está hecho, decisiones, hallazgos y qué sigue |
 | [Arquitectura](docs/arquitectura.md) | Stack, módulos, datos y recorrido de una publicación |
 | [ADR-0002](docs/adr/0002-driver-postgresql-y-frontera-neon-auth.md) | Driver de PostgreSQL y frontera con el esquema `neon_auth` |
 | [Contratos de identidad](docs/contratos-identidad.md) | Operaciones de acceso, validaciones y errores para Frontend |
+| [Contrato de perfil](docs/contratos-perfil.md) | Consultar y actualizar el perfil: campos, validaciones y errores |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |
 | [Operación](docs/operacion.md) | Entornos, Neon, despliegue y recuperación |

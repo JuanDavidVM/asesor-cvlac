@@ -14,8 +14,10 @@ dentro, `drizzle-kit generate` emite `CREATE SCHEMA "neon_auth"` y
 aplicar esa migración rompe la identidad. Ver
 [ADR-0002](docs/adr/0002-driver-postgresql-y-frontera-neon-auth.md).
 
-Revisar el SQL de toda migración generada antes de aplicarla. Si menciona
-`neon_auth`, no aplicarla.
+Revisar el SQL de toda migración generada antes de aplicarla. La única mención
+admitida de `neon_auth` es `REFERENCES "neon_auth"."user"` en la clave foránea de
+`public.investigador`. Si hay cualquier `CREATE`, `ALTER` o `DROP` sobre ese
+esquema, no aplicarla. Las demás tablas apuntan a `investigador(id)`.
 
 No importar `src/server/db/client.ts` desde componentes de cliente: lleva la
 guarda `server-only` y rompe el build a propósito. Scripts y pruebas usan

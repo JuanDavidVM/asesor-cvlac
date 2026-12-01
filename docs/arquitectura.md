@@ -53,8 +53,9 @@ Managed Better Auth crea y mantiene las tablas de identidad en el esquema
 `neon_auth`, dentro de la misma base de datos. El repositorio **no versiona ni
 modifica** ese esquema: nuestras migraciones solo tocan `public`.
 
-Nuestras tablas sí apuntan al propietario mediante una clave foránea hacia
-`neon_auth.user(id)`. El `id` de esa tabla es el mismo valor que la reclamación
+Solo `public.investigador` cruza la frontera, con una clave foránea hacia
+`neon_auth.user(id)`; su `id` es ese mismo valor. Las demás tablas de dominio
+apuntan a `investigador(id)`. El nombre y el correo no se duplican. El `id` de `neon_auth.user` es el mismo valor que la reclamación
 `sub` del JWT de sesión, así que sirve como identificador de propietario real
 sin necesidad de sincronizar nada.
 

@@ -74,6 +74,12 @@ sigue generando la clave foránea hacia `neon_auth.user(id)` pero ya no emite DD
 contra el esquema gestionado. Es decir, conservamos el tipado y la integridad
 referencial sin tocar lo que es de Neon.
 
+Precisión de la Etapa 1.3: esa clave foránea aparece en la migración como
+`REFERENCES "neon_auth"."user"`, y es la única mención admitida del esquema. Solo
+la lleva `public.investigador`. Cualquier `CREATE`, `ALTER` o `DROP` sobre
+`neon_auth` sigue prohibido. En Neon, la tabla es del rol `neon_auth` y
+`neondb_owner` tiene permiso `REFERENCES` sobre ella (verificado el 2026-12-01).
+
 ### 3. Los nombres de columna de `neon_auth.user` son camelCase
 
 Verificado el 2026-11-25 contra una rama real con Better Auth 1.7.12:
