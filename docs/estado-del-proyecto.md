@@ -5,7 +5,7 @@ nueva. Resume lo construido, las decisiones tomadas con su razón, los hallazgos
 que corrigieron suposiciones equivocadas, y lo que sigue.
 
 **Última actualización:** 2026-12-02
-**Rama de trabajo:** `feature/trayecta-app`
+**Rama de trabajo:** `feature/trayecta-portada` (PR #15; incluye la de `feature/trayecta-app`, PR #14)
 **Responsable:** B · Backend
 
 ---
@@ -34,26 +34,27 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 
 ### Entregas
 
-- **Entrega 1:** cuenta, perfil y publicaciones (en curso)
-- **Entrega 2:** formación académica, proyectos, contribuciones, experiencia
-- **Entrega 3** (no planificada aún): evidencias, recordatorios
-
----
+- **Entrega 1:** cuenta, perfil y publicaciones. Hecha.
+- **Entrega 2:** formación, proyectos, contribuciones y experiencia. Hecha por catálogo de tipos ([ADR-0005](adr/0005-catalogo-de-tipos-y-estado-calculado.md)).
+- **Entrega 3:** evidencias, recordatorios, Excel, trayectoria y copia a CvLAC. Hecha en local.
+- **Entrega 4 (piloto):** aplicar `0001_trayectoria` en Neon, probar con sesión real, vista GrupLAC.
 
 ## 2. Estado por etapa
 
 | Etapa | Alcance | Estado |
 |---|---|---|
-| 0 | Base Next.js, documentación, backlog, ADR-0001 | Completada (previa) |
-| **1.1** | Infraestructura: PostgreSQL, Drizzle, entorno, migraciones | **Completada y verificada** |
-| **1.2** | Registro, verificación, acceso, cierre, recuperación, rutas privadas | **Completada; falta ver la salida del restablecimiento** |
-| **1.3** | Perfil del investigador | **Implementada, migración aplicada en Neon; falta probar con sesión real** |
-| 1.4 | Publicaciones e investigaciones (HU-02) | **Siguiente** |
-| 1.5 | Checklist de publicaciones (HU-10, primera versión) | Pendiente |
-| 1.6 | Seguridad y pruebas, incluido aislamiento entre dos cuentas | Pendiente |
+| 0 | Base Next.js, documentación, backlog, ADR-0001 | Completada |
+| 1.1 | Infraestructura: PostgreSQL, Drizzle, entorno, migraciones | Completada y verificada |
+| 1.2 | Registro, verificación, acceso, cierre, recuperación, rutas privadas | Completada; falta ver la salida del restablecimiento |
+| 1.3 | Perfil del investigador | Implementada, migración aplicada en Neon |
+| 1.4 | Registros con catálogo de tipos (HU-02, HU-04 a HU-08) | **Implementada en local** |
+| 1.5 | Checklist y estado calculado (HU-10) | **Implementada en local** |
+| 1.6 | Aislamiento entre dos cuentas | **Pruebas de integración en verde** |
+| 3 | Evidencias, recordatorios, Excel, trayectoria, copiar a CvLAC, portada | **Implementada en local** |
+| Piloto | `0001_trayectoria` en Neon, sesión real, GrupLAC | **Pendiente: aprobación de la migración** |
 
-**Verificación actual:** 105 pruebas en verde (92 de unidad + 13 de integración),
-`tsc --noEmit` limpio, `next build` correcto.
+**Verificación actual:** 147 pruebas en verde (121 de unidad + 26 de integración),
+`tsc --noEmit` limpio, `next build` correcto con 22 rutas.
 
 Sobre la 1.2: el flujo de registro, verificación por código, inicio automático,
 acceso y cierre de sesión se ejecutó contra Neon real y pasó entero. El
@@ -70,6 +71,8 @@ pedir esa salida o volver a ejecutarlo para cerrarla formalmente.
 - Pantallas privadas: Inicio, Registros, Nuevo registro, Importar, Evidencias, Recordatorios, Mi trayectoria, Copiar a CvLAC, Guía, Perfil. Públicas: Crear cuenta, Verificar correo, Recuperar contraseña. `/` redirige según la sesión.
 - **Migración `0001_trayectoria` pendiente de aprobación de Juan antes de aplicarse en Neon.** Sin ella las pantallas privadas fallan contra Neon.
 - Pendiente: tarjeta del grupo GrupLAC (requiere tabla y migración nuevas).
+- Portada pública de la maqueta en `/` para quien no tiene sesión (`src/app/_portada`).
+- Documentación completa: [requisitos](requisitos.md), [proceso](proceso-de-desarrollo.md), [arquitectura](arquitectura.md), [pantallas](pantallas-y-navegacion.md), [contratos](contratos-trayectoria.md), [pruebas](pruebas.md) y ADR 0003 a 0005.
 - Verificación: `tsc` limpio, 147 pruebas en verde, `next build` con 22 rutas.
 
 ---
@@ -355,11 +358,20 @@ Component module`.
 ```
 src/
   app/
+    page.tsx                entrada: portada sin sesión, inicio con sesión
+    _portada/               portada pública (de la maqueta)
+    (publico)/              acceso, crear-cuenta, verificar-correo, recuperar
     (privado)/              grupo de rutas: no aparece en la URL
       layout.tsx            frontera de seguridad: exige sesión verificada
-      panel/page.tsx        recurso privado mínimo (marcador, Frontend lo reemplaza)
+      cabecera.tsx          pestañas, Ctrl K y menú de cuenta
+      inicio, registros, importar, evidencias, recordatorios,
+      trayectoria, copiar, guia, perfil
+      panel/page.tsx        redirige a /inicio
     api/auth/[...path]/
       route.ts              proxy HTTP de Managed Better Auth, init perezosa
+    api/evidencias/         subida (POST) y descarga (GET /{id})
+    api/registros/          exportar y plantilla en .xlsx
+  components/ui.tsx         piezas compartidas de interfaz
   features/
     auth/
       acciones.ts           8 Server Actions: ES el contrato con Frontend
@@ -371,6 +383,11 @@ src/
       casos-de-uso.ts       leer y guardar, por { db, usuarioId }
       validaciones.ts       esquema Zod
       limites.ts            longitudes máximas
+    registros/              catálogo de 26 tipos, checklist, estado, CRUD, importación
+    evidencias/             soportes en bytea, firma de bytes, cierre de recordatorios
+    recordatorios/          crear, posponer, completar, reabrir
+    excel/                  lector y escritor propios de .xlsx y .csv
+    comun/contexto.ts       dependencias y contexto { db, usuarioId }
   server/
     solo-servidor.ts        guarda de módulo compatible con Node
     env.ts                  validación de entorno, falla con el nombre
@@ -386,7 +403,7 @@ src/
       client.ts             singleton de la aplicación
       migrate.ts            ejecutor de migraciones
       neon-auth.ts          declaración de neon_auth.user (FUERA de schema/)
-      schema/               solo tablas de public: investigador
+      schema/               solo tablas de public: investigador, registro, evidencia, recordatorio
     errors/index.ts         taxonomía y forma única de respuesta
 
 scripts/
@@ -394,7 +411,7 @@ scripts/
   preparar-neon-auth-local.ts  emula neon_auth.user en local
   verificar-auth.ts          ejercita los flujos reales contra Neon
 
-drizzle/migrations/          0000_perfil_investigador
+drizzle/migrations/          0000_perfil_investigador, 0001_trayectoria (pendiente en Neon)
 ```
 
 ### Comandos
@@ -474,7 +491,17 @@ reservado para uso futuro" antes de llegar al script.
 
 ---
 
-## 9. Etapa 1.3 y lo que sigue
+## 9. Lo que sigue
+
+1. Juan revisa y aprueba `drizzle/migrations/0001_trayectoria.sql`; se aplica en
+   Neon con `npm run db:migrate` y se comprueba con `npm run db:verify`.
+2. Recorrido completo con sesión real en Neon y dos cuentas.
+3. Vínculo de contribuciones con un proyecto propio (HU-06).
+4. Vista del grupo GrupLAC (HU-16): tabla y migración nuevas.
+5. Antes del piloto: desactivar `allow_localhost`, registrar `trusted_origins`,
+   crear rama de revisión en Neon.
+
+### Etapa 1.3 (histórico)
 
 Perfil en `public.investigador`: `titulo_profesional`, `area_investigacion`,
 `institucion` y `resumen`, todos opcionales. Contrato en
@@ -485,9 +512,9 @@ La migración `0000_perfil_investigador` se aplicó en la rama `main` de Neon el
 2026-12-01 y la lectura se comprobó allí. Para cerrarla falta ejercitar las
 operaciones con una sesión real.
 
-La etapa 1.4 (publicaciones) debe apuntar a `investigador(id)`. Esa fila se crea
-al guardar el perfil, así que una cuenta puede no tenerla: la 1.4 debe crearla
-antes de insertar su primera publicación.
+Las tablas de la trayectoria apuntan a `investigador(id)`. Como esa fila se crea
+al guardar el perfil, los casos de uso la crean (`asegurarInvestigador`) antes
+de insertar el primer registro o evidencia.
 
 ### Antes de cerrar la Entrega 1
 
@@ -509,4 +536,7 @@ antes de insertar su primera publicación.
 | Middleware | Omitido a propósito. Reconsiderar cuando el Frontend tenga su mapa de rutas |
 | Rama de revisión en Neon | Crear antes del piloto, con su propia `NEON_AUTH_BASE_URL` |
 | Plugin de organizaciones | Activo por defecto en Neon, fuera de alcance. Sin efecto por ahora |
+| Migración `0001_trayectoria` | Escrita y probada en local. No aplicada en Neon hasta su aprobación |
+| Ruleset de GitHub | Una rama publicada no acepta más pushes; cada cambio posterior necesita rama y PR nuevos |
+| Pruebas de interfaz | Los recorridos de pantalla son manuales |
 | Tabla de errores | Vive de evidencia observada. Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo detecta |
