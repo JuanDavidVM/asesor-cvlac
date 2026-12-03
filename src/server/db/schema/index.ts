@@ -18,8 +18,9 @@ import "@/server/solo-servidor";
  *
  * Tablas de dominio por etapa:
  *  - Etapa 1.3: investigador (perfil; su id es el id del usuario de auth)
- *  - Etapa 1.4: publicaciones e investigaciones
- *  - Entrega 2: formación, proyectos, contribuciones y experiencia
+ *  - Trayectoria: registro (publicaciones, productos y perfil CvLAC en un
+ *    catálogo de tipos), evidencia y recordatorio
  */
 
 export * from "./investigador";
+export * from "./trayectoria";
