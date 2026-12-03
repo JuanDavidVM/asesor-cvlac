@@ -4,8 +4,8 @@ Documento de contexto para retomar el desarrollo del Backend en una sesión
 nueva. Resume lo construido, las decisiones tomadas con su razón, los hallazgos
 que corrigieron suposiciones equivocadas, y lo que sigue.
 
-**Última actualización:** 2026-12-01
-**Rama de trabajo:** `feature/backend-database-setup`
+**Última actualización:** 2026-12-02
+**Rama de trabajo:** `feature/trayecta-app`
 **Responsable:** B · Backend
 
 ---
@@ -61,6 +61,16 @@ restablecimiento de contraseña quedó sin confirmar por salida de terminal, per
 la credencial de la cuenta en `neon_auth.account` se actualizó el 2026-11-25 a
 las 03:11 UTC, lo que es consistente con un restablecimiento correcto. Conviene
 pedir esa salida o volver a ejecutarlo para cerrarla formalmente.
+
+### Actualización 2026-12-02 — app Trayecta (`feature/trayecta-app`)
+
+- Registros de trayectoria (catálogo por familia y tipo, checklist de campos faltantes, estados pendiente/preparado/reportado/actualizar).
+- Evidencias (subida, vista previa `?ver=1`, vínculo con registro) y recordatorios (vencidos, hoy, próximos; se cierran solos al subir el soporte).
+- Excel: exportar registros, plantilla e importación con mapeo de columnas en el navegador (`importarRegistros` por lotes de 200).
+- Pantallas privadas: Inicio, Registros, Nuevo registro, Importar, Evidencias, Recordatorios, Mi trayectoria, Copiar a CvLAC, Guía, Perfil. Públicas: Crear cuenta, Verificar correo, Recuperar contraseña. `/` redirige según la sesión.
+- **Migración `0001_trayectoria` pendiente de aprobación de Juan antes de aplicarse en Neon.** Sin ella las pantallas privadas fallan contra Neon.
+- Pendiente: tarjeta del grupo GrupLAC (requiere tabla y migración nuevas).
+- Verificación: `tsc` limpio, 147 pruebas en verde, `next build` con 22 rutas.
 
 ---
 
