@@ -1,0 +1,154 @@
+import "@/server/solo-servidor";
+
+import { and, desc, eq, getTableColumns, sql } from "drizzle-orm";
+
+import {
+  evaluarChecklist,
+  resumirChecklist,
+  type Checklist,
+  type ResumenChecklist,
+} from "@/features/publicaciones/checklist";
+import type { DatosPublicacion } from "@/features/publicaciones/validaciones";
+import { esViolacionClaveForanea } from "@/server/db/errores";
+import { investigador, publicacion } from "@/server/db/schema";
+import { ErrorNoEncontrado } from "@/server/errors";
+import type { Contexto } from "@/server/operacion";
+
+/** El propietario no sale al navegador. */
+const { propietarioId: _propietario, ...columnas } = getTableColumns(publicacion);
+
+type Fila = Omit<typeof publicacion.$inferSelect, "propietarioId">;
+
+/** Lo que recibe el Frontend: la fila sin propietario, con su checklist calculado. */
+export type Publicacion = Fila & { checklist: Checklist };
+
+const conChecklist = (fila: Fila): Publicacion => ({ ...fila, checklist: evaluarChecklist(fila) });
+
+const NO_EXISTE = "La publicación no existe.";
+
+/** Toda consulta por id pasa por aquí: lo ajeno es indistinguible de lo inexistente. */
+const propia = (usuarioId: string, id: string) =>
+  and(eq(publicacion.id, id), eq(publicacion.propietarioId, usuarioId));
+
+export async function listarPublicaciones({ db, usuarioId }: Contexto): Promise<{
+  publicaciones: Publicacion[];
+  resumen: ResumenChecklist;
+}> {
+  const filas = await db
+    .select(columnas)
+    .from(publicacion)
+    .where(eq(publicacion.propietarioId, usuarioId))
+    .orderBy(
+      desc(publicacion.anio),
+      sql`${publicacion.mes} desc nulls last`,
+      desc(publicacion.creadoEn),
+      publicacion.id,
+    );
+  const publicaciones = filas.map(conChecklist);
+  return { publicaciones, resumen: resumirChecklist(publicaciones.map((p) => p.checklist)) };
+}
+
+export async function leerPublicacion({ db, usuarioId }: Contexto, id: string): Promise<Publicacion> {
+  const [fila] = await db.select(columnas).from(publicacion).where(propia(usuarioId, id));
+  if (!fila) throw new ErrorNoEncontrado(NO_EXISTE);
+  return conChecklist(fila);
+}
+
+/**
+ * Crea la publicación. La fila de `investigador` nace al guardar el perfil, así
+ * que una cuenta puede no tenerla: se asegura en la misma transacción.
+ */
+export async function crearPublicacion(
+  { db, usuarioId }: Contexto,
+  datos: DatosPublicacion,
+): Promise<Publicacion> {
+  try {
+    return await db.transaction(async (tx) => {
+      await tx.insert(investigador).values({ id: usuarioId }).onConflictDoNothing();
+      const [fila] = await tx
+        .insert(publicacion)
+        .values({ ...aFila(datos), propietarioId: usuarioId })
+        .returning(columnas);
+      if (!fila) throw new Error("La inserción no devolvió la publicación.");
+      return conChecklist(fila);
+    });
+  } catch (error) {
+    // La cuenta se borró mientras su sesión seguía abierta.
+    if (esViolacionClaveForanea(error)) throw new ErrorNoEncontrado("La cuenta no existe.");
+    throw error;
+  }
+}
+
+/**
+ * Reemplaza el contenido completo. Propiedad y escritura, en una sola sentencia.
+ * La marca de reportado se conserva: es una decisión aparte de la persona.
+ */
+export async function actualizarPublicacion(
+  { db, usuarioId }: Contexto,
+  id: string,
+  datos: DatosPublicacion,
+): Promise<Publicacion> {
+  const [fila] = await db
+    .update(publicacion)
+    .set({ ...aFila(datos), actualizadoEn: sql`now()` })
+    .where(propia(usuarioId, id))
+    .returning(columnas);
+  if (!fila) throw new ErrorNoEncontrado(NO_EXISTE);
+  return conChecklist(fila);
+}
+
+/**
+ * Marca o desmarca como reportada en CvLAC. Volver a marcar conserva la fecha
+ * original. No cambia `actualizadoEn`, que se refiere al contenido.
+ */
+export async function marcarReportada(
+  { db, usuarioId }: Contexto,
+  id: string,
+  reportada: boolean,
+): Promise<Publicacion> {
+  const [fila] = await db
+    .update(publicacion)
+    .set({ reportadoEn: reportada ? sql`coalesce(${publicacion.reportadoEn}, now())` : null })
+    .where(propia(usuarioId, id))
+    .returning(columnas);
+  if (!fila) throw new ErrorNoEncontrado(NO_EXISTE);
+  return conChecklist(fila);
+}
+
+export async function borrarPublicacion({ db, usuarioId }: Contexto, id: string): Promise<void> {
+  const borradas = await db
+    .delete(publicacion)
+    .where(propia(usuarioId, id))
+    .returning({ id: publicacion.id });
+  if (borradas.length === 0) throw new ErrorNoEncontrado(NO_EXISTE);
+}
+
+/**
+ * Fila completa con `null` en lo que el tipo no usa. Drizzle omite los
+ * `undefined`, así que sin esto cambiar de tipo dejaría datos del anterior. Los
+ * campos se enumeran para que ninguna clave extra llegue a `id` o al propietario.
+ */
+function aFila(datos: DatosPublicacion) {
+  const d: Partial<Fila> = datos;
+  return {
+    tipo: datos.tipo,
+    titulo: datos.titulo,
+    anio: datos.anio,
+    mes: datos.mes,
+    autores: d.autores ?? null,
+    doi: d.doi ?? null,
+    url: d.url ?? null,
+    descripcion: d.descripcion ?? null,
+    revista: d.revista ?? null,
+    issn: d.issn ?? null,
+    volumen: d.volumen ?? null,
+    numero: d.numero ?? null,
+    paginas: d.paginas ?? null,
+    editorial: d.editorial ?? null,
+    isbn: d.isbn ?? null,
+    libro: d.libro ?? null,
+    evento: d.evento ?? null,
+    institucion: d.institucion ?? null,
+    ciudad: d.ciudad ?? null,
+  };
+}

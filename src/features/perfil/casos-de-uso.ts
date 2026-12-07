@@ -1,18 +1,13 @@
 import "@/server/solo-servidor";
 
-import { DrizzleQueryError, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import type { DatosPerfil } from "@/features/perfil/validaciones";
-import type { BaseDeDatos } from "@/server/db/connection";
+import { esViolacionClaveForanea } from "@/server/db/errores";
 import { usuarioAuth } from "@/server/db/neon-auth";
 import { investigador } from "@/server/db/schema";
 import { ErrorNoEncontrado } from "@/server/errors";
-
-/** `usuarioId` viene siempre del puerto de sesión, nunca del navegador. */
-export interface ContextoPerfil {
-  db: BaseDeDatos;
-  usuarioId: string;
-}
+import type { Contexto } from "@/server/operacion";
 
 export interface Perfil {
   nombre: string;
@@ -26,13 +21,12 @@ export interface Perfil {
 }
 
 const CUENTA_INEXISTENTE = "La cuenta no existe.";
-const VIOLACION_CLAVE_FORANEA = "23503";
 
 /**
  * Perfil del propietario. No escribe: si aún no hay fila en `investigador`,
  * devuelve los campos en `null`.
  */
-export async function leerPerfil({ db, usuarioId }: ContextoPerfil): Promise<Perfil> {
+export async function leerPerfil({ db, usuarioId }: Contexto): Promise<Perfil> {
   const [fila] = await db
     .select({
       nombre: usuarioAuth.nombre,
@@ -58,7 +52,7 @@ export async function leerPerfil({ db, usuarioId }: ContextoPerfil): Promise<Per
  * extra pueda llegar a `id`. Drizzle omite los `undefined` al actualizar.
  */
 export async function guardarPerfil(
-  { db, usuarioId }: ContextoPerfil,
+  { db, usuarioId }: Contexto,
   datos: DatosPerfil,
 ): Promise<Perfil> {
   const campos = {
@@ -78,16 +72,11 @@ export async function guardarPerfil(
       });
   } catch (error) {
     // La cuenta se borró mientras su sesión seguía abierta.
-    if (codigoPostgres(error) === VIOLACION_CLAVE_FORANEA) {
+    if (esViolacionClaveForanea(error)) {
       throw new ErrorNoEncontrado(CUENTA_INEXISTENTE);
     }
     throw error;
   }
 
   return leerPerfil({ db, usuarioId });
-}
-
-function codigoPostgres(error: unknown): unknown {
-  const causa: unknown = error instanceof DrizzleQueryError ? error.cause : error;
-  return causa && typeof causa === "object" && "code" in causa ? causa.code : undefined;
 }

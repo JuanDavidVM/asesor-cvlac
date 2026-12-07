@@ -1,14 +1,11 @@
 "use server";
 
 import type { Perfil } from "@/features/perfil/casos-de-uso";
-import {
-  ejecutarActualizarPerfil,
-  ejecutarConsultarPerfil,
-  type DependenciasPerfil,
-} from "@/features/perfil/operaciones";
+import { ejecutarActualizarPerfil, ejecutarConsultarPerfil } from "@/features/perfil/operaciones";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import { obtenerDb } from "@/server/db/client";
 import type { Respuesta } from "@/server/errors";
+import type { Dependencias } from "@/server/operacion";
 
 /**
  * Operaciones del perfil. Este archivo ES el contrato con el Frontend.
@@ -16,7 +13,7 @@ import type { Respuesta } from "@/server/errors";
  * Ninguna recibe el identificador del propietario ni las dependencias: todo
  * parámetro de una Server Action lo controla el navegador.
  */
-const dependencias: DependenciasPerfil = { fuente: fuenteDeSesionNeon, obtenerDb };
+const dependencias: Dependencias = { fuente: fuenteDeSesionNeon, obtenerDb };
 
 export async function consultarPerfil(): Promise<Respuesta<{ perfil: Perfil }>> {
   return ejecutarConsultarPerfil(dependencias);

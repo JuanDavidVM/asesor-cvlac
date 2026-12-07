@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { textoOpcional } from "@/features/comun/texto";
 import {
   MAXIMO_AREA_INVESTIGACION,
   MAXIMO_INSTITUCION,
@@ -7,25 +8,12 @@ import {
   MAXIMO_TITULO_PROFESIONAL,
 } from "@/features/perfil/limites";
 
-/** PostgreSQL no admite el carácter nulo en columnas de texto. */
-const CARACTER_NULO = String.fromCharCode(0);
-
 /**
  * Validación de servidor del perfil. Módulo puro.
  *
  * Semántica de cada campo: ausente, no se toca; vacío o `null`, se borra. Un
  * campo olvidado en un formulario nunca destruye lo que ya estaba guardado.
  */
-function textoOpcional(etiqueta: string, maximo: number) {
-  return z
-    .string(`${etiqueta} debe ser texto.`)
-    .trim()
-    .max(maximo, `${etiqueta} no puede pasar de ${maximo} caracteres.`)
-    .refine((valor) => !valor.includes(CARACTER_NULO), `${etiqueta} contiene caracteres no válidos.`)
-    .transform((valor) => (valor === "" ? null : valor))
-    .nullable()
-    .optional();
-}
 
 /**
  * Las claves desconocidas (`id`, `usuarioId`...) se descartan: el propietario

@@ -69,8 +69,9 @@ npm run db:verify
 npm test
 ```
 
-Las pruebas del perfil aplican ellas mismas las migraciones a la base de
-`TEST_DATABASE_URL` y se niegan a correr contra un host remoto.
+Las pruebas de perfil y publicaciones aplican ellas mismas las migraciones a la base de
+`TEST_DATABASE_URL` y se niegan a correr contra un host remoto. En CI corren
+contra un servicio `postgres:17` desechable.
 
 Las operaciones de identidad sí requieren una rama de Neon con Managed Better
 Auth habilitado: es un servicio gestionado y no tiene equivalente local.

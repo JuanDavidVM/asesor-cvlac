@@ -2,7 +2,7 @@
 
 Aplicación para que investigadores en Colombia organicen su trayectoria y preparen la información que ingresarán manualmente en CvLAC.
 
-**Estado del repositorio:** base web, infraestructura de datos, identidad y perfil del investigador en el backend. Publicaciones, checklist y pantallas pendientes. El plan describe el resto.
+**Estado del repositorio:** base web, infraestructura de datos, backend de la Entrega 1 completo: identidad, perfil, publicaciones y checklist. Pantallas pendientes. El plan describe el resto.
 
 ## Desarrollo local
 
@@ -42,7 +42,7 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Build de producción |
 | `npm run typecheck` | Comprobación de tipos |
-| `npm test` | Pruebas. Las de integración se omiten sin `TEST_DATABASE_URL` |
+| `npm test` | Pruebas. Las de integración se omiten sin `TEST_DATABASE_URL`; en CI corren contra PostgreSQL |
 | `npm run db:generate` | Genera el SQL de migración |
 | `npm run db:migrate` | Aplica migraciones pendientes |
 | `npm run db:verify` | Comprobación de salud de la base de datos |
@@ -58,6 +58,8 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | [ADR-0002](docs/adr/0002-driver-postgresql-y-frontera-neon-auth.md) | Driver de PostgreSQL y frontera con el esquema `neon_auth` |
 | [Contratos de identidad](docs/contratos-identidad.md) | Operaciones de acceso, validaciones y errores para Frontend |
 | [Contrato de perfil](docs/contratos-perfil.md) | Consultar y actualizar el perfil: campos, validaciones y errores |
+| [Contrato de publicaciones](docs/contratos-publicaciones.md) | Publicaciones, checklist y marca de reportado |
+| [Seguridad](docs/seguridad.md) | Controles de aislamiento y la prueba de cada uno |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |
 | [Operación](docs/operacion.md) | Entornos, Neon, despliegue y recuperación |

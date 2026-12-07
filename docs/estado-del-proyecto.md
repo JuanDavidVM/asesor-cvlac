@@ -46,21 +46,17 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 |---|---|---|
 | 0 | Base Next.js, documentación, backlog, ADR-0001 | Completada (previa) |
 | **1.1** | Infraestructura: PostgreSQL, Drizzle, entorno, migraciones | **Completada y verificada** |
-| **1.2** | Registro, verificación, acceso, cierre, recuperación, rutas privadas | **Completada; falta ver la salida del restablecimiento** |
-| **1.3** | Perfil del investigador | **Implementada, migración aplicada en Neon; falta probar con sesión real** |
-| 1.4 | Publicaciones e investigaciones (HU-02) | **Siguiente** |
-| 1.5 | Checklist de publicaciones (HU-10, primera versión) | Pendiente |
-| 1.6 | Seguridad y pruebas, incluido aislamiento entre dos cuentas | Pendiente |
+| **1.2** | Registro, verificación, acceso, cierre, recuperación, rutas privadas | **Completada** |
+| **1.3** | Perfil del investigador | **Completada** |
+| **1.4** | Publicaciones e investigaciones (HU-02) | **Migración aplicada en Neon; falta probar con sesión real** |
+| **1.5** | Checklist de publicaciones (HU-10, primera versión) | **Migración aplicada en Neon; falta probar con sesión real** |
+| **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Hecha en el backend; CI sin ejecutar todavía** |
 
-**Verificación actual:** 105 pruebas en verde (92 de unidad + 13 de integración),
+**Verificación actual:** 159 pruebas en verde (127 de unidad + 32 de integración),
 `tsc --noEmit` limpio, `next build` correcto.
 
-Sobre la 1.2: el flujo de registro, verificación por código, inicio automático,
-acceso y cierre de sesión se ejecutó contra Neon real y pasó entero. El
-restablecimiento de contraseña quedó sin confirmar por salida de terminal, pero
-la credencial de la cuenta en `neon_auth.account` se actualizó el 2026-11-25 a
-las 03:11 UTC, lo que es consistente con un restablecimiento correcto. Conviene
-pedir esa salida o volver a ejecutarlo para cerrarla formalmente.
+El 2026-12-01 Juan confirmó que probó sin problemas el restablecimiento de
+contraseña y el perfil con una sesión real.
 
 ---
 
@@ -357,12 +353,21 @@ src/
       analizar.ts           valida y agrupa errores por campo
     perfil/
       acciones.ts           2 Server Actions: contrato con Frontend
-      operaciones.ts        sesión y validación, dependencias inyectables
+      operaciones.ts        validación y conexión con los casos de uso
       casos-de-uso.ts       leer y guardar, por { db, usuarioId }
       validaciones.ts       esquema Zod
       limites.ts            longitudes máximas
+    publicaciones/
+      acciones.ts           6 Server Actions: contrato con Frontend
+      operaciones.ts        validación y conexión con los casos de uso
+      casos-de-uso.ts       CRUD y marca, filtrados siempre por propietario
+      checklist.ts          reglas versionadas y estados
+      validaciones.ts       esquema Zod por tipo
+      tipos.ts              tipos y longitudes máximas
+    comun/texto.ts          campos de texto compartidos
   server/
     solo-servidor.ts        guarda de módulo compatible con Node
+    operacion.ts            envoltura de operaciones privadas: sesión y errores
     env.ts                  validación de entorno, falla con el nombre
     auth/
       instancia.ts          createNeonAuth, singleton
@@ -374,9 +379,10 @@ src/
     db/
       connection.ts         fábricas sin estado, usables en scripts y pruebas
       client.ts             singleton de la aplicación
+      errores.ts            lectura de errores de PostgreSQL
       migrate.ts            ejecutor de migraciones
       neon-auth.ts          declaración de neon_auth.user (FUERA de schema/)
-      schema/               solo tablas de public: investigador
+      schema/               solo tablas de public: investigador, publicacion
     errors/index.ts         taxonomía y forma única de respuesta
 
 scripts/
@@ -384,7 +390,7 @@ scripts/
   preparar-neon-auth-local.ts  emula neon_auth.user en local
   verificar-auth.ts          ejercita los flujos reales contra Neon
 
-drizzle/migrations/          0000_perfil_investigador
+drizzle/migrations/          0000 perfil, 0001 publicacion, 0002 reportado_en
 ```
 
 ### Comandos
@@ -464,20 +470,31 @@ reservado para uso futuro" antes de llegar al script.
 
 ---
 
-## 9. Etapa 1.3 y lo que sigue
+## 9. Etapas 1.3 y 1.4, y lo que sigue
 
-Perfil en `public.investigador`: `titulo_profesional`, `area_investigacion`,
-`institucion` y `resumen`, todos opcionales. Contrato en
-[contratos-perfil.md](contratos-perfil.md). Aislamiento entre dos cuentas
-ficticias probado en `tests/integracion/perfil.test.ts`.
+**1.3 Perfil.** Tabla `public.investigador`; contrato en
+[contratos-perfil.md](contratos-perfil.md). Migración `0000_perfil_investigador`
+aplicada en la rama `main` de Neon el 2026-12-01.
 
-La migración `0000_perfil_investigador` se aplicó en la rama `main` de Neon el
-2026-12-01 y la lectura se comprobó allí. Para cerrarla falta ejercitar las
-operaciones con una sesión real.
+**1.4 Publicaciones.** Decisiones de Juan (2026-12-01): cinco tipos (artículo,
+libro, capítulo, ponencia e investigación), mínimo obligatorio al guardar y una
+sola tabla `publicacion` que apunta a `investigador(id)`. Contrato en
+[contratos-publicaciones.md](contratos-publicaciones.md). Crear una publicación
+asegura la fila de `investigador` en la misma transacción. Migración
+`0001_publicacion` aplicada en la rama `main` de Neon el 2026-12-07.
 
-La etapa 1.4 (publicaciones) debe apuntar a `investigador(id)`. Esa fila se crea
-al guardar el perfil, así que una cuenta puede no tenerla: la 1.4 debe crearla
-antes de insertar su primera publicación.
+**1.5 Checklist.** Estados pendiente, preparado y reportado, calculados al leer
+con reglas de `src/features/publicaciones/checklist.ts`. Marca manual
+`reportado_en` en la migración `0002_publicacion_reportada`, aplicada en la rama
+`main` de Neon el 2026-12-07. Las reglas son una primera versión: conviene contrastarlas con los
+formularios de CvLAC.
+
+**1.6 Seguridad.** Controles y pruebas en [seguridad.md](seguridad.md). La CI
+ejecuta las pruebas de integración contra `postgres:17`. Los errores inesperados
+se registran sin los valores que escribió la persona.
+
+**Para cerrar la Entrega 1:** ejecutar la CI en un PR, probar con
+sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
 
 ### Antes de cerrar la Entrega 1
 
@@ -494,7 +511,6 @@ antes de insertar su primera publicación.
 
 | Asunto | Detalle |
 |---|---|
-| Salida del restablecimiento | Nunca se vio en terminal. La evidencia en base de datos sugiere que funcionó |
 | `npm audit` | 4 avisos `moderate` en `esbuild`, transitivo de `drizzle-kit`, solo desarrollo. El arreglo automático baja drizzle-kit a 0.18.1, incompatible. Aceptado y documentado |
 | Middleware | Omitido a propósito. Reconsiderar cuando el Frontend tenga su mapa de rutas |
 | Rama de revisión en Neon | Crear antes del piloto, con su propia `NEON_AUTH_BASE_URL` |

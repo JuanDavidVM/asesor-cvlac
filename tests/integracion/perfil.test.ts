@@ -1,30 +1,19 @@
-import { randomUUID } from "node:crypto";
-
 import { eq } from "drizzle-orm";
 import type { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 
 import { ejecutarActualizarPerfil, ejecutarConsultarPerfil } from "@/features/perfil/operaciones";
 import { fuenteDeSesionFija, type Sesion } from "@/server/auth/sesion";
-import { crearDb, crearPool, type BaseDeDatos } from "@/server/db/connection";
-import { aplicarMigraciones } from "@/server/db/migrate";
+import { crearDb, type BaseDeDatos } from "@/server/db/connection";
 import { investigador } from "@/server/db/schema";
+import { borrarCuenta, crearCuenta, describirConBase, prepararBase } from "./apoyo";
 
 /**
  * Perfil y aislamiento entre dos cuentas, contra una base real.
  *
- * Escribe en `neon_auth.user`, así que se niega a correr contra un host remoto.
  * Requiere `npm run db:auth-local -- --test` antes de la primera ejecución.
  */
-const urlPruebas = process.env.TEST_DATABASE_URL;
-const condicion = urlPruebas ? describe : describe.skip;
-
-function cuentaFicticia(nombre: string): Sesion {
-  const usuarioId = randomUUID();
-  return { usuarioId, nombre, correo: `${usuarioId}@ejemplo.test`, correoVerificado: true };
-}
-
-condicion("perfil del investigador", () => {
+describirConBase("perfil del investigador", () => {
   let pool: Pool;
   let db: BaseDeDatos;
   let ana: Sesion;
@@ -51,37 +40,20 @@ condicion("perfil del investigador", () => {
     expect(await actualizar(sesion, entrada)).toMatchObject({ ok: true });
   }
 
-  async function crearCuenta(sesion: Sesion) {
-    creadas.push(sesion.usuarioId);
-    await pool.query(
-      `insert into neon_auth."user" (id, name, email, "emailVerified") values ($1, $2, $3, true)`,
-      [sesion.usuarioId, sesion.nombre, sesion.correo],
-    );
-  }
-
-  const borrarCuenta = (id: string) =>
-    pool.query(`delete from neon_auth."user" where id = $1`, [id]);
-
   beforeAll(async () => {
-    const { hostname } = new URL(urlPruebas as string);
-    if (!["localhost", "127.0.0.1", "[::1]"].includes(hostname)) {
-      throw new Error("TEST_DATABASE_URL debe apuntar a una base local.");
-    }
-    await aplicarMigraciones(urlPruebas);
-    pool = crearPool(urlPruebas as string);
+    pool = await prepararBase();
     db = crearDb(pool);
   });
 
   beforeEach(async () => {
-    ana = cuentaFicticia("Ana Ficticia");
-    beto = cuentaFicticia("Beto Ficticio");
-    await crearCuenta(ana);
-    await crearCuenta(beto);
+    ana = await crearCuenta(pool, "Ana Ficticia");
+    beto = await crearCuenta(pool, "Beto Ficticio");
+    creadas.push(ana.usuarioId, beto.usuarioId);
   });
 
   afterAll(async () => {
     if (!pool) return;
-    for (const id of creadas) await borrarCuenta(id);
+    for (const id of creadas) await borrarCuenta(pool, id);
     await pool.end();
   });
 
@@ -163,7 +135,7 @@ condicion("perfil del investigador", () => {
   });
 
   it("una sesión de una cuenta borrada recibe NO_ENCONTRADO", async () => {
-    await borrarCuenta(ana.usuarioId);
+    await borrarCuenta(pool, ana.usuarioId);
     const rechazo = { ok: false, codigo: "NO_ENCONTRADO" };
     expect(await consultar(ana)).toMatchObject(rechazo);
     expect(await actualizar(ana, { resumen: "x" })).toMatchObject(rechazo);
@@ -172,7 +144,7 @@ condicion("perfil del investigador", () => {
   it("borrar la cuenta borra su perfil y deja el ajeno", async () => {
     await guardar(ana, { resumen: "De Ana" });
     await guardar(beto, { resumen: "De Beto" });
-    await borrarCuenta(ana.usuarioId);
+    await borrarCuenta(pool, ana.usuarioId);
     expect(await filasDe(ana)).toBe(0);
     expect((await perfilDe(beto)).resumen).toBe("De Beto");
   });

@@ -1,0 +1,1 @@
+ALTER TABLE "publicacion" ADD COLUMN "reportado_en" timestamp with time zone;

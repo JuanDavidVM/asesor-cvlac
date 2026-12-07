@@ -23,3 +23,4 @@ import "@/server/solo-servidor";
  */
 
 export * from "./investigador";
+export * from "./publicacion";
