@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trayecta · Portada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<style>
+body{margin:0;background:#F7F9FC;color:#0A1628;font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#004F9F;text-decoration:none}
+.mono{font-family:'Geist Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:0.12em}
+.sf{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+.nl a{color:#3B4658;font-size:14px;display:inline-flex;align-items:center;gap:5px}
+.nl a:hover{color:#0A1628}
+.eyb{margin:0;font-size:13px;color:#3B4658;display:flex;align-items:center;gap:8px}
+.eyb::before{content:"";width:6px;height:6px;border-radius:50%;background:#004F9F}
+.card{position:relative;overflow:clip;background:linear-gradient(180deg,#FFFFFF 0%,#FBFCFE 100%);border:1px solid #E6EBF3;border-radius:24px;box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(10,22,40,0.04),0 30px 60px -48px rgba(0,40,90,0.45)}
+.sprog{position:fixed;left:0;right:0;top:0;height:2px;z-index:80;background:linear-gradient(90deg,#3D7BD9,#004F9F);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+.navwrap{position:sticky;top:12px;z-index:60;padding:0 16px;pointer-events:none;height:78px;display:flex;align-items:center}.navwrap > .hdr{flex:1}
+.navwrap .hdr{pointer-events:auto}
+.aurora{position:absolute;left:0;right:0;top:0;height:900px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.aur-mesh{position:absolute;inset:0;background:radial-gradient(34% 42% at 78% 18%,rgba(61,123,217,0.42),rgba(61,123,217,0) 70%),radial-gradient(30% 36% at 58% 6%,rgba(156,195,255,0.6),rgba(156,195,255,0) 70%),radial-gradient(26% 30% at 94% 46%,rgba(0,79,159,0.22),rgba(0,79,159,0) 70%),radial-gradient(40% 30% at 70% 60%,rgba(211,227,246,0.7),rgba(211,227,246,0) 70%);filter:blur(18px);animation:aur 18s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate3d(-3%,2%,0) scale(1.05)}}
+.cta{position:relative;overflow:clip;border-radius:36px;padding:96px 40px 0;text-align:center;border:1px solid #E6EBF3;background:linear-gradient(180deg,#FFFFFF 0%,#F4F8FD 26%,#C9DCF3 50%,#5B93E0 72%,#0B5BB0 88%,#004F9F 100%);box-shadow:inset 0 1px 0 #FFFFFF,0 50px 90px -60px rgba(0,40,90,0.6)}
+.cta-mesh{position:absolute;inset:0;background:radial-gradient(55% 45% at 12% 100%,rgba(0,52,110,0.95),rgba(0,52,110,0) 70%),radial-gradient(45% 40% at 88% 92%,rgba(91,155,255,0.85),rgba(91,155,255,0) 70%),radial-gradient(38% 26% at 50% 62%,rgba(255,255,255,0.6),rgba(255,255,255,0) 70%),radial-gradient(30% 30% at 92% 8%,rgba(211,227,246,0.9),rgba(211,227,246,0) 70%)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:0.32;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.ui{background:#FFFFFF;border:1px solid #E6EBF3;border-radius:14px;box-shadow:0 1px 2px rgba(10,22,40,0.04),0 14px 30px -20px rgba(0,40,90,0.35)}
+.glow{position:absolute;width:320px;height:320px;border-radius:50%;filter:blur(40px);pointer-events:none}
+.tick{display:flex;gap:44px;white-space:nowrap;width:max-content;animation:tick 40s linear infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid #D3E1F4;border-top-color:#004F9F;animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s cubic-bezier(.22,1,.36,1) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fade{opacity:0;animation:fade 1s ease .9s forwards}
+@keyframes fade{to{opacity:1}}
+.tf{position:relative;display:inline-block;padding:4px 14px;transition:filter .5s,color .5s}
+.br{position:absolute;width:16px;height:16px;border-color:#004F9F;border-style:solid;transition:all .5s cubic-bezier(.22,1,.36,1)}
+.paper{position:absolute;left:50%;width:120px;height:92px;border-radius:8px;background:#FFFFFF;box-shadow:0 6px 14px -8px rgba(0,40,90,0.4);transition:transform .5s cubic-bezier(.22,1,.36,1);padding:10px;font-size:10px;color:#3B4658}
+.paper{border:0;cursor:pointer;font:inherit;font-size:10px;text-align:left}
+.paper:hover{filter:brightness(1.02)}
+.upbar{height:4px;width:0;border-radius:9px;background:#004F9F;animation:up 1.3s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes up{to{width:100%}}
+.fl{position:absolute}
+.stp{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;padding:4px;border:0;border-radius:50%;cursor:pointer;font:inherit;font-family:'Geist Mono',monospace;font-size:12px;display:flex;align-items:center;justify-content:center;transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+.stp:hover{transform:translate(-50%,-50%) scale(1.08)}
+.node{position:absolute;transform:translate(-50%,-50%);border:0;cursor:pointer;font:inherit;border-radius:999px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;white-space:nowrap;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.node:hover{transform:translate(-50%,-50%) scale(1.06)}
+.orbit{animation:orbit 120s linear infinite;transform-origin:350px 320px}
+.flow{animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.ns{display:none}
+.pulse{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:0.35}}
+@media (prefers-reduced-motion:reduce){.tick,.spin,.orbit,.pulse,.flow,.aur-mesh,.sprog,.rcard,.aurora,.giant,.tfw,.rdone,#plataforma > *,#ruta > *,#flujo > *,#preguntas > *,section[aria-label] > *,section[aria-label] > div > *,.gwrap > *,#empezar > *,.ft > *{animation:none !important}.sprog{display:none}.rdone{stroke-dasharray:none}.draw{animation:none;stroke-dashoffset:0}.fade{animation:none;opacity:1}}
+@media (max-width:980px){
+.wrap{padding:0 18px}.nl{display:none !important}.navwrap{padding:0 8px}.hdr{padding-left:14px !important;padding-right:8px !important}
+.evg{grid-template-columns:minmax(0,1fr) !important}.xll{border-right:0 !important;padding:26px 20px !important}.hero,.bento,.two,.gwrap,.chartw,.xlw{grid-template-columns:minmax(0,1fr) !important}
+.h1{font-size:46px !important}.h2{font-size:36px !important}.tfw{font-size:36px !important}
+.rcard{transform:none !important}
+.chl{border-right:0 !important;padding:26px 20px !important}.dil{display:none}
+.collage{height:auto !important;display:flex;flex-direction:column;gap:12px}
+.fl{position:static !important;width:auto !important;transform:none !important}.hs{display:none}
+.route{height:auto !important;padding:18px !important}.route svg{display:none}.stps{display:flex;flex-wrap:wrap;gap:10px}.stp{position:static !important;transform:none !important}.slab{display:none}
+.rc{position:static !important;transform:none !important;width:auto !important;margin-top:18px}
+.const{height:440px !important}.node{padding:4px 8px 4px 4px}.node .nn{font-size:11px !important}.nf{display:none}.ns{display:inline}
+.giant{font-size:96px !important}.ctah{font-size:60px !important}.cta{padding:64px 20px 0 !important}.ctaline{height:150px !important;width:calc(100% + 40px) !important;margin:40px -20px 0 !important}.ft{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+}
+@supports (animation-timeline: view()) {
+.sprog{animation:sprog linear both;animation-timeline:scroll(root)}
+@keyframes sprog{to{transform:scaleX(1)}}
+.rcard{animation:rpar linear both;animation-timeline:scroll(root);animation-range:0 700px}
+@keyframes rpar{from{transform:translateY(0)}to{transform:translateY(-40px)}}
+.aurora{animation:apar linear both;animation-timeline:scroll(root);animation-range:0 900px}
+@keyframes apar{to{transform:translateY(180px);opacity:0.35}}
+#plataforma > *, #ruta > *, #flujo > *, #preguntas > *, section[aria-label="El problema"] > *, section[aria-label="Tu carrera, ordenada"] > *, section[aria-label="Desde tu Excel"] > *, section[aria-label="Lo que nadie más hace"] > div > *, .gwrap > *, #empezar > *, .ft > *{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+@keyframes rv{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}}
+.bento > *:nth-child(2), .two > *:nth-child(2){animation-range:entry 10% entry 85%}
+.collage{view-timeline:--col block}
+.collage .tlr{animation:tlin linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+@keyframes tlin{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+.collage .pcard{animation:pin linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+@keyframes pin{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+@keyframes pfl{from{translate:0 var(--dy)}to{translate:0 calc(var(--dy) * -1)}}
+.collage .hs{transform-origin:50% 0;animation:hsl linear both;animation-timeline:--col;animation-range:entry 0% entry 100%}
+@keyframes hsl{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.chartw,.cta,.route{view-timeline:--dv block}
+.draw{animation:draw linear both;animation-timeline:--dv;animation-range:entry 10% entry 100%}
+.fade{opacity:1;animation:fade linear both;animation-timeline:--dv;animation-range:entry 50% entry 100%}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.rdone{stroke-dasharray:1;animation:rdone linear both;animation-timeline:--dv;animation-range:entry 20% entry 100%}
+@keyframes rdone{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.giant{animation:gup linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+@keyframes gup{from{transform:translateY(60%);opacity:0.2}to{transform:none;opacity:1}}
+.tfw{animation:tfz linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+@keyframes tfz{from{letter-spacing:0.02em;opacity:0}to{letter-spacing:-0.05em;opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){.tlr,.pcard,.hs,.draw,.rdone,.giant,.tfw,.rcard,.aurora,.sprog,.fade{animation:none !important;stroke-dashoffset:0;opacity:1}}
+</style>
+</helmet>
+<div style="position:relative;background:#F7F9FC;overflow:clip">
+<div aria-hidden="true" class="aurora"><div class="aur-mesh"></div><div class="grain" style="opacity:0.16;-webkit-mask-image:radial-gradient(42% 55% at 76% 22%,#000,transparent);mask-image:radial-gradient(42% 55% at 76% 22%,#000,transparent)"></div></div>
+
+<div aria-hidden="true" class="sprog"></div>
+<div class="navwrap">
+<header class="hdr" style="{{navSt}}">
+<a href="#" aria-label="Trayecta, inicio" style="display:flex;align-items:center;gap:9px;color:#0A1628"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#004F9F"></rect><path d="M6 21 C 10 21, 11 11, 15.5 11 S 21 17, 24 11" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path><circle cx="24" cy="11" r="2.6" fill="#FFFFFF"></circle></svg><span style="font-size:19px;font-weight:600;letter-spacing:-0.035em">trayecta</span></a>
+<nav class="nl" aria-label="Principal" style="display:flex;gap:28px"><a href="#plataforma">Plataforma</a><a href="#ruta">La ruta</a><a href="#flujo">Cómo funciona</a><a href="#grupos">Grupos</a><a href="#preguntas">Preguntas</a></nav>
+<div style="display:flex;align-items:center;gap:14px"><a href="App.dc.html#acceso" style="color:#3B4658;font-size:14px">Ingresar</a><a href="App.dc.html#bienvenida" style="display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;background:#004F9F;color:#FFFFFF;font-size:14px;font-weight:500">Crear cuenta</a></div>
+</header>
+</div>
+
+<section class="wrap hero" style="position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);gap:40px;align-items:center;padding-top:70px;padding-bottom:90px">
+<div>
+<a href="#ruta" style="display:inline-flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #E6EBF3;border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;color:#3B4658"><span style="width:7px;height:7px;border-radius:50%;background:#004F9F"></span>Para investigadores de Unicamacho<span style="background:#F2F5FA;border-radius:999px;padding:3px 10px;color:#0A1628;white-space:nowrap">Ver la ruta →</span></a>
+<h1 class="h1" style="margin:28px 0 0;font-size:66px;line-height:1.02;font-weight:600;letter-spacing:-0.05em">Cada producto registrado.<br>Cada campo <span style="position:relative;white-space:nowrap">en su lugar<svg viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:-8px;width:100%;height:14px"><path d="M3 14 C 70 4, 180 2, 317 9" fill="none" stroke="#004F9F" stroke-width="3.5" stroke-linecap="round"></path></svg></span>.</h1>
+<p style="margin:28px 0 0;font-size:18px;line-height:1.6;color:#4A5568;max-width:520px">Trayecta une tus artículos, proyectos, ponencias y cursos en una sola ruta, te muestra lo que le falta a cada uno y te deja todo listo para CvLAC.</p>
+<div style="display:flex;gap:10px;margin-top:34px;flex-wrap:wrap"><a href="App.dc.html#bienvenida" style="display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;background:#004F9F;color:#FFFFFF;font-weight:500;box-shadow:0 14px 28px -16px rgba(0,79,159,0.9)">Crear mi cuenta →</a><a href="#flujo" style="display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:999px;background:#FFFFFF;border:1px solid #E6EBF3;color:#0A1628;font-weight:500"><span style="width:22px;height:22px;border-radius:50%;background:#0A1628;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:9px">▶</span>Ver el recorrido</a></div>
+</div>
+<div class="card rcard" style="padding:18px 18px 0;box-shadow:0 40px 80px -40px rgba(0,40,90,0.35)">
+<div style="display:flex;justify-content:space-between" class="mono"><span style="font-size:10px;color:#3B4658"><span style="color:#004F9F">●</span> Ruta CvLAC · perfil de ejemplo</span><span style="font-size:10px;color:#8394B0;white-space:nowrap">Parada 4 / 6</span></div>
+<svg viewBox="0 0 440 300" style="width:100%;height:auto;display:block;margin-top:8px" role="img" aria-label="Ruta de seis paradas, tres completadas, la cuarta en curso">
+<path d="M60 250 C 20 214, 28 152, 70 132 S 124 72, 180 66 S 290 40, 330 80 S 412 164, 380 222 S 262 282, 200 252" fill="none" stroke="#D3E1F4" stroke-width="2" stroke-dasharray="4 6"></path>
+<path d="M60 250 C 20 214, 28 152, 70 132 S 124 72, 180 66 S 290 40, 330 80" fill="none" stroke="#004F9F" stroke-width="2.4" stroke-linecap="round"></path>
+<g fill="#004F9F" stroke="#FFFFFF" stroke-width="2"><circle cx="60" cy="250" r="5.5"></circle><circle cx="70" cy="132" r="5.5"></circle><circle cx="180" cy="66" r="5.5"></circle></g>
+<circle cx="330" cy="80" r="13" fill="#004F9F" opacity="0.12"></circle><circle cx="330" cy="80" r="7" fill="#FFFFFF" stroke="#004F9F" stroke-width="2.4"></circle><circle cx="330" cy="80" r="2.6" fill="#004F9F"></circle>
+<g fill="#FFFFFF" stroke="#9AA6BA" stroke-width="1.6"><circle cx="380" cy="222" r="5"></circle><circle cx="200" cy="252" r="5"></circle></g>
+<g font-family="Geist Mono" font-size="9" fill="#5A6E8F" letter-spacing="1"><text x="74" y="266">FOR</text><text x="84" y="136">BIB</text><text x="180" y="52" text-anchor="middle">TEC</text><text x="344" y="70" fill="#004F9F">PRO</text><text x="394" y="226">APS</text><text x="200" y="274" text-anchor="middle">EXP</text></g>
+<path d="M300 112 L326 88" stroke="#004F9F" stroke-width="1" stroke-dasharray="2 3"></path>
+<g><rect x="196" y="112" width="134" height="26" rx="13" fill="#FFFFFF" stroke="#E6EBF3"></rect><circle cx="211" cy="125" r="3.5" fill="#004F9F"></circle><text x="221" y="129" font-family="Geist" font-size="11" fill="#0A1628">Faltan 2 campos</text></g>
+</svg>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #EEF2F7;margin:0 -18px"><div style="padding:14px 18px"><div class="mono" style="font-size:9px;color:#8394B0">Preparado</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.03em;margin-top:4px">58%</div></div><div style="padding:14px 18px;border-left:1px solid #EEF2F7"><div class="mono" style="font-size:9px;color:#8394B0">Pendientes</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.03em;margin-top:4px">17</div></div><div style="padding:14px 18px;border-left:1px solid #EEF2F7"><div class="mono" style="font-size:9px;color:#8394B0">Reportados</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.03em;margin-top:4px">14</div></div></div>
+</div>
+</section>
+
+<div aria-label="Resumen" style="position:relative;background:#081220;color:#C9D6EA;overflow:clip;padding:12px 0">
+<div class="tick mono" style="font-size:11px">
+<span>Perfil de ejemplo</span><span>/</span><span>40 registros</span><span>/</span><span>14 reportados en CvLAC</span><span>/</span><span>9 preparados</span><span>/</span><span>31 evidencias</span><span style="color:#5B9BFF">●</span><span>10 grupos avalados en Unicamacho</span><span>/</span><span>2 revistas institucionales</span><span>/</span>
+<span>Perfil de ejemplo</span><span>/</span><span>40 registros</span><span>/</span><span>14 reportados en CvLAC</span><span>/</span><span>9 preparados</span><span>/</span><span>31 evidencias</span><span style="color:#5B9BFF">●</span><span>10 grupos avalados en Unicamacho</span><span>/</span><span>2 revistas institucionales</span><span>/</span>
+</div>
+</div>
+
+<section class="wrap" style="padding-top:70px;text-align:center">
+<p style="margin:0;font-size:15px;color:#4A5568">Construido alrededor de las plataformas que ya usas</p>
+<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:20px 52px;margin-top:26px;color:#8394B0;font-size:22px;letter-spacing:-0.02em">
+<span style="font-weight:600">MinCiencias</span><span class="mono" style="font-size:16px;align-self:center">CvLAC</span><span style="font-weight:600">GrupLAC</span><span class="sf" style="font-style:italic;font-size:26px">Sapientía</span><span class="sf" style="font-style:italic;font-size:26px">Actitud</span><span style="font-weight:300;letter-spacing:0.08em;font-size:17px;align-self:center">REPOSITORIO UNIAJC</span>
+</div>
+</section>
+
+<section aria-label="El problema" class="wrap" style="padding-top:130px">
+<div class="two" style="display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:48px;align-items:start">
+<div>
+<p class="eyb">El problema</p>
+<h2 class="h2" style="margin:16px 0 0;font-size:52px;line-height:1.02;font-weight:600;letter-spacing:-0.05em">Investigas todo el año. <span style="color:#A9B6CA">Tu CvLAC se queda atrás.</span></h2>
+<p style="margin:22px 0 0;font-size:17px;line-height:1.6;color:#4A5568;max-width:440px">Los productos se pierden entre correos, carpetas y certificados. Cuando llega la convocatoria de medición, reconstruir dos años de trabajo toma semanas.</p>
+<div style="display:flex;gap:22px;margin-top:28px;flex-wrap:wrap;font-size:13px;color:#3B4658"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#004F9F"></span>Reportado</span><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#7FA9DB"></span>Preparado</span><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#C3CCDA"></span>Pendiente</span></div>
+</div>
+<div class="collage" style="position:relative;height:520px">
+<div aria-hidden="true" class="hs" style="position:absolute;left:14px;top:10px;bottom:10px;width:1px;background:linear-gradient(#D3E1F4,#E6EBF3 70%,transparent)"></div>
+<div class="fl" style="left:0;top:0;width:340px;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{timeline}}" as="t" hint-placeholder-count="7">
+<div class="tlr" style="display:flex;align-items:center;gap:12px"><span style="{{t.dot}}"></span><span class="ui" style="flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;font-size:12.5px"><span style="display:flex;gap:8px;min-width:0"><span class="mono" style="color:#9AA6BA;letter-spacing:0.04em">{{t.y}}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{t.t}}</span></span><span style="{{t.st}}"><span style="{{t.sd}}"></span>{{t.s}}</span></span></div>
+</sc-for>
+</div>
+<div class="fl ui pcard" style="--dy:10px;left:366px;top:0;width:270px;padding:14px 16px">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#4A5568"><span style="font-size:11px;border-radius:999px;padding:2px 9px;background:#EEF2F8;color:#3B4658">Sin reportar</span>hace 8 meses</div>
+<div style="font-size:14px;font-weight:500;margin-top:8px;line-height:1.4">Ponencia en encuentro regional de semilleros</div>
+<div style="height:4px;border-radius:9px;background:#EEF2F8;margin-top:12px"><div style="width:30%;height:4px;border-radius:9px;background:#7FA9DB"></div></div>
+</div>
+<div class="fl pcard" style="--dy:24px;left:352px;top:132px;width:290px;border-radius:16px;background:#081220;color:#E6EBF3;padding:14px 16px;box-shadow:0 24px 50px -24px rgba(8,18,32,0.7)">
+<div style="display:flex;justify-content:space-between" class="mono"><span style="font-size:10px;color:#7D8BA3">Guía CvLAC</span><span style="font-size:10px;color:#7D8BA3">paso 3/5</span></div>
+<div style="font-family:'Geist Mono',monospace;font-size:12px;margin-top:10px;line-height:1.8"><span style="color:#7D8BA3">›</span> Producción bibliográfica<br><span style="color:#7D8BA3">›</span> Artículos › Nuevo<br><span style="color:#5B9BFF">› Pega: ISSN 2805-9204</span></div>
+</div>
+<div class="fl ui pcard" style="--dy:8px;left:384px;top:272px;width:256px;padding:14px 16px">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:50%;background:#EAF2FB;color:#004F9F;font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">DI</span><span style="font-size:12.5px;font-weight:500">Decanatura de Investigaciones</span></div>
+<div style="font-size:12.5px;color:#4A5568;margin-top:8px;line-height:1.5">Recuerden tener el CvLAC actualizado antes de la convocatoria de medición.</div>
+</div>
+<div class="fl ui pcard" style="--dy:20px;left:362px;top:404px;width:278px;padding:14px 16px">
+<div style="display:flex;justify-content:space-between;font-size:12.5px"><span style="color:#4A5568">Registros sin evidencia</span><span class="mono" style="font-weight:500;letter-spacing:0.04em">3 / 40</span></div>
+<div style="display:flex;gap:3px;margin-top:10px"><sc-for list="{{bars}}" as="b" hint-placeholder-count="20"><span style="{{b}}"></span></sc-for></div>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-label="Desde tu Excel" class="wrap" style="padding-top:140px">
+<div class="card xlw" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0">
+<div style="padding:40px 36px;display:flex;flex-direction:column;justify-content:space-between;gap:26px;border-right:1px solid #EEF2F7" class="xll">
+<div><p class="eyb">Desde tu Excel</p><h2 class="h2" style="margin:16px 0 0;font-size:46px;line-height:1.02;font-weight:600;letter-spacing:-0.05em">¿Hoy lo llevas en una hoja de cálculo? <span class="sf" style="font-style:italic;font-weight:400;color:#004F9F">Tráela.</span></h2>
+<p style="margin:16px 0 0;font-size:16px;line-height:1.6;color:#4A5568;max-width:460px">Muchos investigadores anotan su producción en Excel y luego la pasan a mano a CvLAC. Trayecta importa esa hoja, te dice qué le falta a cada fila y te guía al copiarla, sin volver a digitar.</p></div>
+<ol style="list-style:none;margin:0;padding:0;display:grid;gap:10px">
+<li style="display:flex;gap:12px;align-items:center;font-size:15px"><span class="mono" style="width:30px;height:30px;border-radius:50%;background:#0A1628;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:0">01</span>Sube tu .xlsx o .csv tal como está</li>
+<li style="display:flex;gap:12px;align-items:center;font-size:15px"><span class="mono" style="width:30px;height:30px;border-radius:50%;background:#004F9F;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:0">02</span>Completa lo que CvLAC exige y tu hoja no tenía</li>
+<li style="display:flex;gap:12px;align-items:center;font-size:15px"><span class="mono" style="width:30px;height:30px;border-radius:50%;background:#FFFFFF;color:#004F9F;box-shadow:inset 0 0 0 1.5px #004F9F;display:inline-flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:0">03</span>Copia a CvLAC campo por campo</li>
+</ol>
+<a href="App.dc.html#importar" style="align-self:flex-start;display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;background:#004F9F;color:#FFFFFF;font-weight:500;box-shadow:0 14px 28px -16px rgba(0,79,159,0.9)"><span style="width:20px;height:20px;border-radius:6px;background:#1D6F42;color:#FFFFFF;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">X</span>Importar mi Excel</a>
+</div>
+<div style="position:relative;padding:34px 30px;background:linear-gradient(180deg,#FBFCFE,#F2F6FC);display:flex;flex-direction:column;gap:14px;justify-content:center">
+<div aria-hidden="true" style="border:1px solid #CFD8E3;border-radius:12px;overflow:clip;background:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#333;box-shadow:0 20px 40px -30px rgba(0,40,90,0.5)">
+<div style="padding:6px 10px;background:#1D6F42;color:#FFFFFF">mi-produccion-2024.xlsx</div>
+<div style="display:grid;grid-template-columns:20px 1.7fr 0.8fr 0.9fr 0.45fr;background:#F3F4F6;color:#666;border-bottom:1px solid #D9DEE5"><span></span><span style="padding:4px 6px">Título</span><span style="padding:4px 6px">Tipo</span><span style="padding:4px 6px">Revista</span><span style="padding:4px 6px">Año</span></div>
+<div style="display:grid;grid-template-columns:20px 1.7fr 0.8fr 0.9fr 0.45fr;border-bottom:1px solid #EEF0F3"><span style="padding:4px 6px;color:#999;background:#F7F8FA">2</span><span style="padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Análisis de deserción en primer semestre</span><span style="padding:4px 6px">Artículo</span><span style="padding:4px 6px">Actitud</span><span style="padding:4px 6px">2025</span></div>
+<div style="display:grid;grid-template-columns:20px 1.7fr 0.8fr 0.9fr 0.45fr;border-bottom:1px solid #EEF0F3"><span style="padding:4px 6px;color:#999;background:#F7F8FA">3</span><span style="padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Observatorio de empleabilidad</span><span style="padding:4px 6px">Proyecto</span><span style="padding:4px 6px;background:#FDECEA"></span><span style="padding:4px 6px">2024</span></div>
+<div style="display:grid;grid-template-columns:20px 1.7fr 0.8fr 0.9fr 0.45fr"><span style="padding:4px 6px;color:#999;background:#F7F8FA">4</span><span style="padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">IA en la educación superior</span><span style="padding:4px 6px">Ponencia</span><span style="padding:4px 6px">Congreso</span><span style="padding:4px 6px;background:#FDECEA"></span></div>
+</div>
+<div aria-hidden="true" style="display:flex;justify-content:center;color:#004F9F"><svg width="40" height="34" viewBox="0 0 40 34"><path d="M20 2 V 28 M10 19 L20 30 L30 19" fill="none" stroke="#004F9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"></path></svg></div>
+<div class="card" style="padding:6px 0;border-radius:16px">
+<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:13px"><span style="width:8px;height:8px;border-radius:50%;background:#7FA9DB"></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Análisis de deserción en primer semestre</span><span style="font-size:11px;border-radius:999px;padding:3px 9px;background:#EAF2FB;color:#004F9F;white-space:nowrap">Faltan ISSN y DOI</span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:13px;border-top:1px solid #F2F5FA"><span style="width:8px;height:8px;border-radius:50%;background:#7FA9DB"></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Observatorio de empleabilidad</span><span style="font-size:11px;border-radius:999px;padding:3px 9px;background:#EAF2FB;color:#004F9F;white-space:nowrap">Falta tu rol</span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:13px;border-top:1px solid #F2F5FA"><span style="width:8px;height:8px;border-radius:50%;background:#004F9F"></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">IA en la educación superior</span><span style="font-size:11px;border-radius:999px;padding:3px 9px;background:#EAF2FB;color:#004F9F;white-space:nowrap">Falta el certificado</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-label="Tu carrera, ordenada" class="wrap" style="padding-top:130px">
+<div class="card chartw" style="display:grid;grid-template-columns:minmax(0,0.75fr) minmax(0,1.25fr);box-shadow:0 40px 80px -50px rgba(0,40,90,0.35)">
+<div class="chl" style="padding:40px 36px;border-right:1px solid #EEF2F7;display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative">
+<div aria-hidden="true" class="glow" style="left:-140px;bottom:-160px;background:radial-gradient(circle,rgba(211,227,246,0.95),rgba(211,227,246,0) 65%)"></div>
+<div style="position:relative"><p class="eyb">Con Trayecta</p><h2 class="h2" style="margin:16px 0 0;font-size:44px;line-height:1.02;font-weight:600;letter-spacing:-0.05em">Tu carrera, <span class="sf" style="font-style:italic;font-weight:400;color:#004F9F">ordenada en una línea.</span></h2><p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:#4A5568">Cada producto cae en su parada de CvLAC. Ves de un vistazo qué ya reportaste, qué está listo y dónde faltan datos.</p></div>
+<div style="position:relative;display:grid;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #EEF2F7;padding-top:12px"><span class="mono" style="font-size:10px;color:#8394B0">Preparado</span><span style="font-size:30px;font-weight:600;letter-spacing:-0.04em">58%</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #EEF2F7;padding-top:12px"><span class="mono" style="font-size:10px;color:#8394B0">Pendientes</span><span style="font-size:30px;font-weight:600;letter-spacing:-0.04em">17</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #EEF2F7;padding-top:12px"><span class="mono" style="font-size:10px;color:#8394B0">Reportados</span><span style="font-size:30px;font-weight:600;letter-spacing:-0.04em">14</span></div>
+</div>
+</div>
+<figure style="margin:0;padding:24px 26px 18px">
+<div style="display:flex;justify-content:space-between" class="mono"><span style="font-size:10px;color:#3B4658"><span style="color:#004F9F">●</span> Trayectoria · perfil de ejemplo</span><span class="dil" style="font-size:10px;color:#9AA6BA">Datos ilustrativos</span></div>
+<svg viewBox="0 0 600 410" style="width:100%;height:auto;display:block;margin-top:10px" role="img" aria-label="Trayectoria de ejemplo de 2014 a hoy con seis paradas y anotaciones de avance">
+<defs><pattern id="bgp" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#EEF2F8" stroke-width="1"></path></pattern>
+<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#004F9F" stop-opacity="0.14"></stop><stop offset="1" stop-color="#004F9F" stop-opacity="0"></stop></linearGradient></defs>
+<rect width="600" height="380" rx="12" fill="url(#bgp)"></rect>
+<path d="M40 340 C 110 332, 120 280, 170 272 S 250 242, 290 216 S 360 156, 410 140 S 500 76, 560 40 L560 380 L40 380Z" fill="url(#bar)"></path>
+<path class="draw" pathLength="1" d="M40 340 C 110 332, 120 280, 170 272 S 250 242, 290 216 S 360 156, 410 140 S 500 76, 560 40" fill="none" stroke="#004F9F" stroke-width="2.6" stroke-linecap="round"></path>
+<g class="fade">
+<g fill="#004F9F"><circle cx="40" cy="340" r="5"></circle><circle cx="170" cy="272" r="5"></circle><circle cx="290" cy="216" r="5"></circle></g>
+<circle cx="410" cy="140" r="14" fill="#004F9F" opacity="0.12"></circle><circle cx="410" cy="140" r="8" fill="#FFFFFF" stroke="#004F9F" stroke-width="2.6"></circle><circle cx="410" cy="140" r="3.2" fill="#004F9F"></circle>
+<g fill="#FFFFFF" stroke="#9AA6BA" stroke-width="1.6"><circle cx="490" cy="84" r="5"></circle><circle cx="560" cy="40" r="5"></circle></g>
+<g stroke="#9AA6BA" stroke-width="0.9" fill="none"><path d="M40 340 L40 292 L76 292"></path><path d="M170 272 L170 176 L204 176"></path><path d="M290 216 L250 216 L250 100 L214 100"></path><path d="M490 84 L540 84 L540 150"></path></g>
+<g><rect x="262" y="34" width="168" height="44" rx="12" fill="#FFFFFF" stroke="#E6EBF3"></rect><path d="M410 78 L410 126" stroke="#004F9F" stroke-width="1" stroke-dasharray="2 3"></path><text x="276" y="52" font-family="Geist Mono" font-size="9" letter-spacing="1" fill="#004F9F">PARADA 04 · PROYECTOS</text><circle cx="280" cy="65" r="3" fill="#004F9F"></circle><text x="289" y="69" font-family="Geist" font-size="11" fill="#0A1628">Faltan 2 campos</text></g>
+<g font-family="Geist Mono" font-size="10" fill="#0A1628" letter-spacing="1" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" paint-order="stroke">
+<text x="82" y="288">01 FORMACIÓN</text><text x="82" y="302" fill="#8394B0">4 / 4 · REPORTADO</text>
+<text x="210" y="172">02 BIBLIOGRÁFICA</text><text x="210" y="186" fill="#8394B0">9 / 11 · 2 PENDIENTES</text>
+<text x="88" y="96">03 TÉCNICA</text><text x="88" y="110" fill="#8394B0">2 / 3</text>
+<text x="500" y="168">05 · 06</text><text x="500" y="182" fill="#8394B0">PENDIENTES</text>
+</g>
+<g font-family="Geist Mono" font-size="9" fill="#9AA6BA" letter-spacing="1" text-anchor="middle"><text x="40" y="402">2014</text><text x="170" y="402">2017</text><text x="290" y="402">2019</text><text x="410" y="402">2023</text><text x="490" y="402">2025</text><text x="560" y="402">HOY</text></g>
+</g>
+</svg>
+<figcaption class="sf" style="font-style:italic;font-size:17px;color:#0A1628;margin-top:8px">Una carrera, seis paradas.</figcaption>
+</figure>
+</div>
+</section>
+
+<section id="plataforma" class="wrap" style="padding-top:150px">
+<div class="two" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.8fr);gap:40px;align-items:end">
+<div><p class="eyb">La plataforma</p><h2 class="h2" style="margin:16px 0 0;font-size:58px;line-height:1;font-weight:600;letter-spacing:-0.05em">Qué hace Trayecta</h2></div>
+<p style="margin:0;font-size:16px;line-height:1.6;color:#4A5568">Compara cada registro con lo que exige CvLAC, guarda tus soportes y te guía campo por campo. Tú decides cuándo reportar.</p>
+</div>
+<div class="bento" style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:48px">
+<article class="card" style="padding:28px;min-height:540px;display:flex;flex-direction:column;gap:22px">
+<div aria-hidden="true" class="glow" style="right:-80px;top:-80px;background:radial-gradient(circle,rgba(127,169,219,0.45),rgba(127,169,219,0) 65%)"></div>
+<div style="position:relative"><span style="width:36px;height:36px;border-radius:10px;border:1px solid #E6EBF3;display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#0A1628" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><h3 style="margin:20px 0 0;font-size:26px;font-weight:600;letter-spacing:-0.03em">Revisión contra CvLAC</h3><p style="margin:8px 0 0;font-size:15px;line-height:1.6;color:#4A5568;max-width:420px">Cada registro se revisa con las reglas de su categoría. Sabes qué falta antes de abrir CvLAC.</p></div>
+<div style="position:relative;display:flex;gap:6px;flex-wrap:wrap" role="tablist" aria-label="Tipo de producto">
+<sc-for list="{{rtypes}}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="{{t.st}}">{{t.l}}</button>
+</sc-for>
+</div>
+<div style="position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;border:1px solid #E6EBF3;border-radius:16px;padding:14px 16px;background:linear-gradient(180deg,#FFFFFF,#F7FAFE)">
+<div style="{{rv.ring}}"><span style="width:54px;height:54px;border-radius:50%;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:17px;font-weight:600;letter-spacing:-0.03em">{{rv.done}}/{{rv.total}}</b><span class="mono" style="font-size:7.5px;color:#8394B0">campos</span></span></div>
+<div><div style="font-size:16px;font-weight:600;letter-spacing:-0.02em">{{rv.title}}</div><div style="font-size:13px;color:#4A5568;margin-top:3px">{{rv.sub}}</div></div>
+</div>
+<div style="position:relative;border:1px solid #E6EBF3;border-radius:16px;background:#FBFCFE;overflow:clip">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #EEF2F7" class="mono"><span style="font-size:10px;color:#3B4658">{{rv.code}} · Revisión · {{rv.total}} campos</span><span style="{{rv.st}}"><span style="{{rv.dot}}"></span>{{rv.state}}</span></div>
+<sc-for list="{{checks}}" as="c" hint-placeholder-count="5">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.row}}"><span style="display:flex;align-items:center;gap:10px"><span style="{{c.box}}">{{c.m}}</span>{{c.t}}</span><span class="mono" style="{{c.ss}}">{{c.s}}</span></button>
+</sc-for>
+</div>
+<div style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:auto"><span style="font-size:12.5px;color:#8394B0">Toca un campo pendiente para completarlo.</span><sc-if value="{{rv.ready}}"><a href="App.dc.html#copiar" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;background:#004F9F;color:#FFFFFF;font-size:13px;font-weight:500">Copiar a CvLAC →</a></sc-if><sc-if value="{{rv.dirty}}"><button type="button" onClick="{{rv.reset}}" style="border:0;background:transparent;color:#004F9F;font:inherit;font-size:13px;cursor:pointer">Reiniciar</button></sc-if></div>
+</article>
+<div style="display:grid;gap:16px">
+<article class="card" style="padding:28px;min-height:262px;display:flex;flex-direction:column;justify-content:space-between">
+<div aria-hidden="true" class="glow" style="right:-120px;bottom:-140px;background:radial-gradient(circle,rgba(211,227,246,0.9),rgba(211,227,246,0) 65%)"></div>
+<div style="position:relative"><h3 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.03em">Guía CvLAC</h3><p style="margin:6px 0 0;font-size:14px;line-height:1.6;color:#4A5568">Cada dato preparado, en el campo exacto.</p></div>
+<div style="position:relative;display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+<span style="background:#0A1628;color:#FFFFFF;border-radius:14px 14px 4px 14px;padding:9px 13px;font-size:13px">¿Dónde pego el ISSN del artículo?</span>
+<span style="align-self:flex-start;background:#EAF2FB;color:#0A1628;border-radius:14px 14px 14px 4px;padding:9px 13px;font-size:13px;max-width:90%">Producción › Artículos › campo <b style="font-weight:600">ISSN</b>: <span class="mono" style="font-size:11px;color:#004F9F;letter-spacing:0.04em">2805-9204</span></span>
+</div>
+</article>
+<article id="evidencias" class="card" style="padding:26px 28px;min-height:262px;display:flex;flex-direction:column;gap:16px">
+<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h3 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.03em">Evidencias en su carpeta</h3><p style="margin:6px 0 0;font-size:14px;line-height:1.5;color:#4A5568">Toca la carpeta o un archivo: cada soporte está unido a su registro.</p></div><span class="mono" style="font-size:10px;color:#8394B0;white-space:nowrap;margin-top:6px">{{evCount}} soportes</span></div>
+<div class="evg" style="position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:end">
+<div style="position:relative;height:150px;perspective:700px">
+<div aria-hidden="true" style="position:absolute;left:50%;bottom:0;width:190px;height:118px;transform:translateX(-50%);border-radius:12px;background:#00427E"></div>
+<div aria-hidden="true" style="position:absolute;left:50%;bottom:104px;width:76px;height:20px;margin-left:-95px;border-radius:10px 10px 0 0;background:#00427E"></div>
+<sc-for list="{{papers}}" as="pp" hint-placeholder-count="3">
+<button type="button" class="paper" onClick="{{pp.pick}}" aria-label="{{pp.label}}" style="{{pp.st}}"><span class="mono" style="font-size:8px;color:#004F9F">{{pp.ext}}</span><span style="display:block;margin-top:4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{pp.n}}</span></button>
+</sc-for>
+<button type="button" onClick="{{toggleEv}}" aria-expanded="{{evOpen}}" aria-label="Abrir o cerrar la carpeta de evidencias" style="{{flapSt}}"><span class="mono" style="font-size:9px;color:rgba(255,255,255,0.85)">{{flapTxt}}</span></button>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="3">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.st}}"><span style="{{f.badge}}">{{f.ext}}</span><span style="min-width:0;flex:1;text-align:left"><span style="display:block;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{f.n}}</span><span style="display:block;font-size:11px;color:#8394B0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Respalda {{f.reg}}</span></span></button>
+</sc-for>
+<sc-if value="{{uploading}}"><div style="border:1px dashed #9CC3FF;border-radius:12px;padding:8px 10px;font-size:12px;color:#004F9F;background:#F4F8FD">Subiendo acta-evento.pdf…<div style="height:4px;border-radius:9px;background:#DCE7F6;margin-top:6px;overflow:hidden"><div class="upbar"></div></div></div></sc-if>
+<sc-if value="{{canUpload}}"><button type="button" onClick="{{upload}}" style="border:1px dashed #C9D6E8;background:transparent;border-radius:12px;padding:8px 10px;font:inherit;font-size:12.5px;color:#004F9F;cursor:pointer;text-align:left">+ Agregar soporte</button></sc-if>
+</div>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section id="ruta" class="wrap" style="padding-top:150px">
+<div class="two" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.7fr);gap:40px;align-items:end">
+<div><p class="eyb">La ruta</p><h2 class="h2" style="margin:16px 0 0;font-size:58px;line-height:1;font-weight:600;letter-spacing:-0.05em">Seis paradas entre tu archivo <span class="sf" style="font-style:italic;font-weight:400;color:#004F9F">y tu CvLAC.</span></h2></div>
+<p style="margin:0;font-size:16px;line-height:1.6;color:#4A5568">Cada categoría de CvLAC es una parada. Toca una para ver qué pide y cuánto llevas listo.</p>
+</div>
+<div class="card route" style="height:540px;margin-top:48px;background:#FFFFFF">
+<div aria-hidden="true" style="position:absolute;inset:0;background-image:radial-gradient(#DCE5F2 1px,transparent 1.3px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)"></div>
+<svg viewBox="0 0 1180 540" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><path d="M70 440 C 210 440, 230 320, 340 320 S 480 400, 570 350 S 710 180, 810 200 S 970 350, 1050 260 S 1110 140, 1120 110" fill="none" stroke="#C9D6E8" stroke-width="2" stroke-dasharray="5 7"></path><defs><linearGradient id="rgd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7FA9DB"></stop><stop offset="1" stop-color="#004F9F"></stop></linearGradient></defs><path d="{{routeDone}}" fill="none" stroke="#3D7BD9" stroke-width="12" stroke-linecap="round" opacity="0.12"></path><path class="rdone" pathLength="1" d="{{routeDone}}" fill="none" stroke="url(#rgd)" stroke-width="3.2" stroke-linecap="round"></path></svg>
+<div class="stps">
+<sc-for list="{{stops}}" as="s" hint-placeholder-count="6">
+<button type="button" class="stp" onClick="{{s.pick}}" aria-pressed="{{s.on}}" aria-label="{{s.label}}" style="{{s.st}}"><span style="{{s.in}}">{{s.n}}</span><span class="slab" style="{{s.lab}}">{{s.name}}<span style="display:block;color:#8394B0;margin-top:2px">{{s.cnt}}</span></span></button>
+</sc-for>
+</div>
+<div class="rc" style="{{card.pos}}">
+<div style="display:flex;justify-content:space-between;align-items:center" class="mono"><span style="font-size:10px;color:#004F9F">Parada {{card.n}}</span><span style="font-size:10px;color:#8394B0">{{card.count}}</span></div>
+<div style="font-size:24px;font-weight:600;letter-spacing:-0.035em;margin-top:10px">{{card.t}}</div>
+<p style="margin:6px 0 0;font-size:14px;line-height:1.6;color:#4A5568">{{card.d}}</p>
+<div style="height:6px;border-radius:9px;background:#EEF2F8;margin-top:14px;overflow:hidden"><div style="{{card.bar}}"></div></div>
+<a href="App.dc.html" style="display:inline-flex;align-items:center;margin-top:14px;font-size:13px;font-weight:500">Abrir en mi panel →</a>
+</div>
+</div>
+</section>
+
+<section id="flujo" class="wrap" style="padding-top:150px;text-align:center">
+<p class="eyb" style="justify-content:center">El flujo</p>
+<div class="tfw" style="margin-top:28px;font-size:76px;font-weight:600;letter-spacing:-0.05em;line-height:1.1;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px">
+<sc-for list="{{words}}" as="w" hint-placeholder-count="4">
+<button type="button" class="tf" onClick="{{w.pick}}" aria-pressed="{{w.on}}" style="{{w.st}}"><span class="br" style="{{w.b1}}"></span><span class="br" style="{{w.b2}}"></span><span class="br" style="{{w.b3}}"></span><span class="br" style="{{w.b4}}"></span>{{w.t}}</button>
+</sc-for>
+</div>
+<p style="margin:26px auto 0;font-size:18px;line-height:1.6;color:#4A5568;max-width:560px;min-height:58px">{{wdesc}}</p>
+</section>
+
+<section aria-label="Lo que nadie más hace" style="background:#F7F9FC;padding:130px 0 40px">
+<div style="max-width:1240px;margin:0 auto;padding:0 32px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:40px;align-items:center">
+<div>
+<p style="margin:0;font-family:'Geist Mono',monospace;letter-spacing:0.12em;text-transform:uppercase;font-size:11px;color:#004F9F">Lo que nadie más hace</p>
+<h2 style="margin:16px 0 0;font-family:'Geist',system-ui,sans-serif;font-weight:600;letter-spacing:-0.05em;font-size:58px;line-height:1;color:#0A1628">Copiar a CvLAC, <span style="color:#004F9F;">campo por campo.</span></h2>
+<p style="margin:20px 0 0;font-size:17px;line-height:1.65;color:#4A5568;max-width:480px">Tus datos preparados a un lado y el formulario de CvLAC al otro, en el mismo orden. Copias, pegas, avanzas y al final confirmas que quedó reportado. Sin errores de digitación.</p>
+<a href="App.dc.html#copiar" style="display:inline-flex;align-items:center;gap:8px;margin-top:28px;height:48px;padding:0 22px;border-radius:999px;background:#004F9F;color:#FFFFFF;font-weight:500">Probar el prototipo →</a>
+</div>
+<a href="App.dc.html#copiar" aria-label="Abrir el prototipo de Copiar a CvLAC" style="display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;color:#0A1628">
+<span style="display:flex;flex-direction:column;gap:8px;background:#FFFFFF;border:1px solid #E6EBF3;border-radius:24px;padding:16px;box-shadow:0 30px 60px -40px rgba(0,40,90,0.45)">
+<span style="font-family:'Geist Mono',monospace;letter-spacing:0.12em;text-transform:uppercase;font-size:9px;color:#4A5568">Trayecta · preparado</span>
+<span style="display:flex;justify-content:space-between;gap:8px;border:1px solid #E6EBF3;border-radius:10px;padding:8px 10px;font-size:12px"><span>Título</span><span style="color:#4A5568">Pegado ✓</span></span>
+<span style="display:flex;justify-content:space-between;gap:8px;border:1px solid #004F9F;background:#EAF2FB;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:500"><span>Revista · Sapientía</span><span style="background:#004F9F;color:#FFFFFF;border-radius:999px;padding:1px 8px;font-size:11px">Copiar</span></span>
+<span style="display:flex;justify-content:space-between;gap:8px;border:1px solid #E6EBF3;border-radius:10px;padding:8px 10px;font-size:12px"><span>ISSN · 2805-9204</span><span style="color:#4A5568">Copiar</span></span>
+<span style="display:flex;justify-content:space-between;gap:8px;border:1px solid #E6EBF3;border-radius:10px;padding:8px 10px;font-size:12px"><span>DOI</span><span style="color:#4A5568">Copiar</span></span>
+</span>
+<svg viewBox="0 0 44 160" preserveAspectRatio="none" aria-hidden="true" style="width:44px;height:160px"><path d="M0 70 C 22 70, 22 52, 44 52" fill="none" stroke="#004F9F" stroke-width="2" stroke-dasharray="3 4"></path></svg>
+<span style="display:flex;flex-direction:column;gap:8px;background:#F3F4F6;border:1px solid #C8CCD2;border-radius:6px;padding:14px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#444">
+<b style="font-size:11px">CvLAC · Artículos</b>
+<span style="display:block;height:22px;background:#FFFFFF;border:1px solid #AEB4BD;border-radius:2px;padding:3px 6px">Modelo de clasificación…</span>
+<span style="display:block;height:22px;background:#FFFFFF;border:1.5px solid #004F9F;border-radius:2px;box-shadow:0 0 0 3px #EAF2FB"></span>
+<span style="display:block;height:22px;background:#FFFFFF;border:1px solid #AEB4BD;border-radius:2px"></span>
+<span style="display:block;height:22px;background:#FFFFFF;border:1px solid #AEB4BD;border-radius:2px"></span>
+</span>
+</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:70px">
+<div class="card" style="padding:24px"><p style="margin:0;font-family:'Geist Mono',monospace;letter-spacing:0.12em;text-transform:uppercase;font-size:10px;color:#004F9F">Investigador</p><h3 style="margin:12px 0 0;font-weight:600;letter-spacing:-0.05em;font-size:26px;color:#0A1628">Su trayectoria, lista</h3><p style="margin:8px 0 0;font-size:14px;line-height:1.6;color:#4A5568">Registra, revisa, prepara y reporta. Ve qué le falta a cada producto.</p></div>
+<div style="position:relative;overflow:clip;background:radial-gradient(90% 90% at 85% 10%,#0B2A5C 0%,#081220 70%);border-radius:24px;padding:24px;color:#FFFFFF"><div aria-hidden="true" class="grain" style="opacity:0.2"></div><p style="position:relative;margin:0;font-family:'Geist Mono',monospace;letter-spacing:0.12em;text-transform:uppercase;font-size:10px;color:#9CC3FF">Líder de grupo · propuesta</p><div style="position:relative"><h3 style="margin:12px 0 0;font-weight:600;letter-spacing:-0.05em;font-size:26px">El GrupLAC al día</h3><p style="margin:8px 0 0;font-size:14px;line-height:1.6;color:#AEBBD2">Ve qué tiene listo cada integrante, pide lo que falta y vincula lo reportado.</p></div></div>
+<div style="position:relative;overflow:clip;background:linear-gradient(160deg,#F4F8FD 0%,#DCE9F8 100%);border:1px solid #E6EBF3;border-radius:24px;padding:24px;box-shadow:inset 0 1px 0 #FFFFFF"><div aria-hidden="true" class="grain" style="opacity:0.25"></div><p style="margin:0;font-family:'Geist Mono',monospace;letter-spacing:0.12em;text-transform:uppercase;font-size:10px;color:#004F9F">Decanatura · propuesta</p><h3 style="margin:12px 0 0;font-weight:600;letter-spacing:-0.05em;font-size:26px;color:#0A1628">La institución, en una órbita</h3><p style="margin:8px 0 0;font-size:14px;line-height:1.6;color:#4A5568">Los grupos y su producción en un observatorio, listo para cada medición.</p></div>
+</div>
+</div>
+</section>
+
+<section id="grupos" style="position:relative;margin-top:110px;background:radial-gradient(70% 80% at 70% 45%,#0B2A5C 0%,#081220 70%);color:#FFFFFF;overflow:clip">
+<div aria-hidden="true" class="grain" style="opacity:0.18"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;background-image:radial-gradient(rgba(156,195,255,0.18) 1px,transparent 1.3px);background-size:28px 28px;-webkit-mask-image:radial-gradient(60% 60% at 65% 50%,#000,transparent);mask-image:radial-gradient(60% 60% at 65% 50%,#000,transparent)"></div>
+<div class="wrap gwrap" style="position:relative;display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);gap:24px;align-items:center;padding-top:110px;padding-bottom:90px">
+<div>
+<span class="mono" style="display:inline-flex;align-items:center;gap:8px;font-size:10px;color:#9CC3FF"><span class="pulse" style="width:7px;height:7px;border-radius:50%;background:#5B9BFF"></span>GrupLAC público · medición 2024</span>
+<h2 class="h2" style="margin:20px 0 0;font-size:54px;line-height:1;font-weight:600;letter-spacing:-0.05em">Tu trayectoria también <span class="sf" style="font-style:italic;font-weight:400;color:#9CC3FF">suma a tu grupo.</span></h2>
+<p style="margin:22px 0 0;font-size:16px;line-height:1.6;color:rgba(220,231,246,0.75);max-width:440px">Unicamacho tiene diez grupos avalados. Lo que dejas listo en CvLAC es lo que tu grupo puede vincular en GrupLAC. Toca uno para verlo.</p>
+<div style="margin-top:28px;border-radius:20px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);padding:20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)">
+<div style="display:flex;justify-content:space-between;align-items:center" class="mono"><span style="font-size:10px;color:#9CB4D8">Grupo seleccionado</span><span style="font-size:10px;color:#9CC3FF">{{sel.idx}} / 10</span></div>
+<div style="display:flex;align-items:center;gap:16px;margin-top:12px"><span style="{{sel.badge}}">{{sel.c}}</span><div><div style="font-size:26px;font-weight:600;letter-spacing:-0.035em">{{sel.n}}</div><div style="font-size:13px;color:#9CB4D8;margin-top:2px">{{sel.cat}}</div></div></div>
+<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><a href="https://scienti.minciencias.gov.co/gruplac/" style="display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;background:#FFFFFF;color:#081220;font-size:13px;font-weight:500">Abrir GrupLAC ↗</a></div>
+</div>
+</div>
+<div class="const" style="position:relative;height:600px">
+<svg viewBox="0 0 700 640" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
+<defs><radialGradient id="bcore" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5B9BFF" stop-opacity="0.9"></stop><stop offset="1" stop-color="#5B9BFF" stop-opacity="0"></stop></radialGradient></defs>
+<defs><linearGradient id="bsel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"></stop><stop offset="1" stop-color="#5B9BFF"></stop></linearGradient></defs>
+<ellipse cx="350" cy="320" rx="300" ry="262" fill="rgba(91,155,255,0.025)" stroke="rgba(156,195,255,0.16)" stroke-dasharray="2 7"></ellipse>
+<ellipse cx="350" cy="320" rx="228" ry="186" fill="rgba(91,155,255,0.035)" stroke="rgba(156,195,255,0.2)"></ellipse>
+<ellipse cx="350" cy="320" rx="150" ry="122" fill="rgba(91,155,255,0.05)" stroke="rgba(156,195,255,0.28)"></ellipse>
+<g class="orbit"><ellipse cx="350" cy="320" rx="318" ry="278" fill="none" stroke="rgba(156,195,255,0.1)" stroke-dasharray="1 14" stroke-width="2"></ellipse></g>
+<g font-family="Geist Mono" font-size="9" letter-spacing="1.4" fill="rgba(156,195,255,0.6)"><text x="504" y="316">A</text><text x="582" y="316">B</text><text x="654" y="316">C</text></g>
+<path d="{{spokes}}" fill="none" stroke="rgba(156,195,255,0.2)" stroke-width="1"></path>
+<path d="{{selSpoke}}" fill="none" stroke="url(#bsel)" stroke-width="2.2" stroke-linecap="round"></path>
+<path class="flow" d="{{selSpoke}}" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 14"></path>
+<circle cx="350" cy="320" r="84" fill="none" stroke="rgba(255,255,255,0.12)"></circle>
+<circle cx="350" cy="320" r="110" fill="url(#bcore)" opacity="0.5"></circle>
+</svg>
+<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:128px;height:128px;border-radius:50%;background:#FFFFFF;color:#081220;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 10px rgba(255,255,255,0.06),0 0 80px rgba(91,155,255,0.6)"><span style="font-size:11px;font-weight:600;line-height:1.1">Unicamacho</span><span class="sf" style="font-size:40px;line-height:1;color:#004F9F;font-style:italic">10</span><span class="mono" style="font-size:8px;color:#6B7A90">grupos</span></div>
+<sc-for list="{{nodes}}" as="g" hint-placeholder-count="10">
+<button type="button" class="node" onClick="{{g.pick}}" aria-pressed="{{g.on}}" style="{{g.st}}"><span style="{{g.dot}}">{{g.c}}</span><span class="nn nf" style="font-size:13px;font-weight:500">{{g.n}}</span><span class="nn ns" style="font-size:13px;font-weight:500">{{g.s}}</span></button>
+</sc-for>
+<div style="position:absolute;right:0;bottom:-6px;display:flex;gap:14px;font-size:12px;color:#9CB4D8"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#FFFFFF"></span>A</span><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#5B9BFF"></span>B</span><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;border:1.5px solid #9CC3FF"></span>C</span><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;border:1.5px dashed #9CB4D8"></span>Por confirmar</span><span style="color:rgba(156,180,216,0.7)">· Más cerca del centro, mayor categoría</span></div>
+</div>
+</div>
+</section>
+
+<section id="preguntas" class="wrap" style="padding-top:150px">
+<div class="two" style="display:grid;grid-template-columns:minmax(0,0.7fr) minmax(0,1.3fr);gap:48px;align-items:start">
+<div><p class="eyb">Preguntas</p><h2 class="h2" style="margin:16px 0 0;font-size:58px;line-height:1;font-weight:600;letter-spacing:-0.05em">Preguntas, <span class="sf" style="font-style:italic;font-weight:400;color:#004F9F">respondidas.</span></h2><p style="margin:18px 0 0;font-size:15px;line-height:1.6;color:#4A5568;max-width:300px">¿Algo más? Escribe a la Decanatura Asociada de Investigaciones.</p></div>
+<div style="display:grid;gap:10px">
+<sc-for list="{{faq}}" as="f" hint-placeholder-count="5">
+<div style="{{f.box}}">
+<button type="button" onClick="{{f.pick}}" aria-expanded="{{f.open}}" style="display:flex;width:100%;align-items:center;gap:16px;background:transparent;border:0;padding:20px 22px;cursor:pointer;font:inherit;color:#0A1628;text-align:left"><span class="mono" style="font-size:10px;color:#8394B0">{{f.n}}</span><span style="flex:1;font-size:18px;font-weight:500;letter-spacing:-0.02em">{{f.q}}</span><span aria-hidden="true" style="{{f.ic}}">{{f.sym}}</span></button>
+<p style="{{f.as}}">{{f.a}}</p>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section id="empezar" class="wrap" style="padding-top:140px;padding-bottom:120px">
+<div class="cta">
+<div aria-hidden="true" class="cta-mesh"></div>
+<div aria-hidden="true" class="grain"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;background-image:radial-gradient(rgba(0,79,159,0.16) 1px,transparent 1.3px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 45%);mask-image:linear-gradient(180deg,#000,transparent 45%)"></div>
+<div style="position:relative">
+<span style="display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,0.75);border:1px solid #E6EBF3;font-size:13px;color:#3B4658;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)"><span style="width:6px;height:6px;border-radius:50%;background:#004F9F"></span>Correo institucional · registros privados</span>
+<h2 class="h2 ctah" style="margin:22px auto 0;font-size:96px;line-height:0.96;font-weight:600;letter-spacing:-0.06em;color:#0A1628">Empecemos.</h2>
+<p style="margin:18px auto 0;font-size:18px;line-height:1.55;color:#3B4658;max-width:460px">Tu primera parada toma cinco minutos. Lo demás, Trayecta te lo va pidiendo a tu ritmo.</p>
+<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:30px"><a href="App.dc.html#bienvenida" style="display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:999px;background:#0A1628;color:#FFFFFF;font-weight:500;box-shadow:0 18px 36px -18px rgba(10,22,40,0.8)">Crear mi cuenta →</a><a href="App.dc.html" style="display:inline-flex;align-items:center;height:52px;padding:0 22px;border-radius:999px;background:rgba(255,255,255,0.8);border:1px solid #E6EBF3;color:#0A1628;font-weight:500;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)">Ver un panel de ejemplo</a></div>
+</div>
+<svg class="ctaline" viewBox="0 0 1176 230" preserveAspectRatio="none" aria-hidden="true" style="position:relative;display:block;width:calc(100% + 80px);margin:56px -40px 0;height:230px">
+<path class="draw" pathLength="1" d="M0 200 C 140 200, 180 150, 260 150 S 420 176, 520 140 S 700 70, 800 86 S 980 120, 1060 60 S 1150 30, 1176 26" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path>
+<g fill="#FFFFFF"><circle cx="260" cy="150" r="5"></circle><circle cx="520" cy="140" r="5"></circle><circle cx="800" cy="86" r="5"></circle></g>
+<circle cx="1060" cy="60" r="16" fill="#FFFFFF" opacity="0.18"></circle><circle cx="1060" cy="60" r="7" fill="#004F9F" stroke="#FFFFFF" stroke-width="2.4"></circle>
+<g font-family="Geist Mono" font-size="10" letter-spacing="1.2" fill="rgba(255,255,255,0.85)"><text x="260" y="176" text-anchor="middle">REGISTRA</text><text x="520" y="166" text-anchor="middle">REVISA</text><text x="800" y="112" text-anchor="middle">PREPARA</text><text x="1060" y="96" text-anchor="middle" fill="#FFFFFF">REPORTA</text></g>
+</svg>
+</div>
+</section>
+
+<footer style="background:#004F9F;color:#FFFFFF;overflow:clip">
+<div class="wrap ft" style="display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:32px;padding-top:64px;font-size:14px">
+<div style="font-size:16px;color:#DCE7F6;max-width:260px;line-height:1.5">Asesor de trayectoria investigativa de Unicamacho.</div>
+<div style="display:flex;flex-direction:column;gap:10px"><span class="mono" style="font-size:10px;color:#BFD3EE">Producto</span><a href="#plataforma" style="color:#FFFFFF">Plataforma</a><a href="#ruta" style="color:#FFFFFF">La ruta</a><a href="#flujo" style="color:#FFFFFF">Cómo funciona</a><a href="#preguntas" style="color:#FFFFFF">Preguntas</a></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span class="mono" style="font-size:10px;color:#BFD3EE">Unicamacho</span><a href="https://www.uniajc.edu.co/investigacion/" style="color:#FFFFFF">Investigación</a><a href="https://repositorio.uniajc.edu.co/" style="color:#FFFFFF">Repositorio</a></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span class="mono" style="font-size:10px;color:#BFD3EE">MinCiencias</span><a href="https://scienti.minciencias.gov.co/cvlac/" style="color:#FFFFFF">CvLAC</a><a href="https://scienti.minciencias.gov.co/gruplac/" style="color:#FFFFFF">GrupLAC</a></div>
+</div>
+<div class="wrap"><div class="giant" aria-hidden="true" style="display:flex;align-items:flex-end;gap:24px;font-size:236px;line-height:0.78;font-weight:600;letter-spacing:-0.075em;margin-top:56px;margin-bottom:28px;white-space:nowrap"><svg width="0.7em" height="0.7em" viewBox="0 0 30 30" style="flex-shrink:0;margin-bottom:0.12em"><rect width="30" height="30" rx="8" fill="#FFFFFF"></rect><path d="M6 21 C 10 21, 11 11, 15.5 11 S 21 17, 24 11" fill="none" stroke="#004F9F" stroke-width="2.2" stroke-linecap="round"></path><circle cx="24" cy="11" r="2.6" fill="#004F9F"></circle></svg>trayecta</div></div>
+<div style="position:relative;z-index:1;background:#00427E"><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px;font-size:12px;color:#BFD3EE"><span>© 2026 Institución Universitaria Antonio José Camacho</span><span>Trayecta no está afiliada a MinCiencias</span></div></div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":8900}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { w: 1, stop: 3, g: 3 }; }
+  componentDidMount(){
+    this.onScroll = () => { const y = window.scrollY || 0; const sc = this.state.sc ? y > 6 : y > 72; if (sc !== !!this.state.sc) this.setState({ sc }); };
+    window.addEventListener('scroll', this.onScroll, { passive: true }); this.onScroll();
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) this.t = setInterval(() => { if (!this.paused) this.setState({ w: (this.state.w + 1) % 4 }); }, 2600);
+  }
+  componentWillUnmount(){ clearInterval(this.t); clearTimeout(this.ut); window.removeEventListener('scroll', this.onScroll); }
+  renderVals() {
+    const RT = [
+      ['art', 'Artículo', 'CV-0214', [['Título y autores', 1], ['Revista e ISSN', 1], ['Fecha de publicación', 1], ['DOI', 0], ['Evidencia en PDF', 0]]],
+      ['pro', 'Proyecto', 'CV-0207', [['Nombre del proyecto', 1], ['Línea de investigación', 1], ['Institución', 1], ['Rol en el proyecto', 0], ['Fecha de cierre', 0]]],
+      ['pon', 'Ponencia', 'CV-0199', [['Título de la ponencia', 1], ['Evento y ciudad', 1], ['Fecha', 0], ['Certificado de participación', 0]]]
+    ];
+    const rk = this.state.rt || 'art'; const R0 = RT.find(r => r[0] === rk);
+    const filled = (this.state.rf || {})[rk] || [];
+    const rtypes = RT.map(([k, l]) => ({ l, sel: k === rk ? 'true' : 'false', pick: () => this.setState({ rt: k }),
+      st: 'border:1px solid ' + (k === rk ? '#004F9F' : '#E6EBF3') + ';cursor:pointer;font:inherit;font-size:13px;height:34px;padding:0 14px;border-radius:999px;transition:all .2s;' + (k === rk ? 'background:#004F9F;color:#FFFFFF;box-shadow:0 10px 20px -12px rgba(0,79,159,0.8)' : 'background:#FFFFFF;color:#3B4658') }));
+    const checks = R0[3].map(([t, ok0], i) => { const ok = ok0 || filled.includes(i); const fresh = !ok0 && ok;
+      return { t, on: ok ? 'true' : 'false', s: fresh ? 'Completado' : ok ? 'Completo' : 'Falta', m: ok ? '✓' : '',
+        pick: () => { if (ok0) return; const cur = Object.assign({}, this.state.rf || {}); const arr = (cur[rk] || []).slice(); const j = arr.indexOf(i); if (j >= 0) arr.splice(j, 1); else arr.push(i); cur[rk] = arr; this.setState({ rf: cur }); },
+        row: 'display:flex;width:100%;justify-content:space-between;align-items:center;padding:11px 16px;border:0;border-top:1px solid #F2F5FA;font:inherit;font-size:13px;color:#0A1628;text-align:left;transition:background .25s;cursor:' + (ok0 ? 'default' : 'pointer') + ';background:' + (fresh ? '#F1F7FE' : 'transparent'),
+        box: 'width:18px;height:18px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;transition:all .25s;' + (ok ? 'background:#004F9F;color:#FFFFFF' : 'border:1.5px solid #004F9F'),
+        ss: 'font-size:10px;color:' + (fresh ? '#004F9F' : ok ? '#8394B0' : '#004F9F') }; });
+    const tot = R0[3].length, dn = checks.filter(c => c.on === 'true').length, rpct = Math.round(dn / tot * 100), ready = dn === tot;
+    const rv = { total: tot, done: dn, code: R0[2], ready, dirty: filled.length > 0, reset: () => { const cur = Object.assign({}, this.state.rf || {}); cur[rk] = []; this.setState({ rf: cur }); },
+      title: ready ? 'Listo para copiar a CvLAC' : 'Faltan ' + (tot - dn) + ' ' + (tot - dn === 1 ? 'campo' : 'campos'),
+      sub: ready ? 'Todos los campos que exige CvLAC están completos.' : 'Trayecta te muestra exactamente qué le falta a este ' + R0[1].toLowerCase() + '.',
+      state: ready ? 'Completo' : 'Revisando',
+      st: 'font-size:10px;display:flex;align-items:center;gap:6px;color:' + (ready ? '#0A7A4B' : '#004F9F'),
+      dot: ready ? 'width:8px;height:8px;border-radius:50%;background:#12A06A' : 'width:12px;height:12px;border-radius:50%;border:2px solid #D3E1F4;border-top-color:#004F9F;animation:spin 1s linear infinite;display:inline-block',
+      ring: 'width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .4s;background:conic-gradient(' + (ready ? '#12A06A' : '#004F9F') + ' ' + rpct + '%,#E3EBF6 0)' };
+    const W = [['Registra','Carga cada producto una vez, con los campos que su categoría exige en CvLAC.'],['Revisa','Trayecta compara el registro con las reglas de CvLAC y te dice exactamente qué falta.'],['Prepara','Adjunta la evidencia y deja los campos listos para copiar, en el orden de CvLAC.'],['Reporta','Cuando lo veas guardado en CvLAC, márcalo como reportado. Queda tu historial.']];
+    const k = this.state.w;
+    const words = W.map(([t], i) => { const on = i === k; const g = on ? '0px' : '14px'; const o = on ? 1 : 0;
+      const b = (pos) => pos + 'border-width:0;opacity:' + o + ';';
+      return { t, on: on ? 'true' : 'false', pick: () => { this.paused = true; this.setState({ w: i }); },
+        st: 'background:transparent;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;color:' + (on ? '#0A1628' : '#B8C4D6') + ';filter:' + (on ? 'none' : 'blur(3px)'),
+        b1: b('left:-' + g + ';top:-' + g + ';') + 'border-top-width:3px;border-left-width:3px;',
+        b2: b('right:-' + g + ';top:-' + g + ';') + 'border-top-width:3px;border-right-width:3px;',
+        b3: b('left:-' + g + ';bottom:-' + g + ';') + 'border-bottom-width:3px;border-left-width:3px;',
+        b4: b('right:-' + g + ';bottom:-' + g + ';') + 'border-bottom-width:3px;border-right-width:3px;' }; });
+
+    const stc = { Reportado:['#EAF2FB','#004F9F','#004F9F'], Preparado:['#F2F5FA','#3B4658','#7FA9DB'], Pendiente:['#FFFFFF','#4A5568','#C3CCDA'] };
+    const timeline = [['2019','Maestría en Ing. de Software','Reportado'],['2021','Artículo · revista indexada','Reportado'],['2022','Curso de analítica de datos','Reportado'],['2023','Proyecto alertas tempranas','Pendiente'],['2025','Prototipo app accesible','Preparado'],['2026','Ponencia semilleros','Pendiente'],['2026','Artículo · Sapientía','Preparado']]
+      .map(([y, t, s]) => ({ y, t, s,
+        st: 'display:inline-flex;align-items:center;gap:6px;font-size:11px;border-radius:999px;padding:3px 9px;white-space:nowrap;background:' + stc[s][0] + ';color:' + stc[s][1] + ';border:1px solid ' + (s === 'Pendiente' ? '#E6EBF3' : stc[s][0]),
+        sd: 'width:6px;height:6px;border-radius:50%;display:inline-block;background:' + stc[s][2],
+        dot: 'width:10px;height:10px;border-radius:50%;flex-shrink:0;position:relative;left:10px;margin-right:10px;border:2px solid #F7F9FC;background:' + stc[s][2] }));
+    const bars = Array.from({ length: 20 }, (_, i) => 'flex:1;height:14px;border-radius:4px;background:' + ([3, 9, 15].includes(i) ? '#C3CCDA' : '#004F9F'));
+
+    const P = [[70,440],[340,320],[570,350],[810,200],[1050,260],[1120,110]];
+    const S = [
+      ['Formación',4,4,'Institución, programa, nivel y fechas. Si sigue en curso, Trayecta no te pide fecha de cierre.'],
+      ['Producción bibliográfica',9,11,'Título, revista o editorial, ISSN o ISBN, DOI y fecha, validados según el tipo de producto.'],
+      ['Producción técnica',2,3,'Tipo de producto, descripción, institución y el soporte que lo evidencia.'],
+      ['Proyectos',2,5,'Nombre, objetivo, línea, institución, rol y estado: planificado, en desarrollo o finalizado.'],
+      ['Apropiación social',3,9,'Eventos y divulgación con su fecha y, si aplica, el proyecto al que pertenecen.'],
+      ['Experiencia',3,8,'Organización, cargo, funciones y fechas. Si es tu cargo actual, márcalo como vigente.']
+    ];
+    const cur = this.state.stop;
+    const segs = ['M70 440', 'C 210 440, 230 320, 340 320', 'S 480 400, 570 350', 'S 710 180, 810 200', 'S 970 350, 1050 260', 'S 1110 140, 1120 110'];
+    const routeDone = segs.slice(0, cur + 1).join(' ');
+    const stops = P.map((p, i) => { const on = i === cur; const pct = Math.round(S[i][1] / S[i][2] * 100); const full = pct === 100; const below = p[1] < 300;
+      return { n: '0' + (i + 1), name: S[i][0].replace('Producción ', ''), cnt: S[i][1] + ' / ' + S[i][2], on: on ? 'true' : 'false', label: 'Parada 0' + (i + 1) + ': ' + S[i][0] + ', ' + S[i][1] + ' de ' + S[i][2] + ' listos', pick: () => this.setState({ stop: i }),
+        st: 'left:' + (p[0] / 11.8) + '%;top:' + (p[1] / 5.4) + '%;background:conic-gradient(' + (on ? '#004F9F' : full ? '#0A1628' : '#3D7BD9') + ' ' + pct + '%,' + (on ? '#BFD4EE' : '#DCE5F2') + ' 0);' + (on ? 'box-shadow:0 0 0 10px rgba(0,79,159,0.12),0 18px 30px -12px rgba(0,79,159,0.8)' : 'box-shadow:0 8px 18px -12px rgba(0,40,90,0.5)'),
+        in: 'width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Geist Mono,monospace;font-size:11px;transition:all .3s;' + (on ? 'background:#004F9F;color:#FFFFFF' : full ? 'background:#0A1628;color:#FFFFFF' : 'background:#FFFFFF;color:#0A1628'),
+        lab: 'position:absolute;left:50%;transform:translateX(-50%);' + (below ? 'top:62px' : 'bottom:62px') + ';white-space:nowrap;font-family:Geist Mono,monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:' + (on ? '#004F9F' : '#3B4658') + ';opacity:' + (on ? 0 : 1) + ';transition:opacity .3s;pointer-events:none;text-align:center' }; });
+    const cp = P[cur];
+    const left = Math.min(Math.max(cp[0] / 11.8, 17), 76);
+    const above = cp[1] > 270;
+    const pct = Math.round(S[cur][1] / S[cur][2] * 100);
+    const card = { n: '0' + (cur + 1), t: S[cur][0], count: S[cur][1] + ' de ' + S[cur][2] + ' listos', d: S[cur][3],
+      bar: 'height:6px;border-radius:9px;background:linear-gradient(90deg,#3D7BD9,#004F9F);width:' + pct + '%',
+      pos: 'position:absolute;width:340px;transform:translateX(-50%);left:' + left + '%;' + (above ? 'top:' + (cp[1] / 5.4 - 58) + '%' : 'top:' + (cp[1] / 5.4 + 9) + '%') + ';background:#FFFFFF;border:1px solid #E6EBF3;border-radius:20px;padding:18px 20px;box-shadow:0 30px 60px -30px rgba(0,40,90,0.45)' };
+
+    const G = [['Anudamientos','A'],['GICES','B'],['GISAP','B'],['GRINTIC','B'],['GIP','B'],['INTELIGO','C'],['GISCBa','C'],['GAYA','C'],['Communitas Sinergia','C'],['I2S','?']];
+    const cx = 350, cy = 320;
+    const ring = { A: [150, 122], B: [228, 186], C: [300, 262], '?': [300, 262] };
+    const ang = [-90, -35, 35, 145, 215, 112, 62, 175, -125, -58];
+    const pos = G.map(([, c], i) => { const r = ring[c]; const t = ang[i] * Math.PI / 180; return [cx + r[0] * Math.cos(t), cy + r[1] * Math.sin(t)]; });
+    const curve = ([x, y]) => { const mx = (cx + x) / 2 + (y - cy) * 0.16, my = (cy + y) / 2 - (x - cx) * 0.16; return 'M' + cx + ' ' + cy + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1); };
+    const spokes = pos.map(curve).join(' ');
+    const sp = pos[this.state.g];
+    const look = (c) => c === 'A' ? 'background:#FFFFFF;color:#081220' : c === 'B' ? 'background:#5B9BFF;color:#081220' : c === 'C' ? 'background:transparent;color:#9CC3FF;box-shadow:inset 0 0 0 1.5px #9CC3FF' : 'background:transparent;color:#9CB4D8;border:1.5px dashed #9CB4D8';
+    const nodes = G.map(([n, c], i) => { const on = i === this.state.g; return { n, c, s: n.split(' ')[0], on: on ? 'true' : 'false', pick: () => this.setState({ g: i }),
+      dot: 'width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;' + look(c),
+      st: 'left:' + (pos[i][0] / 7) + '%;top:' + (pos[i][1] / 6.4) + '%;color:#FFFFFF;background:' + (on ? 'rgba(91,155,255,0.35)' : 'rgba(255,255,255,0.07)') + ';box-shadow:' + (on ? '0 0 0 1.5px #9CC3FF,0 0 30px rgba(91,155,255,0.6)' : 'inset 0 0 0 1px rgba(255,255,255,0.14)') + ';backdrop-filter:blur(8px)' }; });
+    const SG = G[this.state.g];
+    const sel = { n: SG[0], c: SG[1], idx: String(this.state.g + 1).padStart(2, '0'),
+      cat: SG[1] === '?' ? 'Categoría por confirmar · grupo avalado por la institución' : 'Categoría ' + SG[1] + ' · grupo avalado por la institución',
+      badge: 'width:60px;height:60px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;font-family:Instrument Serif,Georgia,serif;font-size:42px;font-style:italic;flex-shrink:0;' + look(SG[1]) };
+
+    const FQ = [
+      ['¿Trayecta se conecta con CvLAC?','No. Trayecta no envía nada a MinCiencias. Te deja cada registro listo y en el orden de CvLAC para que lo cargues tú, sin errores.'],
+      ['¿Quién puede ver mis registros?','Solo tú. Cada registro, evidencia y recordatorio está aislado por propietario.'],
+      ['¿Qué pasa cuando marco algo como reportado?','Queda en tu historial con la fecha. Si lo marcaste por error, puedes deshacerlo desde el detalle del registro.'],
+      ['¿Qué archivos puedo subir como evidencia?','Documentos e imágenes, con límites de tamaño y formato, unidos al registro que respaldan.'],
+      ['¿Me avisa cuando algo se vence?','Sí, dentro de Trayecta. Ves tus recordatorios pendientes, vencidos y atendidos.']
+    ];
+    const qo = this.state.q === undefined ? 0 : this.state.q;
+    const faq = FQ.map(([q, a], i) => { const open = i === qo; return { q, a, n: String(i + 1).padStart(2, '0'), open: open ? 'true' : 'false', sym: open ? '−' : '+',
+      pick: () => this.setState({ q: open ? -1 : i }),
+      box: 'border-radius:18px;border:1px solid ' + (open ? '#D3E1F4' : '#E6EBF3') + ';background:' + (open ? 'linear-gradient(180deg,#FFFFFF,#F4F8FD)' : '#FFFFFF') + ';box-shadow:' + (open ? '0 24px 48px -36px rgba(0,40,90,0.45)' : 'none') + ';transition:all .3s',
+      ic: 'flex-shrink:0;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;' + (open ? 'background:#004F9F;color:#FFFFFF' : 'border:1px solid #D3DCE8;color:#0A1628'),
+      as: open ? 'margin:0;padding:0 22px 22px 60px;font-size:15px;line-height:1.65;color:#4A5568;max-width:640px' : 'display:none' }; });
+    const EF = [['PDF','articulo-final.pdf','CV-0214 · artículo en Sapientía'],['JPG','certificado.jpg','CV-0151 · curso de analítica'],['PDF','constancia-ponencia.pdf','CV-0199 · ponencia semilleros']];
+    if (this.state.up === 2) EF.push(['PDF','acta-evento.pdf','CV-0176 · taller de escritura']);
+    const evOpen = !!this.state.evo; const es = this.state.es === undefined ? 0 : this.state.es;
+    const fan = [[-84, -60, -11], [-50, -88, 2], [-16, -62, 12], [-50, -42, -3]];
+    const papers = EF.map(([ext, n], i) => { const on = i === es; const f = fan[i];
+      const t = evOpen ? 'translate(' + f[0] + '%,' + (f[1] - (on ? 10 : 0)) + 'px) rotate(' + f[2] + 'deg)' : 'translate(' + (-62 + i * 8) + '%,' + (-26 - i * 4) + 'px) rotate(' + (-6 + i * 5) + 'deg)';
+      return { ext, n, label: 'Ver ' + n, pick: () => this.setState({ es: i, evo: true }),
+        st: 'bottom:20px;z-index:' + (on ? 5 : 2 + i) + ';transform:' + t + ';' + (on && evOpen ? 'box-shadow:0 0 0 2px #004F9F,0 14px 24px -12px rgba(0,40,90,0.6)' : '') }; });
+    const files = EF.map(([ext, n, reg], i) => { const on = i === es; return { ext, n, reg, on: on ? 'true' : 'false', pick: () => this.setState({ es: i, evo: true }),
+      st: 'display:flex;align-items:center;gap:10px;width:100%;border-radius:12px;padding:7px 10px;cursor:pointer;font:inherit;color:#0A1628;transition:all .25s;border:1px solid ' + (on ? '#9CC3FF' : '#E6EBF3') + ';background:' + (on ? '#F4F8FD' : '#FFFFFF'),
+      badge: 'flex-shrink:0;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-family:Geist Mono,monospace;font-size:9px;' + (on ? 'background:#004F9F;color:#FFFFFF' : 'background:#EAF2FB;color:#004F9F') }; });
+    const evx = { papers, files, evOpen: evOpen ? 'true' : 'false', evCount: EF.length,
+      toggleEv: () => this.setState({ evo: !evOpen }),
+      flapTxt: evOpen ? 'Cerrar' : 'Abrir',
+      flapSt: 'position:absolute;left:50%;bottom:0;width:190px;height:84px;margin-left:-95px;border:0;cursor:pointer;z-index:8;display:flex;align-items:flex-end;justify-content:flex-end;padding:10px 12px;border-radius:12px;background:linear-gradient(160deg,#3D7BD9,#004F9F);transform-origin:bottom;transition:transform .55s cubic-bezier(.22,1,.36,1);box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 -6px 16px -10px rgba(0,0,0,0.4);transform:' + (evOpen ? 'rotateX(-38deg)' : 'none'),
+      uploading: this.state.up === 1, canUpload: !this.state.up,
+      upload: () => { this.setState({ up: 1, evo: true }); this.ut = setTimeout(() => this.setState({ up: 2, es: 3 }), 1400); } };
+    return { rtypes, rv, checks, words, wdesc: W[k][1], timeline, bars, stops, routeDone, card, spokes, selSpoke: curve(sp), nodes, sel, faq, ...evx,
+      navSt: 'display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 auto;transition:max-width .45s cubic-bezier(.22,1,.36,1),height .45s cubic-bezier(.22,1,.36,1),background .35s,box-shadow .35s,border-color .35s,padding .45s;border-radius:999px;' + (this.state.sc ? 'max-width:1080px;height:60px;padding:0 8px 0 20px;background:rgba(255,255,255,0.78);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(214,225,240,0.9);box-shadow:inset 0 1px 0 #FFFFFF,0 22px 44px -26px rgba(0,40,90,0.45)' : 'max-width:1240px;height:78px;padding:0 32px;background:rgba(255,255,255,0);border:1px solid rgba(214,225,240,0);box-shadow:none') };
+  }
+}
+</script>
+</body>
+</html>
