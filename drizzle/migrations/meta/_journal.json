@@ -8,6 +8,13 @@
       "when": 1796157088474,
       "tag": "0000_perfil_investigador",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796231586759,
+      "tag": "0001_trayectoria",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,460 @@
+/*
+ * Trayecta — estilos base.
+ *
+ * Tokens tomados de la maqueta aprobada (docs/diseno). Azul institucional
+ * UNIAJC como color de acción, tinta oscura para texto y superficies claras.
+ * Sin dependencias: CSS plano con variables.
+ */
+
+:root {
+  --azul: #004f9f;
+  --azul-oscuro: #00427e;
+  --azul-claro: #3d7bd9;
+  --azul-suave: #eaf2fb;
+  --azul-niebla: #f4f8fd;
+  --tinta: #0a1628;
+  --tinta-2: #3b4658;
+  --gris: #4a5568;
+  --gris-2: #8394b0;
+  --linea: #e6ebf3;
+  --linea-2: #d9dee5;
+  --fondo: #fbfcfe;
+  --blanco: #ffffff;
+  --rojo: #b42318;
+  --rojo-suave: #fef3f2;
+  --verde: #067647;
+  --verde-suave: #ecfdf3;
+  --ambar: #b54708;
+  --ambar-suave: #fffaeb;
+  --violeta: #5925dc;
+  --violeta-suave: #f4f3ff;
+
+  --f-gnc: #004f9f;
+  --f-dti: #0e7490;
+  --f-asc: #067647;
+  --f-frh: #b54708;
+  --f-per: #5925dc;
+
+  --radio: 12px;
+  --radio-sm: 9px;
+  --sombra: 0 1px 2px rgb(10 22 40 / 0.04), 0 4px 16px rgb(10 22 40 / 0.06);
+  --sombra-alta: 0 12px 40px rgb(10 22 40 / 0.18);
+
+  --fuente: var(--font-geist), system-ui, sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, monospace;
+  --serif: var(--font-instrument), Georgia, serif;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--azul);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--azul-claro);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.serif {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+}
+.mono {
+  font-family: var(--mono);
+}
+.muted {
+  color: var(--gris);
+}
+.sutil {
+  color: var(--gris-2);
+  font-size: 13px;
+}
+
+/* ---------- Botones ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 550;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primario {
+  background: var(--azul);
+  color: var(--blanco);
+}
+.btn-primario:hover:not(:disabled) {
+  background: var(--azul-oscuro);
+}
+.btn-secundario {
+  background: var(--blanco);
+  border-color: var(--linea-2);
+  color: var(--tinta);
+}
+.btn-secundario:hover:not(:disabled) {
+  border-color: var(--azul);
+  color: var(--azul);
+}
+.btn-fantasma {
+  background: transparent;
+  color: var(--azul);
+}
+.btn-fantasma:hover:not(:disabled) {
+  background: var(--azul-suave);
+}
+.btn-peligro {
+  background: var(--blanco);
+  border-color: #fecdca;
+  color: var(--rojo);
+}
+.btn-peligro:hover:not(:disabled) {
+  background: var(--rojo-suave);
+}
+.btn-sm {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.btn-bloque {
+  width: 100%;
+}
+
+/* ---------- Formularios ---------- */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.campo label,
+.etiqueta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.campo .req {
+  color: var(--rojo);
+  margin-left: 2px;
+}
+.entrada {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--linea-2);
+  border-radius: var(--radio-sm);
+  background: var(--blanco);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.entrada:hover {
+  border-color: var(--gris-2);
+}
+.entrada:focus {
+  outline: none;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgb(0 79 159 / 0.14);
+}
+.entrada[aria-invalid="true"] {
+  border-color: var(--rojo);
+}
+textarea.entrada {
+  min-height: 96px;
+  resize: vertical;
+}
+.ayuda {
+  font-size: 12.5px;
+  color: var(--gris);
+}
+.error-campo {
+  font-size: 12.5px;
+  color: var(--rojo);
+}
+
+.aviso {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radio-sm);
+  font-size: 14px;
+  border: 1px solid;
+}
+.aviso-error {
+  background: var(--rojo-suave);
+  border-color: #fecdca;
+  color: var(--rojo);
+}
+.aviso-ok {
+  background: var(--verde-suave);
+  border-color: #abefc6;
+  color: var(--verde);
+}
+.aviso-info {
+  background: var(--azul-niebla);
+  border-color: var(--linea);
+  color: var(--tinta-2);
+}
+
+/* ---------- Superficies ---------- */
+
+.tarjeta {
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+.tarjeta-pad {
+  padding: 20px;
+}
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.entre {
+  justify-content: space-between;
+}
+.rejilla-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+.ancho-completo {
+  grid-column: 1 / -1;
+}
+@media (max-width: 640px) {
+  .rejilla-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Píldoras de estado y familia ---------- */
+
+.pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pildora::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.estado-pendiente {
+  background: var(--ambar-suave);
+  color: var(--ambar);
+}
+.estado-preparado {
+  background: var(--azul-suave);
+  color: var(--azul);
+}
+.estado-reportado {
+  background: var(--verde-suave);
+  color: var(--verde);
+}
+.estado-actualizar {
+  background: var(--violeta-suave);
+  color: var(--violeta);
+}
+.codigo {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--gris-2);
+}
+
+/* ---------- Página privada ---------- */
+
+.contenedor {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+@media (max-width: 640px) {
+  .contenedor {
+    padding: 0 16px;
+  }
+}
+.pagina {
+  padding: 28px 0 64px;
+}
+.titulo-pagina {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.titulo-pagina h1 {
+  font-size: 30px;
+  font-weight: 650;
+}
+.titulo-pagina p {
+  color: var(--gris);
+  margin-top: 6px;
+  max-width: 62ch;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 800px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.kpi {
+  padding: 16px 18px;
+}
+.kpi strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.kpi span {
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--linea);
+  overflow: hidden;
+  display: flex;
+}
+.barra > span {
+  display: block;
+  height: 100%;
+}
+
+.vacio {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--gris);
+}
+.vacio h3 {
+  color: var(--tinta);
+  margin-bottom: 6px;
+  font-size: 17px;
+}
+
+table.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tabla th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gris-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--linea);
+}
+.tabla td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--linea);
+  vertical-align: middle;
+}
+.tabla tr:last-child td {
+  border-bottom: 0;
+}
+.desplazable {
+  overflow-x: auto;
+}
