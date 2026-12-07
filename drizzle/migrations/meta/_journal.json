@@ -8,6 +8,20 @@
       "when": 1796157088474,
       "tag": "0000_perfil_investigador",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796168697603,
+      "tag": "0001_publicacion",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796653954742,
+      "tag": "0002_publicacion_reportada",
+      "breakpoints": true
     }
   ]
 }

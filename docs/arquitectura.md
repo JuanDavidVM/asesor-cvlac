@@ -45,7 +45,15 @@ erDiagram
     }
 ```
 
-Es un modelo conceptual. Cada categoría define sus propios campos. Las reglas del checklist calculan si un registro está incompleto o preparado. La marca de reportado es explícita y manual. Una contribución puede vincularse a un proyecto del mismo propietario. Una evidencia guarda en PostgreSQL su clave de objeto, tipo, tamaño y relación con el registro.
+Es un modelo conceptual. Cada categoría define sus propios campos.
+
+Las publicaciones e investigaciones viven en una sola tabla, `publicacion`:
+columnas comunes más las específicas de cada tipo, opcionales, con restricciones
+CHECK para lo obligatorio. Al guardar se exige un mínimo por tipo; el checklist
+señala el resto. Se descartaron JSONB, porque la base no validaría los campos, y
+una tabla por tipo, por las uniones que añade.
+
+Las reglas del checklist calculan si un registro está incompleto o preparado; viven en `src/features/publicaciones/checklist.ts` y se calculan al leer, no se guardan. La marca de reportado es explícita y manual. Una contribución puede vincularse a un proyecto del mismo propietario. Una evidencia guarda en PostgreSQL su clave de objeto, tipo, tamaño y relación con el registro.
 
 ## Frontera con el esquema `neon_auth`
 

@@ -7,6 +7,7 @@ import {
   ErrorSinPermiso,
   ErrorValidacion,
   aRespuestaError,
+  resumenParaRegistro,
   exito,
 } from "@/server/errors";
 
@@ -65,7 +66,7 @@ describe("aRespuestaError", () => {
     // El detalle sí queda registrado en el servidor.
     expect(console.error).toHaveBeenCalledWith(
       "[error-no-controlado]",
-      expect.any(Error),
+      expect.objectContaining({ mensaje: expect.stringContaining("publicacion") }),
     );
   });
 
@@ -73,6 +74,36 @@ describe("aRespuestaError", () => {
     const respuesta = aRespuestaError("cadena de conexión: postgres://u:clave@host/db");
     expect(respuesta.codigo).toBe("ERROR_INTERNO");
     expect(respuesta.mensaje).not.toContain("clave");
+  });
+});
+
+describe("resumenParaRegistro", () => {
+  it("de un error de consulta guarda lo técnico y no los valores escritos", () => {
+    const causa = Object.assign(new Error('duplicate key value violates unique constraint "x"'), {
+      code: "23505",
+      constraint: "x",
+      table: "publicacion",
+      detail: "Key (titulo)=(Mi tesis privada) already exists.",
+    });
+    const envoltorio = new Error(
+      "Failed query: insert into publicacion values ($1)\nparams: Mi tesis privada",
+      { cause: causa },
+    );
+
+    const resumen = resumenParaRegistro(envoltorio);
+
+    expect(resumen).toMatchObject({
+      tipo: "Error",
+      mensaje: causa.message,
+      code: "23505",
+      constraint: "x",
+      table: "publicacion",
+    });
+    expect(JSON.stringify(resumen)).not.toContain("Mi tesis privada");
+  });
+
+  it("de lo que no es un Error solo registra su tipo", () => {
+    expect(resumenParaRegistro("postgres://u:clave@host/db")).toEqual({ tipo: "string" });
   });
 });
 
