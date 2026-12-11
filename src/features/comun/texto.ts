@@ -27,3 +27,52 @@ export function textoOpcional(etiqueta: string, maximo: number) {
     .nullable()
     .optional();
 }
+
+/**
+ * Lista de valores, también desde un formulario (un solo valor llega como
+ * texto). Se recortan, se quitan vacíos y repetidos; vacía se guarda como null.
+ * Cualquier problema se informa en el campo, no en el elemento, para que el
+ * Frontend lo pinte junto al control.
+ */
+export function lista<T extends string = string>(
+  valido: (valor: string) => boolean,
+  maximo: number,
+  mensaje: string,
+) {
+  return z
+    .preprocess(
+      (valor) => {
+        if (valor === undefined || valor === null) return null;
+        const valores = (Array.isArray(valor) ? valor : [valor]).map((v) =>
+          typeof v === "string" ? v.trim() : v,
+        );
+        const utiles = [...new Set(valores.filter((v) => v !== ""))];
+        return utiles.length === 0 ? null : utiles;
+      },
+      z
+        .array(z.unknown(), mensaje)
+        .refine(
+          (valores) =>
+            valores.length <= maximo &&
+            valores.every((v) => typeof v === "string" && valido(v) && !v.includes(CARACTER_NULO)),
+          mensaje,
+        )
+        .transform((valores) => valores as T[])
+        .nullable(),
+    )
+    .optional();
+}
+
+/** Solo http y https: un `javascript:` acabaría como enlace en pantalla. */
+export function esUrlWeb(valor: string): boolean {
+  try {
+    return ["http:", "https:"].includes(new URL(valor).protocol);
+  } catch {
+    return false;
+  }
+}
+
+/** Booleano, también como lo envía un formulario («true» o «false»). */
+export function booleano(mensaje: string) {
+  return z.union([z.boolean(), z.enum(["true", "false"]).transform((valor) => valor === "true")], mensaje);
+}

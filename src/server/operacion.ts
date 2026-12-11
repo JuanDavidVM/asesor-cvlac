@@ -3,7 +3,9 @@ import "@/server/solo-servidor";
 import { desdeFormData } from "@/features/auth/analizar";
 import { exigirSesionVerificada, type FuenteDeSesion } from "@/server/auth/sesion";
 import type { BaseDeDatos } from "@/server/db/connection";
-import { aRespuestaError, exito, type Respuesta } from "@/server/errors";
+import { z } from "zod";
+
+import { ErrorNoEncontrado, aRespuestaError, exito, type Respuesta } from "@/server/errors";
 
 /**
  * Envoltura de toda operación privada: exige sesión verificada antes de validar
@@ -43,4 +45,17 @@ export async function operacionPrivada<T>(
 /** Admite lo que envía un formulario o un objeto. */
 export function entradaPlana(entrada: unknown): unknown {
   return entrada instanceof FormData ? desdeFormData(entrada) : entrada;
+}
+
+const esquemaId = z.uuid();
+
+/**
+ * Identificador de un recurso enviado por el navegador. Uno mal formado no
+ * puede existir, así que responde igual que uno inexistente; sin esto
+ * PostgreSQL daría un error 500.
+ */
+export function analizarIdRecurso(id: unknown, mensaje: string): string {
+  const resultado = esquemaId.safeParse(id);
+  if (!resultado.success) throw new ErrorNoEncontrado(mensaje);
+  return resultado.data;
 }

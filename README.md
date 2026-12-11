@@ -57,7 +57,7 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | [Arquitectura](docs/arquitectura.md) | Stack, módulos, datos y recorrido de una publicación |
 | [ADR-0002](docs/adr/0002-driver-postgresql-y-frontera-neon-auth.md) | Driver de PostgreSQL y frontera con el esquema `neon_auth` |
 | [Contratos de identidad](docs/contratos-identidad.md) | Operaciones de acceso, validaciones y errores para Frontend |
-| [Contrato de perfil](docs/contratos-perfil.md) | Consultar y actualizar el perfil: campos, validaciones y errores |
+| [Contrato de perfil](docs/contratos-perfil.md) | Perfil, enlaces académicos y líneas de investigación |
 | [Contrato de publicaciones](docs/contratos-publicaciones.md) | Publicaciones, checklist y marca de reportado |
 | [Seguridad](docs/seguridad.md) | Controles de aislamiento y la prueba de cada uno |
 | [Referencia de CvLAC](docs/referencia-cvlac.md) | Campos que pide cada formulario real de CvLAC |

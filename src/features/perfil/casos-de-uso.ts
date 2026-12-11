@@ -1,11 +1,12 @@
 import "@/server/solo-servidor";
 
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
+import type { TipoEnlace } from "@/features/perfil/enlaces";
 import type { DatosPerfil } from "@/features/perfil/validaciones";
 import { esViolacionClaveForanea } from "@/server/db/errores";
 import { usuarioAuth } from "@/server/db/neon-auth";
-import { investigador } from "@/server/db/schema";
+import { enlaceAcademico, investigador } from "@/server/db/schema";
 import { ErrorNoEncontrado } from "@/server/errors";
 import type { Contexto } from "@/server/operacion";
 
@@ -16,6 +17,11 @@ export interface Perfil {
   areaInvestigacion: string | null;
   institucion: string | null;
   resumen: string | null;
+  nombreCitaciones: string | null;
+  /** En orden de relevancia; lista vacía si no hay. */
+  areasConocimiento: string[];
+  /** Solo los tipos registrados. */
+  enlaces: Partial<Record<TipoEnlace, string>>;
   /** `null` si la persona todavía no ha guardado su perfil. */
   actualizadoEn: Date | null;
 }
@@ -24,7 +30,7 @@ const CUENTA_INEXISTENTE = "La cuenta no existe.";
 
 /**
  * Perfil del propietario. No escribe: si aún no hay fila en `investigador`,
- * devuelve los campos en `null`.
+ * devuelve los campos vacíos.
  */
 export async function leerPerfil({ db, usuarioId }: Contexto): Promise<Perfil> {
   const [fila] = await db
@@ -35,6 +41,8 @@ export async function leerPerfil({ db, usuarioId }: Contexto): Promise<Perfil> {
       areaInvestigacion: investigador.areaInvestigacion,
       institucion: investigador.institucion,
       resumen: investigador.resumen,
+      nombreCitaciones: investigador.nombreCitaciones,
+      areasConocimiento: investigador.areasConocimiento,
       actualizadoEn: investigador.actualizadoEn,
     })
     .from(usuarioAuth)
@@ -42,14 +50,25 @@ export async function leerPerfil({ db, usuarioId }: Contexto): Promise<Perfil> {
     .where(eq(usuarioAuth.id, usuarioId));
 
   if (!fila) throw new ErrorNoEncontrado(CUENTA_INEXISTENTE);
-  return fila;
+
+  const filasEnlace = await db
+    .select({ tipo: enlaceAcademico.tipo, url: enlaceAcademico.url })
+    .from(enlaceAcademico)
+    .where(eq(enlaceAcademico.investigadorId, usuarioId));
+
+  return {
+    ...fila,
+    areasConocimiento: fila.areasConocimiento ?? [],
+    enlaces: Object.fromEntries(filasEnlace.map(({ tipo, url }) => [tipo, url])),
+  };
 }
 
 /**
- * Crea o actualiza el perfil del propietario en una sola sentencia.
+ * Crea o actualiza el perfil y sus enlaces en una transacción.
  *
  * Los campos se enumeran a mano, sin propagar `datos`, para que ninguna clave
- * extra pueda llegar a `id`. Drizzle omite los `undefined` al actualizar.
+ * extra pueda llegar a `id`. Drizzle omite los `undefined` al actualizar, así
+ * que un campo ausente conserva su valor.
  */
 export async function guardarPerfil(
   { db, usuarioId }: Contexto,
@@ -60,16 +79,38 @@ export async function guardarPerfil(
     areaInvestigacion: datos.areaInvestigacion,
     institucion: datos.institucion,
     resumen: datos.resumen,
+    nombreCitaciones: datos.nombreCitaciones,
+    areasConocimiento: datos.areasConocimiento,
   };
 
   try {
-    await db
-      .insert(investigador)
-      .values({ ...campos, id: usuarioId })
-      .onConflictDoUpdate({
-        target: investigador.id,
-        set: { ...campos, actualizadoEn: sql`now()` },
-      });
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(investigador)
+        .values({ ...campos, id: usuarioId })
+        .onConflictDoUpdate({
+          target: investigador.id,
+          set: { ...campos, actualizadoEn: sql`now()` },
+        });
+
+      for (const [tipo, url] of Object.entries(datos.enlaces ?? {}) as [TipoEnlace, string | null][]) {
+        const propio = and(
+          eq(enlaceAcademico.investigadorId, usuarioId),
+          eq(enlaceAcademico.tipo, tipo),
+        );
+        if (url === null) {
+          await tx.delete(enlaceAcademico).where(propio);
+        } else {
+          await tx
+            .insert(enlaceAcademico)
+            .values({ investigadorId: usuarioId, tipo, url })
+            .onConflictDoUpdate({
+              target: [enlaceAcademico.investigadorId, enlaceAcademico.tipo],
+              set: { url },
+            });
+        }
+      }
+    });
   } catch (error) {
     // La cuenta se borró mientras su sesión seguía abierta.
     if (esViolacionClaveForanea(error)) {
