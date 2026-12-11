@@ -2,7 +2,7 @@
 
 Aplicación para que investigadores en Colombia organicen su trayectoria y preparen la información que ingresarán manualmente en CvLAC.
 
-**Estado del repositorio:** base web, infraestructura de datos, backend de la Entrega 1 completo: identidad, perfil, publicaciones y checklist. Pantallas pendientes. El plan describe el resto.
+**Estado del repositorio:** base web, infraestructura de datos, Entrega 1 con backend completo y pantallas de acceso, inicio, publicaciones y perfil. El plan describe el resto.
 
 ## Desarrollo local
 
@@ -61,6 +61,7 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | [Contrato de publicaciones](docs/contratos-publicaciones.md) | Publicaciones, checklist y marca de reportado |
 | [Seguridad](docs/seguridad.md) | Controles de aislamiento y la prueba de cada uno |
 | [Referencia de CvLAC](docs/referencia-cvlac.md) | Campos que pide cada formulario real de CvLAC |
+| [Pantallas de la Entrega 1](docs/pantallas-entrega1.md) | Rutas, operaciones que usa cada una y decisiones de interfaz |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |
 | [Operación](docs/operacion.md) | Entornos, Neon, despliegue y recuperación |
