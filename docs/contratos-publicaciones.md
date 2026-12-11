@@ -1,71 +1,104 @@
 # Contrato de publicaciones para Frontend
 
-Operaciones de las etapas 1.4 (HU-02) y 1.5 (HU-10, primera versión). Son Server Actions de
+Operaciones de las etapas 1.4 (HU-02) y 1.5 (HU-10). Son Server Actions de
 `src/features/publicaciones/acciones.ts`. La forma de respuesta y los códigos de
 error son los de [Contratos de identidad](contratos-identidad.md).
 
-Los tipos y las longitudes máximas se pueden importar de
-`src/features/publicaciones/tipos.ts`, que es un módulo puro.
+Los campos siguen los formularios reales de CvLAC, documentados en
+[Referencia de CvLAC](referencia-cvlac.md). Los tipos, las listas de opciones y
+las longitudes se pueden importar de `src/features/publicaciones/tipos.ts`, que
+es un módulo puro.
+
+## Qué se exige al guardar
+
+Solo el mínimo, para poder guardar un registro incompleto: `tipo`, `titulo`,
+`anio` y el dato que identifica dónde se publicó. Lo demás que CvLAC marca como
+obligatorio lo señala el [checklist](#checklist).
+
+| `tipo` | Nombre en CvLAC | Exigido al guardar |
+|---|---|---|
+| `articulo` | Artículo publicado en revista especializada | `revista` |
+| `libro` | Libro completo resultado de investigación | `editorial` |
+| `capitulo_libro` | Capítulo en libro resultado de investigación | `libro` (título del libro) |
+| `ponencia` | Trabajo presentado en evento científico | `evento` (nombre del evento) |
+| `investigacion` | Informe de investigación | Nada más |
+
+Todo lo que llega se valida en su forma aunque sea opcional.
 
 ## Campos
 
 Comunes a todos los tipos:
 
-| Campo | Obligatorio | Regla |
-|---|---|---|
-| `tipo` | Sí | Uno de los de la tabla siguiente |
-| `titulo` | Sí | Hasta 500 caracteres |
-| `anio` | Sí | De 1900 al año actual. Número o texto |
-| `mes` | No | De 1 a 12. Junto con el año, no puede ser futuro (hora de Colombia) |
-| `autores` | No | Hasta 1000 caracteres |
-| `doi` | No | `10.1234/abc`. Se acepta con `https://doi.org/` o `doi:` y se guarda sin ello |
-| `url` | No | Solo `http://` o `https://`, hasta 2048 |
-| `descripcion` | No | Hasta 4000 caracteres |
+| Campo | Regla |
+|---|---|
+| `titulo` | Hasta 500 caracteres |
+| `anio` | De 1900 al año actual. Número o texto |
+| `mes` | De 1 a 12. Junto con el año, no puede ser futuro (hora de Colombia) |
+| `autores` | Texto, hasta 1000 caracteres. CvLAC registra los coautores aparte |
+| `doi` | `10.1145/1067268`. Se acepta con `https://doi.org/` o `doi:` y se guarda sin ello |
+| `url` | Solo `http://` o `https://` |
+| `descripcion` | Hasta 4000 caracteres |
 
 Por tipo:
 
-| `tipo` | Obligatorio | Opcionales |
-|---|---|---|
-| `articulo` | `revista` | `issn`, `volumen`, `numero`, `paginas` |
-| `libro` | `editorial` | `isbn`, `ciudad`, `paginas` |
-| `capitulo_libro` | `libro` (título del libro) | `editorial`, `isbn`, `ciudad`, `paginas` |
-| `ponencia` | `evento` | `institucion`, `ciudad`, `paginas` |
-| `investigacion` | `institucion` | `ciudad` |
+| `tipo` | Campos |
+|---|---|
+| `articulo` | `tipoArticulo` (`completo` por defecto, `corto`, `revision`, `caso_clinico`), `revista`, `issn`, `volumen`, `fasciculo`, `serie`, `paginaInicial`, `paginaFinal`, `idioma`, `ciudad`, `medioDivulgacion` |
+| `libro` | `editorial`, `isbn`, `medioPublicacion` (`editorial_nacional`, `indexado_bci_scopus`, `editorial_internacional`), `disciplinas`, `ciudad` (lugar de publicación), `medioDivulgacion` |
+| `capitulo_libro` | `libro`, `editorial`, `isbn`, `paginaInicial`, `paginaFinal`, `numeroPaginas`, `serie`, `edicion`, `disciplinas`, `ciudad`, `medioDivulgacion` |
+| `ponencia` | `evento`, `modalidad` (`presentacion`, `poster`, `capitulo_memoria`), `tipoEvento`, `ambito` (`nacional`, `internacional`), `ciudad`, `fechaInicio`, `fechaFin`, `roles`, `institucion` |
+| `investigacion` | `proyecto` |
 
-`issn` tiene la forma `1234-567X`; `isbn`, 10 o 13 dígitos con o sin guiones.
-`revista`, `editorial`, `evento` e `institucion` admiten 300 caracteres; `libro`,
-500; `ciudad`, 120; `volumen`, `numero` y `paginas`, 50.
+Reglas de forma:
 
-Se recortan los espacios. Un opcional vacío se guarda como `null`. Los campos que
-no son del tipo elegido se descartan. Los proyectos son de HU-05, Entrega 2.
+- `paginaInicial` y `paginaFinal`: un número, con hasta tres letras delante
+  (`15`, `e1023`). La final no puede ser anterior a la inicial.
+- `numeroPaginas`: entero de 1 a 9999.
+- `issn`: `1234-567X`. `isbn`: 10 o 13 dígitos con o sin guiones.
+- `fechaInicio` y `fechaFin`: `AAAA-MM-DD`. El inicio no puede ser futuro y debe
+  caer en `anio` (y en `mes`, si se envía); el fin no puede ser anterior. Si hay
+  fin, debe haber inicio.
+- `disciplinas` (hasta 10) y `roles` (`organizador`, `ponente_magistral`,
+  `ponente`, `asistente`, `compilador_memorias`, `traductor_simultaneo`) son
+  listas. Desde un formulario, cada casilla marcada repite la clave en el
+  `FormData`. Se quitan vacíos y repetidos; una lista vacía se guarda como `null`.
+- `idioma`, `medioDivulgacion` y `tipoEvento` son texto libre: CvLAC los elige de
+  listas que aún no están documentadas.
+
+Un opcional vacío se guarda como `null`. Los campos que no son del tipo elegido
+se descartan. Los errores de una lista se informan en el campo (`errores.roles`),
+no en un elemento.
 
 La respuesta incluye todos los campos, con `null` en los que el tipo no usa, más
 `id`, `creadoEn`, `actualizadoEn`, `reportadoEn` (`Date` o `null`) y `checklist`.
+`fechaInicio` y `fechaFin` llegan como texto `AAAA-MM-DD`.
 
 ## Checklist
 
-Cada publicación trae `checklist: { estado, faltantes }`:
+Cada publicación trae `checklist: { estado, faltantes }`.
 
 | `estado` | Cuándo |
 |---|---|
-| `pendiente` | Le falta algún dato recomendado para su tipo |
-| `preparado` | Tiene todos los datos recomendados |
+| `pendiente` | Le falta algún dato que CvLAC marca como obligatorio |
+| `preparado` | Tiene todo lo obligatorio; puede faltar algo recomendado |
 | `reportado` | La persona la marcó como ya registrada en CvLAC. Manda sobre los otros dos |
 
-`faltantes` es una lista de `{ campo, etiqueta }`, con la etiqueta lista para
-mostrar. Una publicación reportada sigue listando sus faltantes.
+`faltantes` es una lista de `{ campo, etiqueta, obligatorio }`: primero los
+obligatorios y luego los recomendados. Conviene pintarlos distinto: lo
+obligatorio impide cargar el registro en CvLAC, lo recomendado no.
 
-| `tipo` | Recomendados |
-|---|---|
-| `articulo` | `autores`, `mes`, `issn`, `volumen`, `numero`, `paginas` |
-| `libro` | `autores`, `isbn`, `ciudad` |
-| `capitulo_libro` | `autores`, `editorial`, `isbn`, `paginas` |
-| `ponencia` | `autores`, `mes`, `institucion`, `ciudad` |
-| `investigacion` | `autores`, `descripcion` |
+| `tipo` | Obligatorio en CvLAC | Recomendado |
+|---|---|---|
+| `articulo` | `revista`, `paginaInicial`, `paginaFinal`, `volumen` | `autores`, `mes`, `doi`, `fasciculo` |
+| `libro` | `editorial`, `isbn`, `mes`, `disciplinas` | `autores`, `medioPublicacion` |
+| `capitulo_libro` | `libro`, `paginaInicial`, `numeroPaginas`, `mes`, `disciplinas` | `autores`, `paginaFinal`, `editorial`, `isbn` |
+| `ponencia` | `evento`, `ciudad`, `fechaInicio`, `roles`, `institucion` | `autores`, `modalidad` |
+| `investigacion` | — | `autores`, `mes`, `proyecto` |
 
-Las reglas están en `src/features/publicaciones/checklist.ts`, versionadas
-(`VERSION_CHECKLIST`). Son una primera versión sin contrastar con los
-formularios oficiales de CvLAC.
+Las reglas están en `src/features/publicaciones/checklist.ts`, versión 2.
+CvLAC pide además coautores, palabras clave y áreas de conocimiento en pasos
+posteriores al guardado, y el libro exige dos certificaciones como soporte: eso
+llegará con las evidencias (Entrega 3).
 
 ## Operaciones
 

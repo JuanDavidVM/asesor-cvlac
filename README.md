@@ -60,6 +60,7 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | [Contrato de perfil](docs/contratos-perfil.md) | Consultar y actualizar el perfil: campos, validaciones y errores |
 | [Contrato de publicaciones](docs/contratos-publicaciones.md) | Publicaciones, checklist y marca de reportado |
 | [Seguridad](docs/seguridad.md) | Controles de aislamiento y la prueba de cada uno |
+| [Referencia de CvLAC](docs/referencia-cvlac.md) | Campos que pide cada formulario real de CvLAC |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |
 | [Operación](docs/operacion.md) | Entornos, Neon, despliegue y recuperación |

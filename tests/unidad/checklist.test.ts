@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ETIQUETAS,
-  RECOMENDADOS,
+  REGLAS,
   evaluarChecklist,
   resumirChecklist,
   type CampoChecklist,
@@ -17,44 +17,71 @@ function publicacion(tipo: TipoPublicacion, completa: boolean, reportadoEn: Date
 }
 
 describe("evaluarChecklist", () => {
-  it.each(TIPOS_PUBLICACION)("%s: sin recomendados está pendiente y los lista en orden", (tipo) => {
+  it.each(TIPOS_PUBLICACION)("%s: vacío lista obligatorios y luego recomendados", (tipo) => {
+    const { obligatorios, recomendados } = REGLAS[tipo];
     expect(evaluarChecklist(publicacion(tipo, false))).toEqual({
-      estado: "pendiente",
-      faltantes: RECOMENDADOS[tipo].map((campo) => ({ campo, etiqueta: ETIQUETAS[campo] })),
+      estado: obligatorios.length > 0 ? "pendiente" : "preparado",
+      faltantes: [
+        ...obligatorios.map((campo) => ({ campo, etiqueta: ETIQUETAS[campo], obligatorio: true })),
+        ...recomendados.map((campo) => ({ campo, etiqueta: ETIQUETAS[campo], obligatorio: false })),
+      ],
     });
   });
 
-  it.each(TIPOS_PUBLICACION)("%s: con todo está preparado", (tipo) => {
+  it.each(TIPOS_PUBLICACION)("%s: con todo está preparado y sin faltantes", (tipo) => {
     expect(evaluarChecklist(publicacion(tipo, true))).toEqual({ estado: "preparado", faltantes: [] });
   });
 
-  it("un solo faltante basta para estar pendiente", () => {
-    const casi = { ...publicacion("libro", true), isbn: null };
-    expect(evaluarChecklist(casi)).toEqual({
+  it("un obligatorio faltante deja pendiente", () => {
+    const sinIsbn = { ...publicacion("libro", true), isbn: null };
+    expect(evaluarChecklist(sinIsbn)).toEqual({
       estado: "pendiente",
-      faltantes: [{ campo: "isbn", etiqueta: "ISBN" }],
+      faltantes: [{ campo: "isbn", etiqueta: "ISBN", obligatorio: true }],
     });
   });
 
-  it("solo cuentan los recomendados del tipo", () => {
-    const libro = { ...publicacion("libro", true), volumen: null, mes: null };
-    expect(evaluarChecklist(libro).estado).toBe("preparado");
+  it("los recomendados se listan pero no impiden estar preparado", () => {
+    const sinAutores = { ...publicacion("articulo", true), autores: null, doi: null };
+    const checklist = evaluarChecklist(sinAutores);
+    expect(checklist.estado).toBe("preparado");
+    expect(checklist.faltantes.map((f) => [f.campo, f.obligatorio])).toEqual([
+      ["autores", false],
+      ["doi", false],
+    ]);
   });
 
-  it("el mes 0 nunca llega, pero un número cuenta como dato", () => {
-    const articulo = { ...publicacion("articulo", true), mes: 3 };
-    expect(evaluarChecklist(articulo).estado).toBe("preparado");
+  it("una lista vacía cuenta como faltante", () => {
+    const sinRoles = { ...publicacion("ponencia", true), roles: [] };
+    expect(evaluarChecklist(sinRoles).faltantes).toEqual([
+      { campo: "roles", etiqueta: "Rol en el evento", obligatorio: true },
+    ]);
+  });
+
+  it("un número cuenta como dato", () => {
+    const capitulo = { ...publicacion("capitulo_libro", true), numeroPaginas: 12, mes: 3 };
+    expect(evaluarChecklist(capitulo).estado).toBe("preparado");
+  });
+
+  it("el informe de investigación solo exige lo que se pide al guardar", () => {
+    expect(REGLAS.investigacion.obligatorios).toEqual([]);
+    expect(evaluarChecklist(publicacion("investigacion", false)).estado).toBe("preparado");
+  });
+
+  it("solo cuentan los campos del tipo", () => {
+    const libro = { ...publicacion("libro", true), volumen: null, roles: null };
+    expect(evaluarChecklist(libro).estado).toBe("preparado");
   });
 
   it("la marca de reportado manda y conserva los faltantes", () => {
     const reportada = evaluarChecklist(publicacion("articulo", false, new Date()));
     expect(reportada.estado).toBe("reportado");
-    expect(reportada.faltantes).toHaveLength(RECOMENDADOS.articulo.length);
+    const { obligatorios, recomendados } = REGLAS.articulo;
+    expect(reportada.faltantes).toHaveLength(obligatorios.length + recomendados.length);
   });
 
-  it("cada recomendado tiene etiqueta", () => {
-    for (const campos of Object.values(RECOMENDADOS)) {
-      for (const campo of campos) expect(ETIQUETAS[campo]).toBeTruthy();
+  it("ningún campo es obligatorio y recomendado a la vez", () => {
+    for (const { obligatorios, recomendados } of Object.values(REGLAS)) {
+      expect(obligatorios.filter((campo) => recomendados.includes(campo))).toEqual([]);
     }
   });
 });

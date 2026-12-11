@@ -48,11 +48,11 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **1.1** | Infraestructura: PostgreSQL, Drizzle, entorno, migraciones | **Completada y verificada** |
 | **1.2** | Registro, verificación, acceso, cierre, recuperación, rutas privadas | **Completada** |
 | **1.3** | Perfil del investigador | **Completada** |
-| **1.4** | Publicaciones e investigaciones (HU-02) | **Migración aplicada en Neon; falta probar con sesión real** |
-| **1.5** | Checklist de publicaciones (HU-10, primera versión) | **Migración aplicada en Neon; falta probar con sesión real** |
+| **1.4** | Publicaciones e investigaciones (HU-02) | **Ajustada a CvLAC real; migraciones 0003 y 0004 aplicadas en Neon el 2026-12-11** |
+| **1.5** | Checklist de publicaciones (HU-10) | **Versión 2: obligatorios de CvLAC y recomendados** |
 | **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Hecha en el backend; CI sin ejecutar todavía** |
 
-**Verificación actual:** 159 pruebas en verde (127 de unidad + 32 de integración),
+**Verificación actual:** 170 pruebas en verde (137 de unidad + 33 de integración),
 `tsc --noEmit` limpio, `next build` correcto.
 
 El 2026-12-01 Juan confirmó que probó sin problemas el restablecimiento de
@@ -390,7 +390,8 @@ scripts/
   preparar-neon-auth-local.ts  emula neon_auth.user en local
   verificar-auth.ts          ejercita los flujos reales contra Neon
 
-drizzle/migrations/          0000 perfil, 0001 publicacion, 0002 reportado_en
+drizzle/migrations/          0000 perfil, 0001 publicacion, 0002 reportado_en,
+                             0003 campos de CvLAC, 0004 quita paginas y numero
 ```
 
 ### Comandos
@@ -482,6 +483,18 @@ sola tabla `publicacion` que apunta a `investigador(id)`. Contrato en
 [contratos-publicaciones.md](contratos-publicaciones.md). Crear una publicación
 asegura la fila de `investigador` en la misma transacción. Migración
 `0001_publicacion` aplicada en la rama `main` de Neon el 2026-12-07.
+
+**Ajuste a CvLAC real (2026-12-11).** Juan aportó capturas de los
+formularios de CvLAC; lo verificado está en
+[referencia-cvlac.md](referencia-cvlac.md). Decisión de Juan: el modelo que
+sigue es el de `main`; la rama `feature/trayecta` es referencia del Frontend y
+se adaptará después. Cambios: páginas inicial y final, tipo de artículo,
+disciplinas, medio de publicación del libro, el evento con fechas, rol e
+institución, y el informe de investigación ya no exige institución. El
+checklist distingue lo obligatorio en CvLAC de lo recomendado. Las migraciones
+0003 y 0004 se aplicaron en la rama `main` de Neon con la tabla vacía, antes de
+fusionar la rama `feature/publicaciones-cvlac`: hasta esa fusión, el código de
+`main` no funciona contra Neon.
 
 **1.5 Checklist.** Estados pendiente, preparado y reportado, calculados al leer
 con reglas de `src/features/publicaciones/checklist.ts`. Marca manual
