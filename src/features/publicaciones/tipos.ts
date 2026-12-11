@@ -53,13 +53,20 @@ export const AMBITOS_EVENTO = ["nacional", "internacional"] as const;
 
 export const ANIO_MINIMO = 1900;
 
-/** Cuántas disciplinas admite un libro o capítulo. */
+/** Cuántos elementos admite cada lista. */
 export const MAXIMO_DISCIPLINAS = 10;
+export const MAXIMO_COAUTORES = 50;
+export const MAXIMO_PALABRAS_CLAVE = 20;
+export const MAXIMO_AREAS_CONOCIMIENTO = 10;
+export const MAXIMO_RECONOCIMIENTOS = 10;
 
 /** Longitudes máximas. La tabla y la validación usan las mismas. */
 export const MAXIMOS = {
   titulo: 500,
-  autores: 1000,
+  coautor: 200,
+  palabraClave: 100,
+  areaConocimiento: 200,
+  reconocimiento: 300,
   revista: 300,
   editorial: 300,
   libro: 500,

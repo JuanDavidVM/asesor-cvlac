@@ -4,7 +4,11 @@ import { esUrlWeb, lista, textoObligatorio, textoOpcional } from "@/features/com
 import {
   AMBITOS_EVENTO,
   ANIO_MINIMO,
+  MAXIMO_AREAS_CONOCIMIENTO,
+  MAXIMO_COAUTORES,
   MAXIMO_DISCIPLINAS,
+  MAXIMO_PALABRAS_CLAVE,
+  MAXIMO_RECONOCIMIENTOS,
   MAXIMOS,
   MEDIOS_PUBLICACION_LIBRO,
   MODALIDADES_EVENTO,
@@ -110,6 +114,20 @@ const disciplinas = lista(
   `Escribe hasta ${MAXIMO_DISCIPLINAS} disciplinas, de hasta ${MAXIMOS.disciplina} caracteres cada una.`,
 );
 
+/** Lista de textos cortos con tope de cantidad y de longitud. */
+const listaDeTextos = (nombre: string, maximo: number, largo: number) =>
+  lista((valor) => valor.length <= largo, maximo, `Escribe hasta ${maximo} ${nombre}, de hasta ${largo} caracteres cada uno.`);
+
+const coautores = listaDeTextos("coautores", MAXIMO_COAUTORES, MAXIMOS.coautor);
+
+/** Lo que CvLAC pide tras guardar casi todos los productos (no el informe). */
+const detalleCvlac = {
+  palabrasClave: listaDeTextos("palabras clave", MAXIMO_PALABRAS_CLAVE, MAXIMOS.palabraClave),
+  areasConocimiento: listaDeTextos("áreas", MAXIMO_AREAS_CONOCIMIENTO, MAXIMOS.areaConocimiento),
+};
+
+const reconocimientos = listaDeTextos("reconocimientos", MAXIMO_RECONOCIMIENTOS, MAXIMOS.reconocimiento);
+
 const esRolEvento = (valor: string): valor is (typeof ROLES_EVENTO)[number] =>
   (ROLES_EVENTO as readonly string[]).includes(valor);
 
@@ -117,7 +135,7 @@ const comunes = {
   titulo: textoObligatorio("El título", MAXIMOS.titulo),
   anio,
   mes,
-  autores: opcional("La lista de autores", "autores"),
+  coautores,
   doi: conFormato(
     "El DOI",
     MAXIMOS.doi,
@@ -136,6 +154,8 @@ export const esquemaPublicacion = z
       z.object({
         tipo: z.literal("articulo"),
         ...comunes,
+        ...detalleCvlac,
+        reconocimientos,
         tipoArticulo: opcion(TIPOS_ARTICULO, "Elige un tipo de artículo de la lista."),
         revista: textoObligatorio("La revista", MAXIMOS.revista),
         issn,
@@ -151,6 +171,8 @@ export const esquemaPublicacion = z
       z.object({
         tipo: z.literal("libro"),
         ...comunes,
+        ...detalleCvlac,
+        reconocimientos,
         editorial: textoObligatorio("La editorial", MAXIMOS.editorial),
         isbn,
         medioPublicacion: opcion(MEDIOS_PUBLICACION_LIBRO, "Elige un medio de publicación de la lista."),
@@ -161,6 +183,7 @@ export const esquemaPublicacion = z
       z.object({
         tipo: z.literal("capitulo_libro"),
         ...comunes,
+        ...detalleCvlac,
         libro: textoObligatorio("El título del libro", MAXIMOS.libro),
         editorial: opcional("La editorial", "editorial"),
         isbn,
@@ -178,6 +201,8 @@ export const esquemaPublicacion = z
       z.object({
         tipo: z.literal("ponencia"),
         ...comunes,
+        ...detalleCvlac,
+        reconocimientos,
         modalidad: opcion(MODALIDADES_EVENTO, "Elige si fue presentación, póster o capítulo de memoria."),
         evento: textoObligatorio("El nombre del evento", MAXIMOS.evento),
         tipoEvento: opcional("El tipo de evento", "tipoEvento"),

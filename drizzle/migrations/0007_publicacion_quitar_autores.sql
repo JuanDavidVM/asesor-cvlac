@@ -1,0 +1,1 @@
+ALTER TABLE "publicacion" DROP COLUMN "autores";
