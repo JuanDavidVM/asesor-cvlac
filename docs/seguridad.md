@@ -28,6 +28,8 @@ correspondiente falla.
 | Errores | Al navegador, solo el mensaje en español. Al registro del servidor, código, restricción y tabla de PostgreSQL, sin los valores que escribió la persona (`resumenParaRegistro`) |
 | Enumeración de cuentas | Mismo mensaje para cuenta inexistente y contraseña errónea; el restablecimiento siempre responde éxito |
 | Secretos | Solo en `.env.local`; el entorno falla con el nombre de la variable, nunca con su valor |
+| Registro de acciones | `next.config.ts` desactiva el registro de argumentos de Server Actions: incluía contraseñas y códigos en claro |
+| Proxy de sesión | `src/proxy.ts` renueva la cookie y redirige sin sesión, pero es una capa adicional: el layout y cada operación comprueban por su cuenta |
 
 ## Pendiente antes del piloto
 

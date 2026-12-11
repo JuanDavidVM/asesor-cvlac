@@ -182,13 +182,15 @@ Sin este puerto, las pruebas obligatorias de aislamiento entre dos cuentas
 quedarían bloqueadas. Las reglas de propiedad viven en la capa de consultas, que
 es exactamente lo que esas pruebas deben demostrar.
 
-### 4.4 Sin middleware, a propósito
+### 4.4 Middleware solo como capa adicional
 
-Next 16 acepta `middleware.ts` y `proxy.ts`, y `@neon/auth` ofrece
-`auth.middleware()`. **No se usa.** Aporta redirección temprana y refresco de
-sesión, pero solo ve la cookie, así que no puede ser la frontera de seguridad.
-Además, configurar sus rutas públicas exigiría adivinar un mapa de rutas que el
-Frontend aún no tiene.
+`src/proxy.ts` usa `auth.middleware()` de `@neon/auth` desde el 2026-12-11. Se
+añadió porque sin él la renovación de la cookie de sesión fallaba al dibujar una
+página privada («Cookies can only be modified in a Server Action or Route
+Handler»): `@neon/auth` renueva su copia de la sesión cada poco y Next no deja
+escribir cookies en un Server Component. Las rutas públicas se listan una a una.
+
+Solo ve la cookie, así que **no es la frontera de seguridad**.
 
 La frontera real es server-side: el layout de `(privado)` más la comprobación
 que cada operación hace por su cuenta. Se puede añadir el middleware más
@@ -515,6 +517,19 @@ fusionar `feature/productos-detalle-cvlac`, `main` no funciona contra Neon.
 recuperación, inicio, publicaciones y perfil sobre el backend de `main`, con el
 aspecto de la maqueta. Detalle en [pantallas-entrega1.md](pantallas-entrega1.md).
 
+**Recuperación de contraseña (2026-12-11).** Juan encontró que el código de
+recuperación fallaba: React reutilizaba el campo del correo como campo del código
+y el código terminaba en el campo de la contraseña, cuyo mínimo de 10 caracteres
+parecía un requisito del código. Ahora va en tres pasos con `key` por paso y la
+operación `comprobarCodigoRestablecimiento`. En la misma revisión: `src/proxy.ts`
+(ver 4.4) y `logging.serverFunctions: false` en `next.config.ts`, porque Next
+registraba en la terminal los argumentos de las acciones, contraseñas incluidas.
+Además, `iniciarSesion` toma la sesión de la respuesta del inicio
+(`sesionDeInicio`) en vez de releer las cookies, que dentro de una acción son las
+de la petición entrante: tras cambiar la contraseña mostraba «servicio no
+disponible» aunque ya había entrado. Juan probó el flujo completo y el
+aislamiento entre dos cuentas en pantalla.
+
 **1.5 Checklist.** Estados pendiente, preparado y reportado, calculados al leer
 con reglas de `src/features/publicaciones/checklist.ts`. Marca manual
 `reportado_en` en la migración `0002_publicacion_reportada`, aplicada en la rama
@@ -544,7 +559,7 @@ sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
 | Asunto | Detalle |
 |---|---|
 | `npm audit` | 4 avisos `moderate` en `esbuild`, transitivo de `drizzle-kit`, solo desarrollo. El arreglo automático baja drizzle-kit a 0.18.1, incompatible. Aceptado y documentado |
-| Middleware | Omitido a propósito. Reconsiderar cuando el Frontend tenga su mapa de rutas |
+| Proxy de sesión | `src/proxy.ts` renueva la cookie. Si se añade una ruta pública, hay que listarla allí o redirigirá a `/acceso` |
 | Rama de revisión en Neon | Crear antes del piloto, con su propia `NEON_AUTH_BASE_URL` |
 | Plugin de organizaciones | Activo por defecto en Neon, fuera de alcance. Sin efecto por ahora |
 | Tabla de errores | Vive de evidencia observada. Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo detecta |

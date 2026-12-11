@@ -4,10 +4,11 @@ import { obtenerAuth } from "@/server/auth/instancia";
 import { aErrorApp, type ContextoAuth, type ErrorAuth } from "@/server/auth/errores";
 import { obtenerCodigoCorreo } from "@/server/auth/email-otp";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
-import type { Sesion } from "@/server/auth/sesion";
+import { sesionDeInicio, type Sesion } from "@/server/auth/sesion";
 import { aRespuestaError, exito, type Respuesta } from "@/server/errors";
 import { analizar } from "@/features/auth/analizar";
 import {
+  esquemaComprobarCodigoRestablecimiento,
   esquemaInicioSesion,
   esquemaReenviarCodigo,
   esquemaRegistro,
@@ -106,15 +107,19 @@ export async function iniciarSesion(entrada: unknown): Promise<Respuesta<{ sesio
   try {
     const datos = analizar(esquemaInicioSesion, entrada);
 
-    const { error } = await obtenerAuth().signIn.email({
+    const { data, error } = await obtenerAuth().signIn.email({
       email: datos.correo,
       password: datos.contrasena,
     });
     fallarSi(error, "acceso");
 
-    // Releemos la sesión desde el servidor en lugar de confiar en la respuesta
-    // del inicio: así lo que devolvemos es lo que el servidor reconoce.
-    const sesion = await fuenteDeSesionNeon.obtenerSesion();
+    // La sesión sale de la respuesta del inicio, no de releer las cookies:
+    // dentro de una acción, `@neon/auth` lee las cookies de la petición
+    // entrante, no las que el inicio acaba de escribir. Releerlas devolvía el
+    // estado anterior; tras cambiar la contraseña era una sesión revocada, y la
+    // persona veía «servicio no disponible» aunque ya hubiera entrado.
+    // Respaldo, por si el servicio cambiara la forma de la respuesta.
+    const sesion = sesionDeInicio(data) ?? (await fuenteDeSesionNeon.obtenerSesion());
     if (!sesion) {
       throw aErrorApp(
         {
@@ -170,6 +175,34 @@ export async function solicitarRestablecimiento(
   } catch (error) {
     // Un error de validación sí se devuelve: el correo está mal escrito y eso
     // no revela nada sobre qué cuentas existen.
+    return aRespuestaError(error);
+  }
+}
+
+/**
+ * Comprueba el código de recuperación sin gastarlo, para pedir la contraseña
+ * nueva solo cuando el código ya es correcto. `restablecerContrasena` lo vuelve
+ * a comprobar al final: esta operación es una ayuda de la pantalla, no la
+ * frontera de seguridad.
+ *
+ * Un código inválido o vencido responde `VALIDACION` en `errores.codigo`, igual
+ * exista o no la cuenta: sin cuenta no hay código válido que acertar.
+ */
+export async function comprobarCodigoRestablecimiento(
+  entrada: unknown,
+): Promise<Respuesta<{ valido: true }>> {
+  try {
+    const datos = analizar(esquemaComprobarCodigoRestablecimiento, entrada);
+
+    const { error } = await obtenerCodigoCorreo().checkVerificationOtp({
+      email: datos.correo,
+      type: "forget-password",
+      otp: datos.codigo,
+    });
+    fallarSi(error, "restablecimiento");
+
+    return exito({ valido: true as const });
+  } catch (error) {
     return aRespuestaError(error);
   }
 }

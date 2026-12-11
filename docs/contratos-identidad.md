@@ -89,6 +89,17 @@ Crea la cuenta. Neon envía un código de verificación al correo.
   registrado, te llegará un código", nunca "no encontramos esa cuenta".
 - Solo falla con `VALIDACION` si el correo está mal escrito.
 
+### `comprobarCodigoRestablecimiento({ correo, codigo })`
+
+Comprueba el código **sin gastarlo**, para pedir la contraseña nueva solo cuando
+el código ya es correcto. La pantalla de recuperación va en tres pasos: pedir el
+código, comprobarlo y elegir la contraseña.
+
+- Éxito: `{ valido: true }`.
+- `VALIDACION` con `errores.codigo` si el código es incorrecto o expiró.
+- Es una ayuda de la pantalla: `restablecerContrasena` vuelve a comprobar el
+  código al final, y si venció entre tanto responde `errores.codigo`.
+
 ### `restablecerContrasena({ correo, codigo, contrasena })`
 
 - Éxito: `{ restablecida: true }`. **Las sesiones anteriores quedan
