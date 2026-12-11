@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 
 import { exigirSesionEnRuta } from "@/server/auth/guardia";
 
+import "./app.css";
+import { Cabecera } from "./cabecera";
+
 /**
  * Layout de las rutas privadas.
  *
@@ -11,12 +14,17 @@ import { exigirSesionEnRuta } from "@/server/auth/guardia";
  * `force-dynamic` es obligatorio. La sesión depende de cookies, y sin esto
  * Next podría prerenderizar la página en el build y servir contenido privado
  * desde caché.
- *
- * El Frontend decide la presentación: aquí solo va la comprobación de acceso.
  */
 export const dynamic = "force-dynamic";
 
 export default async function LayoutPrivado({ children }: { children: ReactNode }) {
-  await exigirSesionEnRuta();
-  return <>{children}</>;
+  const sesion = await exigirSesionEnRuta();
+  return (
+    <div className="app">
+      <Cabecera nombre={sesion.nombre} correo={sesion.correo} />
+      <main className="app-cuerpo" id="contenido">
+        {children}
+      </main>
+    </div>
+  );
 }

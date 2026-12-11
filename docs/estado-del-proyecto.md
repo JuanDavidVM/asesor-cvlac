@@ -511,6 +511,10 @@ operación `listarPalabrasClave`. Checklist versión 3. Migraciones 0006 y 0007
 aplicadas en la rama `main` de Neon el 2026-12-11, con la tabla vacía; hasta
 fusionar `feature/productos-detalle-cvlac`, `main` no funciona contra Neon.
 
+**Pantallas de la Entrega 1 (2026-12-11).** Acceso, registro, verificación,
+recuperación, inicio, publicaciones y perfil sobre el backend de `main`, con el
+aspecto de la maqueta. Detalle en [pantallas-entrega1.md](pantallas-entrega1.md).
+
 **1.5 Checklist.** Estados pendiente, preparado y reportado, calculados al leer
 con reglas de `src/features/publicaciones/checklist.ts`. Marca manual
 `reportado_en` en la migración `0002_publicacion_reportada`, aplicada en la rama
