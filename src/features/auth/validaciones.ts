@@ -81,6 +81,9 @@ export const esquemaReenviarCodigo = z.object({ correo });
 
 export const esquemaSolicitarRestablecimiento = z.object({ correo });
 
+/** Comprobar el código de recuperación antes de pedir la contraseña nueva. */
+export const esquemaComprobarCodigoRestablecimiento = z.object({ correo, codigo });
+
 export const esquemaRestablecerContrasena = z.object({ correo, codigo, contrasena });
 
 export type DatosRegistro = z.infer<typeof esquemaRegistro>;

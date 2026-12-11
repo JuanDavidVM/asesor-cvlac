@@ -83,12 +83,14 @@ export function CampoContrasena({
   errores,
   ayuda,
   autoComplete = "current-password",
+  autoFocus = false,
 }: {
   etiqueta?: string;
   name?: string;
   errores?: string[] | undefined;
   ayuda?: ReactNode;
   autoComplete?: string;
+  autoFocus?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
   const [mayus, setMayus] = useState(false);
@@ -100,6 +102,7 @@ export function CampoContrasena({
       icono="candado"
       type={visible ? "text" : "password"}
       autoComplete={autoComplete}
+      autoFocus={autoFocus}
       required
       className="con-boton"
       errores={errores}

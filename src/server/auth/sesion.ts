@@ -63,3 +63,25 @@ export async function exigirSesionVerificada(fuente: FuenteDeSesion): Promise<Se
 export function fuenteDeSesionFija(sesion: Sesion | null): FuenteDeSesion {
   return { obtenerSesion: async () => sesion };
 }
+
+/**
+ * Sesión a partir del cuerpo que devuelve el inicio de sesión del servicio de
+ * identidad: `{ user: { id, email, name, emailVerified } }`. El SDK lo tipa como
+ * `any`, así que se comprueba la forma en ejecución y, si no encaja, `null`.
+ *
+ * Existe porque dentro de una acción las cookies que se leen son las de la
+ * petición entrante: releer la sesión justo después de iniciarla devuelve el
+ * estado anterior.
+ */
+export function sesionDeInicio(data: unknown): Sesion | null {
+  const usuario = (data as { user?: unknown } | null | undefined)?.user;
+  if (!usuario || typeof usuario !== "object") return null;
+  const u = usuario as Record<string, unknown>;
+  if (typeof u.id !== "string" || u.id === "" || typeof u.email !== "string") return null;
+  return {
+    usuarioId: u.id,
+    correo: u.email,
+    nombre: typeof u.name === "string" ? u.name : "",
+    correoVerificado: u.emailVerified === true,
+  };
+}
