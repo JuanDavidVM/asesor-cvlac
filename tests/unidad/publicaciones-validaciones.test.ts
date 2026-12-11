@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { analizar } from "@/features/auth/analizar";
+import { analizar, desdeFormData } from "@/features/auth/analizar";
 import { MAXIMOS, TIPOS_PUBLICACION } from "@/features/publicaciones/tipos";
 import { esquemaPublicacion, fechaActualColombia } from "@/features/publicaciones/validaciones";
 import { ErrorValidacion } from "@/server/errors";
@@ -18,18 +18,20 @@ function erroresDe(entrada: unknown) {
   return (capturado as ErrorValidacion).errores;
 }
 
+/** Dato que cada tipo exige al guardar, además de título y año. */
 const REQUERIDO = {
   articulo: "revista",
   libro: "editorial",
   capitulo_libro: "libro",
   ponencia: "evento",
-  investigacion: "institucion",
 } as const;
+
+const TIPOS_CON_REQUERIDO = ["articulo", "libro", "capitulo_libro", "ponencia"] as const;
 
 const articulo = { tipo: "articulo", titulo: "Estudio", anio: 2020, revista: "Revista Ficticia" };
 
 describe("esquemaPublicacion", () => {
-  it.each(TIPOS_PUBLICACION)("%s: acepta el mínimo y exige su propio dato", (tipo) => {
+  it.each(TIPOS_CON_REQUERIDO)("%s: acepta el mínimo y exige su propio dato", (tipo) => {
     const campo = REQUERIDO[tipo];
     const base = { tipo, titulo: "Estudio", anio: 2020 };
     expect(validar({ ...base, [campo]: "Ficticia" })).toMatchObject({
@@ -39,6 +41,20 @@ describe("esquemaPublicacion", () => {
     });
     for (const valor of [undefined, null, "", "   "]) {
       expect(Object.keys(erroresDe({ ...base, [campo]: valor }))).toEqual([campo]);
+    }
+  });
+
+  it("el informe de investigación solo exige título y año, como CvLAC", () => {
+    const informe = { tipo: "investigacion", titulo: "Informe", anio: 2020 };
+    expect(validar(informe)).toMatchObject({ ...informe, mes: null });
+    expect(validar({ ...informe, institucion: "U" })).not.toHaveProperty("institucion");
+    expect(Object.keys(erroresDe({ tipo: "investigacion" })).sort()).toEqual(["anio", "titulo"]);
+  });
+
+  it("todos los tipos aceptan su mínimo", () => {
+    for (const tipo of TIPOS_PUBLICACION) {
+      const extra = tipo === "investigacion" ? {} : { [REQUERIDO[tipo]]: "Ficticia" };
+      expect(() => validar({ tipo, titulo: "T", anio: 2020, ...extra })).not.toThrow();
     }
   });
 
@@ -89,8 +105,16 @@ describe("esquemaPublicacion", () => {
   });
 
   it("usa la fecha de Colombia, no la del servidor", () => {
-    expect(fechaActualColombia(new Date("2027-01-01T03:00:00Z"))).toEqual({ anio: 2026, mes: 12 });
-    expect(fechaActualColombia(new Date("2027-01-01T05:00:00Z"))).toEqual({ anio: 2027, mes: 1 });
+    expect(fechaActualColombia(new Date("2027-01-01T03:00:00Z"))).toEqual({
+      anio: 2026,
+      mes: 12,
+      iso: "2026-12-31",
+    });
+    expect(fechaActualColombia(new Date("2027-01-01T05:00:00Z"))).toEqual({
+      anio: 2027,
+      mes: 1,
+      iso: "2027-01-01",
+    });
   });
 
   it("descarta identificadores y campos de otro tipo", () => {
@@ -133,5 +157,73 @@ describe("esquemaPublicacion", () => {
     });
     expect(() => validar({ ...articulo, titulo: "a".repeat(MAXIMOS.titulo) })).not.toThrow();
     expect(erroresDe({ ...articulo, titulo: "a".repeat(MAXIMOS.titulo + 1) }).titulo).toHaveLength(1);
+  });
+});
+
+describe("campos de CvLAC por tipo", () => {
+  const libro = { tipo: "libro", titulo: "L", anio: 2020, editorial: "E" };
+  const capitulo = { tipo: "capitulo_libro", titulo: "C", anio: 2020, libro: "L" };
+  const ponencia = { tipo: "ponencia", titulo: "P", anio: 2020, mes: 5, evento: "Congreso" };
+
+  it("artículo: tipo de artículo de la lista, páginas en orden", () => {
+    expect(validar({ ...articulo, tipoArticulo: "revision", paginaInicial: "15", paginaFinal: "30" }))
+      .toMatchObject({ tipoArticulo: "revision", paginaInicial: "15", paginaFinal: "30" });
+    expect(validar({ ...articulo, paginaInicial: "e1023" })).toMatchObject({ paginaInicial: "e1023" });
+    expect(erroresDe({ ...articulo, tipoArticulo: "ensayo" }).tipoArticulo).toHaveLength(1);
+    expect(erroresDe({ ...articulo, paginaInicial: "30", paginaFinal: "15" }).paginaFinal).toEqual([
+      "La página final no puede ser anterior a la inicial.",
+    ]);
+    expect(erroresDe({ ...articulo, paginaInicial: "quince" }).paginaInicial).toHaveLength(1);
+  });
+
+  it("libro: medio de publicación de la lista y disciplinas como lista", () => {
+    expect(validar({ ...libro, medioPublicacion: "indexado_bci_scopus", disciplinas: " Educación " }))
+      .toMatchObject({ medioPublicacion: "indexado_bci_scopus", disciplinas: ["Educación"] });
+    expect(validar({ ...libro, disciplinas: ["A", "A", " ", "B"] })).toMatchObject({
+      disciplinas: ["A", "B"],
+    });
+    expect(validar({ ...libro, disciplinas: [] })).toMatchObject({ disciplinas: null });
+    expect(erroresDe({ ...libro, medioPublicacion: "blog" }).medioPublicacion).toHaveLength(1);
+    const once = Array.from({ length: 11 }, (_, i) => `D${i}`);
+    expect(erroresDe({ ...libro, disciplinas: once }).disciplinas).toHaveLength(1);
+  });
+
+  it("capítulo: número de páginas entero y positivo", () => {
+    expect(validar({ ...capitulo, numeroPaginas: "24" })).toMatchObject({ numeroPaginas: 24 });
+    for (const numeroPaginas of [0, -3, "doce", 1.5]) {
+      expect(erroresDe({ ...capitulo, numeroPaginas }).numeroPaginas).toHaveLength(1);
+    }
+  });
+
+  it("evento: roles de la lista, fechas coherentes con año y mes", () => {
+    expect(validar({ ...ponencia, roles: "ponente", fechaInicio: "2020-05-12", fechaFin: "2020-05-14" }))
+      .toMatchObject({ roles: ["ponente"], fechaInicio: "2020-05-12", fechaFin: "2020-05-14" });
+    expect(erroresDe({ ...ponencia, roles: ["ponente", "jurado"] }).roles).toHaveLength(1);
+    expect(erroresDe({ ...ponencia, fechaInicio: "2019-05-12" }).fechaInicio).toHaveLength(1);
+    expect(erroresDe({ ...ponencia, fechaInicio: "2020-06-01" }).fechaInicio).toHaveLength(1);
+    expect(erroresDe({ ...ponencia, fechaInicio: "2020-02-30" }).fechaInicio).toHaveLength(1);
+    expect(erroresDe({ ...ponencia, fechaInicio: "12/05/2020" }).fechaInicio).toHaveLength(1);
+    expect(
+      erroresDe({ ...ponencia, fechaInicio: "2020-05-12", fechaFin: "2020-05-10" }).fechaFin,
+    ).toHaveLength(1);
+    expect(erroresDe({ ...ponencia, fechaFin: "2020-05-10" }).fechaInicio).toHaveLength(1);
+  });
+
+  it("evento: la fecha de inicio no puede ser futura", () => {
+    const { anio, mes, iso } = fechaActualColombia();
+    const manana = new Date(Date.parse(`${iso}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    if (manana.startsWith(`${anio}-${String(mes).padStart(2, "0")}`)) {
+      expect(erroresDe({ ...ponencia, anio, mes, fechaInicio: manana }).fechaInicio).toEqual([
+        "La fecha de inicio no puede ser futura.",
+      ]);
+    }
+  });
+
+  it("un formulario con casillas repetidas llega como lista", () => {
+    const formulario = new FormData();
+    for (const [clave, valor] of Object.entries(ponencia)) formulario.set(clave, String(valor));
+    formulario.append("roles", "ponente");
+    formulario.append("roles", "organizador");
+    expect(validar(desdeFormData(formulario))).toMatchObject({ roles: ["ponente", "organizador"] });
   });
 });

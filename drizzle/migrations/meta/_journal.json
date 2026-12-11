@@ -22,6 +22,20 @@
       "when": 1796653954742,
       "tag": "0002_publicacion_reportada",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797009857406,
+      "tag": "0003_publicacion_campos_cvlac",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797009863954,
+      "tag": "0004_publicacion_quitar_campos",
+      "breakpoints": true
     }
   ]
 }

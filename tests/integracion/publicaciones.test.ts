@@ -204,23 +204,69 @@ describirConBase("publicaciones", () => {
       tipo: "libro",
       titulo: "Completo",
       anio: 2019,
+      mes: 4,
       editorial: "E",
-      autores: "Ana",
       isbn: "978-3-16-148410-0",
-      ciudad: "Cali",
+      disciplinas: ["Educación"],
     });
     const { publicaciones, resumen } = await listarConResumen(ana);
     expect(publicaciones.map((p) => [p.titulo, p.checklist.estado])).toEqual([
       ["Incompleto", "pendiente"],
       ["Completo", "preparado"],
     ]);
-    expect(publicaciones[0]!.checklist.faltantes.map((f) => f.campo)).toEqual([
-      "autores",
-      "isbn",
-      "ciudad",
+    expect(publicaciones[0]!.checklist.faltantes.map((f) => [f.campo, f.obligatorio])).toEqual([
+      ["isbn", true],
+      ["mes", true],
+      ["disciplinas", true],
+      ["autores", false],
+      ["medioPublicacion", false],
     ]);
+    expect(publicaciones[1]!.checklist.faltantes.every((f) => !f.obligatorio)).toBe(true);
     expect(resumen).toEqual({ total: 2, pendiente: 1, preparado: 1, reportado: 0 });
     expect((await listarConResumen(beto)).resumen.total).toBe(0);
+  });
+
+  it("guarda y devuelve los campos de CvLAC de cada tipo", async () => {
+    const evento = await crear(ana, {
+      tipo: "ponencia",
+      titulo: "Trabajo",
+      anio: 2020,
+      mes: 5,
+      evento: "Congreso Ficticio",
+      modalidad: "poster",
+      ambito: "internacional",
+      fechaInicio: "2020-05-12",
+      fechaFin: "2020-05-14",
+      roles: ["ponente", "organizador"],
+      ciudad: "Cali",
+      institucion: "Universidad Ficticia",
+    });
+    expect(evento).toMatchObject({
+      fechaInicio: "2020-05-12",
+      fechaFin: "2020-05-14",
+      roles: ["ponente", "organizador"],
+      checklist: { estado: "preparado" },
+    });
+
+    const capitulo = await crear(ana, {
+      tipo: "capitulo_libro",
+      titulo: "Capítulo",
+      anio: 2021,
+      mes: 2,
+      libro: "Libro Ficticio",
+      paginaInicial: "10",
+      numeroPaginas: 20,
+      disciplinas: ["Educación", "Sociología"],
+    });
+    expect(capitulo).toMatchObject({
+      numeroPaginas: 20,
+      disciplinas: ["Educación", "Sociología"],
+      tipoArticulo: null,
+      checklist: { estado: "preparado" },
+    });
+
+    const art = await crear(ana);
+    expect(art.tipoArticulo).toBe("completo");
   });
 
   it("marca y desmarca como reportada, conservando la fecha y el contenido", async () => {
@@ -329,6 +375,12 @@ describirConBase("publicaciones", () => {
       ["tipo, titulo, anio, revista", "'articulo', ' ', 2020, 'r'", "publicacion_titulo_no_vacio"],
       ["tipo, titulo, anio, revista", "'articulo', 'x', 1800, 'r'", "publicacion_anio_valido"],
       ["tipo, titulo, anio, mes, revista", "'articulo', 'x', 2020, 13, 'r'", "publicacion_mes_valido"],
+      ["tipo, titulo, anio, libro, numero_paginas", "'capitulo_libro', 'x', 2020, 'l', 0", "publicacion_paginas_validas"],
+      [
+        "tipo, titulo, anio, evento, fecha_inicio, fecha_fin",
+        "'ponencia', 'x', 2020, 'e', '2020-05-12', '2020-05-10'",
+        "publicacion_fechas_validas",
+      ],
     ] as const) {
       await expect(insertar(columnas, valores)).rejects.toMatchObject({ constraint: restriccion });
     }
