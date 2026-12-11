@@ -122,7 +122,7 @@ export function FormularioPublicacion({ id, tipoInicial, valoresIniciales = {}, 
       </div>
 
       {checklist ? (
-        <aside className="panel" aria-labelledby="f-checklist" aria-live="polite">
+        <aside className="panel formulario-checklist" aria-labelledby="f-checklist" aria-live="polite">
           <div className="seccion-titulo">
             <h2 id="f-checklist">Para cargar en CvLAC</h2>
             <PildoraEstado estado={reportada ? "reportado" : checklist.estado} />
