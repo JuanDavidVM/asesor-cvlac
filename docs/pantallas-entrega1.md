@@ -38,6 +38,16 @@ Todas las rutas privadas viven en `src/app/(privado)/`, detrás de
 - **Código de verificación:** el campo admite hasta 14 caracteres (dígitos,
   espacios y guiones), porque el contrato acepta de 4 a 10 dígitos.
 
+## Móvil
+
+Revisado a 375 px el 2026-12-11 con sesión real: Inicio, Publicaciones, el
+formulario y Mi perfil caben sin desplazamiento horizontal (RNF-05). En una sola
+columna el checklist del formulario va **antes** de los campos, para que se vea
+mientras se escribe; en pantalla ancha acompaña al formulario al bajar.
+
+Las pantallas públicas no se pudieron ver en móvil con la sesión abierta; sus
+estilos pasan a una columna por debajo de 900 px (`acceso.css`).
+
 ## Fuera de esta entrega
 
 La portada completa de la maqueta, Guía, Copiar a CvLAC, Mi trayectoria,

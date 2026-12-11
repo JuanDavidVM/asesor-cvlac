@@ -14,7 +14,7 @@ export default async function NuevaPublicacionPage() {
       <div className="encabezado">
         <div>
           <h1>Nueva publicación</h1>
-          <p>Puedes guardarla incompleta: a la derecha verás lo que te falta para cargarla en CvLAC.</p>
+          <p>Puedes guardarla incompleta: mientras escribes verás lo que te falta para cargarla en CvLAC.</p>
         </div>
       </div>
       <FormularioPublicacion palabrasSugeridas={palabras.ok ? palabras.datos.palabrasClave : []} />

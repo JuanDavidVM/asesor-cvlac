@@ -918,6 +918,21 @@ button.check-no:hover {
 .pub-fila > .pildora {
   justify-self: start;
 }
+/*
+ * Checklist del formulario: en pantalla ancha acompaña al formulario mientras
+ * se baja; en una sola columna va primero, para que se vea al escribir.
+ */
+@media (min-width: 901px) {
+  .formulario-checklist {
+    position: sticky;
+    top: 88px;
+  }
+}
+@media (max-width: 900px) {
+  .formulario-checklist {
+    order: -1;
+  }
+}
 /* Un enlace a un campo (#campo-…) no debe quedar bajo la cabecera fija. */
 [id^="campo-"] {
   scroll-margin-top: 96px;
