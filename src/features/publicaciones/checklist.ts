@@ -12,15 +12,19 @@ import type { TipoPublicacion } from "@/features/publicaciones/tipos";
  * tomados de sus formularios reales (docs/referencia-cvlac.md). Los
  * recomendados no bloquean CvLAC pero completan el registro. Al ajustarla,
  * subir `VERSION_CHECKLIST`.
+ *
+ * Versión 3: los coautores son una lista, como en CvLAC, y el ISSN se recomienda
+ * en el artículo porque CvLAC identifica la revista por él.
  */
-export const VERSION_CHECKLIST = 2;
+export const VERSION_CHECKLIST = 3;
 
 export const ESTADOS_CHECKLIST = ["pendiente", "preparado", "reportado"] as const;
 export type EstadoChecklist = (typeof ESTADOS_CHECKLIST)[number];
 
 /** Campos que el checklist puede pedir, con su etiqueta para pantalla. */
 export const ETIQUETAS = {
-  autores: "Autores",
+  coautores: "Coautores",
+  issn: "ISSN",
   mes: "Mes de publicación",
   doi: "DOI",
   revista: "Revista",
@@ -55,23 +59,23 @@ interface Regla {
 export const REGLAS: Record<TipoPublicacion, Regla> = {
   articulo: {
     obligatorios: ["revista", "paginaInicial", "paginaFinal", "volumen"],
-    recomendados: ["autores", "mes", "doi", "fasciculo"],
+    recomendados: ["coautores", "mes", "issn", "doi", "fasciculo"],
   },
   libro: {
     obligatorios: ["editorial", "isbn", "mes", "disciplinas"],
-    recomendados: ["autores", "medioPublicacion"],
+    recomendados: ["coautores", "medioPublicacion"],
   },
   capitulo_libro: {
     obligatorios: ["libro", "paginaInicial", "numeroPaginas", "mes", "disciplinas"],
-    recomendados: ["autores", "paginaFinal", "editorial", "isbn"],
+    recomendados: ["coautores", "paginaFinal", "editorial", "isbn"],
   },
   ponencia: {
     obligatorios: ["evento", "ciudad", "fechaInicio", "roles", "institucion"],
-    recomendados: ["autores", "modalidad"],
+    recomendados: ["coautores", "modalidad"],
   },
   investigacion: {
     obligatorios: [],
-    recomendados: ["autores", "mes", "proyecto"],
+    recomendados: ["coautores", "mes", "proyecto"],
   },
 };
 

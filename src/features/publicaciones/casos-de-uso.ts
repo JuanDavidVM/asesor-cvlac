@@ -48,6 +48,19 @@ export async function listarPublicaciones({ db, usuarioId }: Contexto): Promise<
   return { publicaciones, resumen: resumirChecklist(publicaciones.map((p) => p.checklist)) };
 }
 
+/**
+ * Palabras clave que la persona ya usó en sus publicaciones, sin repetir y en
+ * orden alfabético. Es el equivalente de las «palabras clave registradas en su
+ * currículo» de CvLAC: sirve para sugerirlas al registrar otro producto.
+ */
+export async function listarPalabrasClave({ db, usuarioId }: Contexto): Promise<string[]> {
+  const filas = await db
+    .selectDistinct({ palabra: sql<string>`unnest(${publicacion.palabrasClave})` })
+    .from(publicacion)
+    .where(eq(publicacion.propietarioId, usuarioId));
+  return filas.map((fila) => fila.palabra).sort((a, b) => a.localeCompare(b, "es"));
+}
+
 export async function leerPublicacion({ db, usuarioId }: Contexto, id: string): Promise<Publicacion> {
   const [fila] = await db.select(columnas).from(publicacion).where(propia(usuarioId, id));
   if (!fila) throw new ErrorNoEncontrado(NO_EXISTE);
@@ -135,7 +148,10 @@ function aFila(datos: DatosPublicacion) {
     titulo: datos.titulo,
     anio: datos.anio,
     mes: datos.mes,
-    autores: d.autores ?? null,
+    coautores: d.coautores ?? null,
+    palabrasClave: d.palabrasClave ?? null,
+    areasConocimiento: d.areasConocimiento ?? null,
+    reconocimientos: d.reconocimientos ?? null,
     doi: d.doi ?? null,
     url: d.url ?? null,
     descripcion: d.descripcion ?? null,

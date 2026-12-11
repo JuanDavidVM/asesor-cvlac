@@ -52,7 +52,7 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **1.5** | Checklist de publicaciones (HU-10) | **Versión 2: obligatorios de CvLAC y recomendados** |
 | **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Hecha en el backend; CI sin ejecutar todavía** |
 
-**Verificación actual:** 191 pruebas en verde,
+**Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
 
 El 2026-12-01 Juan confirmó que probó sin problemas el restablecimiento de
@@ -392,7 +392,8 @@ scripts/
 
 drizzle/migrations/          0000 perfil, 0001 publicacion, 0002 reportado_en,
                              0003 campos de CvLAC, 0004 quita paginas y numero,
-                             0005 perfil ampliado y líneas de investigación
+                             0005 perfil ampliado y líneas de investigación,
+                             0006 detalle de productos, 0007 quita autores
 ```
 
 ### Comandos
@@ -502,6 +503,13 @@ citaciones, áreas de conocimiento en orden, redes académicas e identificadores
 de autor (tabla `enlace_academico`, ORCID con dígito de control) y líneas de
 investigación (tabla `linea_investigacion`, CRUD propio). No se guarda la
 identificación personal de CvLAC.
+
+**Detalle de productos (2026-12-11).** Con capturas de los pasos posteriores al
+guardado: `coautores` (lista que sustituye al texto `autores`),
+`palabrasClave`, `areasConocimiento` y `reconocimientos` por publicación, y la
+operación `listarPalabrasClave`. Checklist versión 3. Migraciones 0006 y 0007
+aplicadas en la rama `main` de Neon el 2026-12-11, con la tabla vacía; hasta
+fusionar `feature/productos-detalle-cvlac`, `main` no funciona contra Neon.
 
 **1.5 Checklist.** Estados pendiente, preparado y reportado, calculados al leer
 con reglas de `src/features/publicaciones/checklist.ts`. Marca manual

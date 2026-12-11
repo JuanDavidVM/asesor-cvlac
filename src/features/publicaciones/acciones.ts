@@ -8,6 +8,7 @@ import {
   ejecutarConsultar,
   ejecutarCrear,
   ejecutarListar,
+  ejecutarListarPalabrasClave,
   ejecutarMarcarReportada,
 } from "@/features/publicaciones/operaciones";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
@@ -27,6 +28,11 @@ export async function listarPublicaciones(): Promise<
   Respuesta<{ publicaciones: Publicacion[]; resumen: ResumenChecklist }>
 > {
   return ejecutarListar(dependencias);
+}
+
+/** Palabras clave ya usadas, para sugerirlas en el formulario. */
+export async function listarPalabrasClave(): Promise<Respuesta<{ palabrasClave: string[] }>> {
+  return ejecutarListarPalabrasClave(dependencias);
 }
 
 export async function consultarPublicacion(

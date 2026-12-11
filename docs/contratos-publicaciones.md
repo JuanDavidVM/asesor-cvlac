@@ -34,7 +34,7 @@ Comunes a todos los tipos:
 | `titulo` | Hasta 500 caracteres |
 | `anio` | De 1900 al año actual. Número o texto |
 | `mes` | De 1 a 12. Junto con el año, no puede ser futuro (hora de Colombia) |
-| `autores` | Texto, hasta 1000 caracteres. CvLAC registra los coautores aparte |
+| `coautores` | Lista ordenada, hasta 50, de hasta 200 caracteres. Como CvLAC: «Apellidos, Nombres», incluido el propio investigador en su posición |
 | `doi` | `10.1145/1067268`. Se acepta con `https://doi.org/` o `doi:` y se guarda sin ello |
 | `url` | Solo `http://` o `https://` |
 | `descripcion` | Hasta 4000 caracteres |
@@ -49,6 +49,15 @@ Por tipo:
 | `ponencia` | `evento`, `modalidad` (`presentacion`, `poster`, `capitulo_memoria`), `tipoEvento`, `ambito` (`nacional`, `internacional`), `ciudad`, `fechaInicio`, `fechaFin`, `roles`, `institucion` |
 | `investigacion` | `proyecto` |
 
+Detalle que CvLAC pide después de guardar, como listas ordenadas por
+importancia:
+
+| Lista | Tipos | Límite |
+|---|---|---|
+| `palabrasClave` | Todos menos `investigacion` | 20, de hasta 100 caracteres |
+| `areasConocimiento` | Todos menos `investigacion` | 10, de hasta 200 caracteres |
+| `reconocimientos` | `articulo`, `libro`, `ponencia` | 10, de hasta 300 caracteres |
+
 Reglas de forma:
 
 - `paginaInicial` y `paginaFinal`: un número, con hasta tres letras delante
@@ -58,7 +67,8 @@ Reglas de forma:
 - `fechaInicio` y `fechaFin`: `AAAA-MM-DD`. El inicio no puede ser futuro y debe
   caer en `anio` (y en `mes`, si se envía); el fin no puede ser anterior. Si hay
   fin, debe haber inicio.
-- `disciplinas` (hasta 10) y `roles` (`organizador`, `ponente_magistral`,
+- `coautores`, `palabrasClave`, `areasConocimiento`, `reconocimientos`,
+  `disciplinas` (hasta 10) y `roles` (`organizador`, `ponente_magistral`,
   `ponente`, `asistente`, `compilador_memorias`, `traductor_simultaneo`) son
   listas. Desde un formulario, cada casilla marcada repite la clave en el
   `FormData`. Se quitan vacíos y repetidos; una lista vacía se guarda como `null`.
@@ -89,16 +99,15 @@ obligatorio impide cargar el registro en CvLAC, lo recomendado no.
 
 | `tipo` | Obligatorio en CvLAC | Recomendado |
 |---|---|---|
-| `articulo` | `revista`, `paginaInicial`, `paginaFinal`, `volumen` | `autores`, `mes`, `doi`, `fasciculo` |
-| `libro` | `editorial`, `isbn`, `mes`, `disciplinas` | `autores`, `medioPublicacion` |
-| `capitulo_libro` | `libro`, `paginaInicial`, `numeroPaginas`, `mes`, `disciplinas` | `autores`, `paginaFinal`, `editorial`, `isbn` |
-| `ponencia` | `evento`, `ciudad`, `fechaInicio`, `roles`, `institucion` | `autores`, `modalidad` |
-| `investigacion` | — | `autores`, `mes`, `proyecto` |
+| `articulo` | `revista`, `paginaInicial`, `paginaFinal`, `volumen` | `coautores`, `mes`, `issn`, `doi`, `fasciculo` |
+| `libro` | `editorial`, `isbn`, `mes`, `disciplinas` | `coautores`, `medioPublicacion` |
+| `capitulo_libro` | `libro`, `paginaInicial`, `numeroPaginas`, `mes`, `disciplinas` | `coautores`, `paginaFinal`, `editorial`, `isbn` |
+| `ponencia` | `evento`, `ciudad`, `fechaInicio`, `roles`, `institucion` | `coautores`, `modalidad` |
+| `investigacion` | — | `coautores`, `mes`, `proyecto` |
 
-Las reglas están en `src/features/publicaciones/checklist.ts`, versión 2.
-CvLAC pide además coautores, palabras clave y áreas de conocimiento en pasos
-posteriores al guardado, y el libro exige dos certificaciones como soporte: eso
-llegará con las evidencias (Entrega 3).
+Las reglas están en `src/features/publicaciones/checklist.ts`, versión 3.
+El libro exige además dos certificaciones como soporte: eso llegará con las
+evidencias (Entrega 3).
 
 ## Operaciones
 
@@ -106,6 +115,7 @@ llegará con las evidencias (Entrega 3).
 |---|---|
 | `listarPublicaciones()` | `{ publicaciones, resumen }`, de la más reciente a la más antigua. `resumen` es `{ total, pendiente, preparado, reportado }` |
 | `consultarPublicacion(id)` | `{ publicacion }` |
+| `listarPalabrasClave()` | `{ palabrasClave }`: las ya usadas en las propias publicaciones, sin repetir y en orden alfabético, para sugerirlas. Equivale a las «palabras clave registradas en su currículo» de CvLAC |
 | `crearPublicacion(entrada)` | `{ publicacion }` |
 | `actualizarPublicacion(id, entrada)` | `{ publicacion }` |
 | `marcarPublicacionReportada(id, { reportada })` | `{ publicacion }`. `reportada` es booleano, o `"true"`/`"false"` desde un formulario |

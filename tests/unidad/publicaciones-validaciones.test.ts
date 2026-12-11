@@ -151,9 +151,9 @@ describe("esquemaPublicacion", () => {
   });
 
   it("convierte los opcionales vacíos en null y respeta el máximo", () => {
-    expect(validar({ ...articulo, doi: "", autores: "  " })).toMatchObject({
+    expect(validar({ ...articulo, doi: "", coautores: "  " })).toMatchObject({
       doi: null,
-      autores: null,
+      coautores: null,
     });
     expect(() => validar({ ...articulo, titulo: "a".repeat(MAXIMOS.titulo) })).not.toThrow();
     expect(erroresDe({ ...articulo, titulo: "a".repeat(MAXIMOS.titulo + 1) }).titulo).toHaveLength(1);
@@ -225,5 +225,40 @@ describe("campos de CvLAC por tipo", () => {
     formulario.append("roles", "ponente");
     formulario.append("roles", "organizador");
     expect(validar(desdeFormData(formulario))).toMatchObject({ roles: ["ponente", "organizador"] });
+  });
+});
+
+describe("detalle que CvLAC pide tras guardar", () => {
+  it("coautores, palabras clave, áreas y reconocimientos son listas ordenadas", () => {
+    expect(
+      validar({
+        ...articulo,
+        coautores: ["Ficticia Gómez, Ana", " Ficticio Ruiz, Beto ", "Ficticia Gómez, Ana"],
+        palabrasClave: ["educación", "TIC"],
+        areasConocimiento: "Ciencias de la educación",
+        reconocimientos: ["Mejor artículo 2020"],
+      }),
+    ).toMatchObject({
+      coautores: ["Ficticia Gómez, Ana", "Ficticio Ruiz, Beto"],
+      palabrasClave: ["educación", "TIC"],
+      areasConocimiento: ["Ciencias de la educación"],
+      reconocimientos: ["Mejor artículo 2020"],
+    });
+  });
+
+  it("cada tipo acepta solo las listas que CvLAC le pide", () => {
+    const listas = { palabrasClave: ["a"], areasConocimiento: ["b"], reconocimientos: ["c"] };
+    const capitulo = validar({ tipo: "capitulo_libro", titulo: "C", anio: 2020, libro: "L", ...listas });
+    expect(capitulo).toMatchObject({ palabrasClave: ["a"], areasConocimiento: ["b"] });
+    expect(capitulo).not.toHaveProperty("reconocimientos");
+    const informe = validar({ tipo: "investigacion", titulo: "I", anio: 2020, coautores: ["X, Y"], ...listas });
+    expect(informe).toMatchObject({ coautores: ["X, Y"] });
+    for (const clave of Object.keys(listas)) expect(informe).not.toHaveProperty(clave);
+  });
+
+  it("rechaza listas demasiado largas o con elementos demasiado largos", () => {
+    const muchas = Array.from({ length: 21 }, (_, i) => `p${i}`);
+    expect(erroresDe({ ...articulo, palabrasClave: muchas }).palabrasClave).toHaveLength(1);
+    expect(erroresDe({ ...articulo, coautores: ["a".repeat(201)] }).coautores).toHaveLength(1);
   });
 });

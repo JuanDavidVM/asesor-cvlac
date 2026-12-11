@@ -9,6 +9,7 @@ import {
   borrarPublicacion,
   crearPublicacion,
   leerPublicacion,
+  listarPalabrasClave,
   listarPublicaciones,
   marcarReportada,
 } from "@/features/publicaciones/casos-de-uso";
@@ -32,6 +33,11 @@ const analizarDatos = (entrada: unknown) => analizar(esquemaPublicacion, entrada
 
 export const ejecutarListar = (dependencias: Dependencias) =>
   operacionPrivada(dependencias, () => (contexto) => listarPublicaciones(contexto));
+
+export const ejecutarListarPalabrasClave = (dependencias: Dependencias) =>
+  operacionPrivada(dependencias, () => async (contexto) => ({
+    palabrasClave: await listarPalabrasClave(contexto),
+  }));
 
 export const ejecutarConsultar = (dependencias: Dependencias, id: unknown) =>
   operacionPrivada(dependencias, () => {

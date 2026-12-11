@@ -34,7 +34,12 @@ export const publicacion = pgTable(
     titulo: varchar({ length: MAXIMOS.titulo }).notNull(),
     anio: smallint().notNull(),
     mes: smallint(),
-    autores: varchar({ length: MAXIMOS.autores }),
+    /** «Apellidos, Nombres», en el orden de CvLAC; incluye al propietario. */
+    coautores: varchar({ length: MAXIMOS.coautor }).array(),
+    /** En orden de importancia, como CvLAC los vincula al producto. */
+    palabrasClave: varchar({ length: MAXIMOS.palabraClave }).array(),
+    areasConocimiento: varchar({ length: MAXIMOS.areaConocimiento }).array(),
+    reconocimientos: varchar({ length: MAXIMOS.reconocimiento }).array(),
     doi: varchar({ length: MAXIMOS.doi }),
     url: varchar({ length: MAXIMOS.url }),
     descripcion: varchar({ length: MAXIMOS.descripcion }),

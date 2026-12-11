@@ -16,9 +16,35 @@ prueba o anonimizarlas.
 - Tras guardar, CvLAC abre secciones aparte para **coautores**, **palabras
   clave**, **áreas de conocimiento** y, en algunos tipos, **reconocimientos**.
   Ninguna se llena en el formulario principal.
+- La vista de un artículo guardado muestra la revista como ISSN y nombre
+  («2184061X Revista»): CvLAC identifica la revista por su ISSN.
 - Revista, libro, editorial, ciudad e institución **se eligen de un buscador**
   de CvLAC, no se escriben libres. Trayecta guarda el texto para que la persona
   lo busque.
+
+### Pasos después de guardar
+
+Capturas del 2026-12-11. Cada sección es una lista **ordenada por importancia**,
+con flechas para subir y bajar, Añadir, Quitar y Aceptar.
+
+| Sección | Cómo funciona |
+|---|---|
+| Coautores | Nombres como «Apellidos, Nombres». El investigador aparece como el primero |
+| Palabras clave | Se eligen de un vocabulario **del currículo** («Palabras clave registradas en su currículo»): se crean, editan o eliminan allí y se vinculan a cada producto |
+| Áreas de conocimiento | Lista elegida de la clasificación de CvLAC |
+| Reconocimientos | Lista de premios o menciones del producto |
+
+Qué secciones ofrece cada tipo, según el texto de su formulario:
+
+| Tipo | Coautores | Palabras clave | Áreas | Reconocimientos | Otras |
+|---|---|---|---|---|---|
+| Artículo | Sí | Sí | Sí | Sí | |
+| Capítulo | Sí | Sí | Sí | No | Referencias en revistas y en libros |
+| Libro | Sí | Sí | Sí | Sí | Referencias en revistas y en libros |
+| Evento científico | Sí | Sí | Sí | Sí | Productos del evento |
+| Informe de investigación | Sí | No | No | No | |
+
+Las referencias en revistas y en libros no tienen captura todavía.
 
 ## Producción bibliográfica
 
@@ -130,7 +156,8 @@ Lista ordenada por relevancia, elegida de la clasificación de CvLAC.
 
 Tras guardar: palabras clave, áreas de conocimiento y sectores de aplicación.
 
-En Trayecta: perfil con `nombreCitaciones`, `areasConocimiento` y `enlaces`, y
+En Trayecta: publicaciones con `coautores`, `palabrasClave`, `areasConocimiento`
+y `reconocimientos` ([contrato](contratos-publicaciones.md)); perfil con `nombreCitaciones`, `areasConocimiento` y `enlaces`, y
 líneas en `features/lineas` ([contrato](contratos-perfil.md)).
 
 ### Redes sociales académicas e identificadores de autor

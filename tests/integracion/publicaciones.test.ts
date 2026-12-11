@@ -10,6 +10,7 @@ import {
   ejecutarConsultar,
   ejecutarCrear,
   ejecutarListar,
+  ejecutarListarPalabrasClave,
   ejecutarMarcarReportada,
 } from "@/features/publicaciones/operaciones";
 import { fuenteDeSesionFija, type Sesion } from "@/server/auth/sesion";
@@ -218,7 +219,7 @@ describirConBase("publicaciones", () => {
       ["isbn", true],
       ["mes", true],
       ["disciplinas", true],
-      ["autores", false],
+      ["coautores", false],
       ["medioPublicacion", false],
     ]);
     expect(publicaciones[1]!.checklist.faltantes.every((f) => !f.obligatorio)).toBe(true);
@@ -267,6 +268,33 @@ describirConBase("publicaciones", () => {
 
     const art = await crear(ana);
     expect(art.tipoArticulo).toBe("completo");
+  });
+
+  it("guarda el detalle de CvLAC y sugiere las palabras clave propias", async () => {
+    const creada = await crear(ana, {
+      ...articulo,
+      coautores: ["Ficticia Gómez, Ana", "Ficticio Ruiz, Beto"],
+      palabrasClave: ["TIC", "educación"],
+      areasConocimiento: ["Ciencias de la educación"],
+      reconocimientos: ["Mención"],
+    });
+    expect(creada).toMatchObject({
+      coautores: ["Ficticia Gómez, Ana", "Ficticio Ruiz, Beto"],
+      palabrasClave: ["TIC", "educación"],
+      areasConocimiento: ["Ciencias de la educación"],
+      reconocimientos: ["Mención"],
+    });
+    await crear(ana, { ...articulo, titulo: "Otro", palabrasClave: ["educación", "aula"] });
+    await crear(beto, { ...articulo, palabrasClave: ["secreta"] });
+
+    expect(await ejecutarListarPalabrasClave(con(ana))).toEqual({
+      ok: true,
+      datos: { palabrasClave: ["aula", "educación", "TIC"] },
+    });
+    expect(await ejecutarListarPalabrasClave(con(null))).toMatchObject({
+      ok: false,
+      codigo: "NO_AUTENTICADO",
+    });
   });
 
   it("marca y desmarca como reportada, conservando la fecha y el contenido", async () => {

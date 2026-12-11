@@ -41,11 +41,11 @@ describe("evaluarChecklist", () => {
   });
 
   it("los recomendados se listan pero no impiden estar preparado", () => {
-    const sinAutores = { ...publicacion("articulo", true), autores: null, doi: null };
+    const sinAutores = { ...publicacion("articulo", true), coautores: null, doi: null };
     const checklist = evaluarChecklist(sinAutores);
     expect(checklist.estado).toBe("preparado");
     expect(checklist.faltantes.map((f) => [f.campo, f.obligatorio])).toEqual([
-      ["autores", false],
+      ["coautores", false],
       ["doi", false],
     ]);
   });
