@@ -3,6 +3,7 @@ import "@/server/solo-servidor";
 import { z } from "zod";
 
 import { analizar } from "@/features/auth/analizar";
+import { booleano } from "@/features/comun/texto";
 import {
   actualizarPublicacion,
   borrarPublicacion,
@@ -12,26 +13,18 @@ import {
   marcarReportada,
 } from "@/features/publicaciones/casos-de-uso";
 import { esquemaPublicacion } from "@/features/publicaciones/validaciones";
-import { ErrorNoEncontrado } from "@/server/errors";
-import { entradaPlana, operacionPrivada, type Dependencias } from "@/server/operacion";
+import {
+  analizarIdRecurso,
+  entradaPlana,
+  operacionPrivada,
+  type Dependencias,
+} from "@/server/operacion";
 
-const esquemaId = z.uuid();
-
-/** Un id mal formado no puede existir; sin esto PostgreSQL daría un error 500. */
-function analizarId(id: unknown): string {
-  const resultado = esquemaId.safeParse(id);
-  if (!resultado.success) throw new ErrorNoEncontrado("La publicación no existe.");
-  return resultado.data;
-}
+const analizarId = (id: unknown) => analizarIdRecurso(id, "La publicación no existe.");
 
 /** Booleano, también como lo envía un formulario. */
 const esquemaMarca = z.object(
-  {
-    reportada: z.union(
-      [z.boolean(), z.enum(["true", "false"]).transform((valor) => valor === "true")],
-      "Indica si la publicación ya está reportada.",
-    ),
-  },
+  { reportada: booleano("Indica si la publicación ya está reportada.") },
   "Indica si la publicación ya está reportada.",
 );
 

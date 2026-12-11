@@ -65,6 +65,9 @@ describirConBase("perfil del investigador", () => {
       areaInvestigacion: null,
       institucion: null,
       resumen: null,
+      nombreCitaciones: null,
+      areasConocimiento: [],
+      enlaces: {},
       actualizadoEn: null,
     });
     expect(await filasDe(ana)).toBe(0);
@@ -147,5 +150,65 @@ describirConBase("perfil del investigador", () => {
     await borrarCuenta(pool, ana.usuarioId);
     expect(await filasDe(ana)).toBe(0);
     expect((await perfilDe(beto)).resumen).toBe("De Beto");
+  });
+
+  it("guarda nombre en citaciones y áreas en orden, y las borra con una lista vacía", async () => {
+    await guardar(ana, {
+      nombreCitaciones: "FICTICIA, ANA",
+      areasConocimiento: ["Educación", "Sociología", "Educación"],
+    });
+    expect(await perfilDe(ana)).toMatchObject({
+      nombreCitaciones: "FICTICIA, ANA",
+      areasConocimiento: ["Educación", "Sociología"],
+    });
+    await guardar(ana, { resumen: "Otro dato" });
+    expect((await perfilDe(ana)).areasConocimiento).toEqual(["Educación", "Sociología"]);
+    await guardar(ana, { areasConocimiento: [] });
+    expect((await perfilDe(ana)).areasConocimiento).toEqual([]);
+  });
+
+  it("los enlaces se crean, cambian y quitan uno a uno", async () => {
+    await guardar(ana, {
+      enlaces: { orcid: "0000-0002-1825-0097", google_scholar: "https://scholar.google.com/x" },
+    });
+    expect((await perfilDe(ana)).enlaces).toEqual({
+      orcid: "https://orcid.org/0000-0002-1825-0097",
+      google_scholar: "https://scholar.google.com/x",
+    });
+
+    const formulario = new FormData();
+    formulario.set("enlaces.google_scholar", "https://scholar.google.com/y");
+    formulario.set("enlaces.orcid", "");
+    await guardar(ana, formulario);
+    expect((await perfilDe(ana)).enlaces).toEqual({ google_scholar: "https://scholar.google.com/y" });
+  });
+
+  it("un enlace inválido no guarda nada del perfil", async () => {
+    const respuesta = await actualizar(ana, {
+      resumen: "No debe guardarse",
+      enlaces: { orcid: "0000-0002-1825-0098" },
+    });
+    expect(respuesta).toMatchObject({
+      ok: false,
+      codigo: "VALIDACION",
+      errores: { "enlaces.orcid": [expect.any(String)] },
+    });
+    expect(await filasDe(ana)).toBe(0);
+  });
+
+  it("los enlaces de una cuenta no se ven ni se tocan desde otra", async () => {
+    await guardar(beto, { enlaces: { orcid: "0000-0002-1825-0097" } });
+    await guardar(ana, { enlaces: { orcid: "", scopus: "https://www.scopus.com/a" } });
+    expect((await perfilDe(beto)).enlaces).toEqual({ orcid: "https://orcid.org/0000-0002-1825-0097" });
+    expect((await perfilDe(ana)).enlaces).toEqual({ scopus: "https://www.scopus.com/a" });
+  });
+
+  it("borrar la cuenta borra sus enlaces", async () => {
+    await guardar(ana, { enlaces: { linkedin: "https://linkedin.com/in/ana" } });
+    await borrarCuenta(pool, ana.usuarioId);
+    const { rows } = await pool.query("select count(*)::int as n from enlace_academico where investigador_id = $1", [
+      ana.usuarioId,
+    ]);
+    expect(rows[0].n).toBe(0);
   });
 });

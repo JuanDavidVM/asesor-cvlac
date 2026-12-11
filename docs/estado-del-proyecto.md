@@ -47,12 +47,12 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | 0 | Base Next.js, documentación, backlog, ADR-0001 | Completada (previa) |
 | **1.1** | Infraestructura: PostgreSQL, Drizzle, entorno, migraciones | **Completada y verificada** |
 | **1.2** | Registro, verificación, acceso, cierre, recuperación, rutas privadas | **Completada** |
-| **1.3** | Perfil del investigador | **Completada** |
+| **1.3** | Perfil del investigador | **Ampliado con datos de CvLAC (rama `feature/perfil-cvlac`); migración 0005 aplicada en Neon el 2026-12-11** |
 | **1.4** | Publicaciones e investigaciones (HU-02) | **Ajustada a CvLAC real; migraciones 0003 y 0004 aplicadas en Neon el 2026-12-11** |
 | **1.5** | Checklist de publicaciones (HU-10) | **Versión 2: obligatorios de CvLAC y recomendados** |
 | **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Hecha en el backend; CI sin ejecutar todavía** |
 
-**Verificación actual:** 170 pruebas en verde (137 de unidad + 33 de integración),
+**Verificación actual:** 191 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
 
 El 2026-12-01 Juan confirmó que probó sin problemas el restablecimiento de
@@ -391,7 +391,8 @@ scripts/
   verificar-auth.ts          ejercita los flujos reales contra Neon
 
 drizzle/migrations/          0000 perfil, 0001 publicacion, 0002 reportado_en,
-                             0003 campos de CvLAC, 0004 quita paginas y numero
+                             0003 campos de CvLAC, 0004 quita paginas y numero,
+                             0005 perfil ampliado y líneas de investigación
 ```
 
 ### Comandos
@@ -495,6 +496,12 @@ checklist distingue lo obligatorio en CvLAC de lo recomendado. Las migraciones
 0003 y 0004 se aplicaron en la rama `main` de Neon con la tabla vacía, antes de
 fusionar la rama `feature/publicaciones-cvlac`: hasta esa fusión, el código de
 `main` no funciona contra Neon.
+
+**Perfil ampliado (2026-12-11).** Con las capturas de datos generales: nombre en
+citaciones, áreas de conocimiento en orden, redes académicas e identificadores
+de autor (tabla `enlace_academico`, ORCID con dígito de control) y líneas de
+investigación (tabla `linea_investigacion`, CRUD propio). No se guarda la
+identificación personal de CvLAC.
 
 **1.5 Checklist.** Estados pendiente, preparado y reportado, calculados al leer
 con reglas de `src/features/publicaciones/checklist.ts`. Marca manual

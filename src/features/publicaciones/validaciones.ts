@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { textoObligatorio, textoOpcional } from "@/features/comun/texto";
+import { esUrlWeb, lista, textoObligatorio, textoOpcional } from "@/features/comun/texto";
 import {
   AMBITOS_EVENTO,
   ANIO_MINIMO,
@@ -66,14 +66,6 @@ function conFormato(
     .refine((valor) => !valor || valido(valor), { error: mensaje, abort: true });
 }
 
-function esUrlWeb(valor: string): boolean {
-  // Solo http y https: un `javascript:` acabaría como enlace en pantalla.
-  try {
-    return ["http:", "https:"].includes(new URL(valor).protocol);
-  } catch {
-    return false;
-  }
-}
 
 function esFechaReal(valor: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
@@ -88,43 +80,6 @@ const opcional = (etiqueta: string, campo: keyof typeof MAXIMOS) =>
 function opcion<const T extends readonly [string, ...string[]]>(valores: T, mensaje: string) {
   return z.preprocess(vacioANulo, z.enum(valores, mensaje).nullable()).optional();
 }
-
-/**
- * Lista de valores, también desde un formulario (un solo valor llega como
- * texto). Se recortan, se quitan vacíos y repetidos; vacía se guarda como null.
- * Cualquier problema se informa en el campo, no en el elemento, para que el
- * Frontend lo pinte junto al control.
- */
-function lista<T extends string = string>(
-  valido: (valor: string) => boolean,
-  maximo: number,
-  mensaje: string,
-) {
-  return z
-    .preprocess(
-      (valor) => {
-        if (valor === undefined || valor === null) return null;
-        const valores = (Array.isArray(valor) ? valor : [valor]).map((v) =>
-          typeof v === "string" ? v.trim() : v,
-        );
-        const utiles = [...new Set(valores.filter((v) => v !== ""))];
-        return utiles.length === 0 ? null : utiles;
-      },
-      z
-        .array(z.unknown(), mensaje)
-        .refine(
-          (valores) =>
-            valores.length <= maximo &&
-            valores.every((v) => typeof v === "string" && valido(v) && !v.includes(CARACTER_NULO)),
-          mensaje,
-        )
-        .transform((valores) => valores as T[])
-        .nullable(),
-    )
-    .optional();
-}
-
-const CARACTER_NULO = String.fromCharCode(0);
 
 const pagina = (etiqueta: string) =>
   conFormato(etiqueta, MAXIMOS.pagina, (valor) => /^[A-Za-z]{0,3}\d{1,6}$/.test(valor),

@@ -130,6 +130,9 @@ Lista ordenada por relevancia, elegida de la clasificación de CvLAC.
 
 Tras guardar: palabras clave, áreas de conocimiento y sectores de aplicación.
 
+En Trayecta: perfil con `nombreCitaciones`, `areasConocimiento` y `enlaces`, y
+líneas en `features/lineas` ([contrato](contratos-perfil.md)).
+
 ### Redes sociales académicas e identificadores de autor
 
 Una URL por cada una que se marque.
