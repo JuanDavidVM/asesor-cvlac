@@ -67,6 +67,7 @@ describirConBase("perfil del investigador", () => {
       resumen: null,
       nombreCitaciones: null,
       areasConocimiento: [],
+      aportes: null,
       enlaces: {},
       actualizadoEn: null,
     });

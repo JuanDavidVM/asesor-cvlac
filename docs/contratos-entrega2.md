@@ -107,3 +107,33 @@ guardar, no están en esta versión.
 | `marcarProyectoReportado(id, { reportado })` | `{ proyecto }`. Ojo: la clave es `reportado`, en masculino |
 | `borrarProyecto(id)` | `{ borrado: true }` |
 
+## 2.4 Aportes e idiomas
+
+### Aportes · en el perfil (`src/features/perfil/acciones.ts`)
+
+Como en CvLAC, los aportes y contribuciones son **un solo texto** de hasta 4000
+caracteres, no una lista. Es el campo `aportes` del perfil y sigue sus reglas:
+`actualizarPerfil({ aportes })` lo cambia, vacío lo borra y, si no se envía, se
+conserva. `consultarPerfil()` lo devuelve (`null` si no hay).
+
+### Idiomas · `src/features/idiomas/acciones.ts`
+
+| Campo | Regla |
+|---|---|
+| `idioma` | Hasta 60. Texto libre hasta tener la lista de CvLAC. **Una vez por persona**, sin distinguir mayúsculas ni tildes: «Inglés» e «INGLES» son el mismo |
+| `lectura`, `escritura`, `habla`, `escucha` | `deficiente`, `aceptable` o `bueno` (nombres en `NOMBRES_NIVEL`) |
+
+Los cinco campos se exigen al guardar, como en CvLAC; por eso un idioma guardado
+siempre está `preparado` salvo que se marque como reportado.
+
+Un idioma repetido responde `CONFLICTO` con `errores.idioma`.
+
+| Operación | Éxito |
+|---|---|
+| `listarIdiomas()` | `{ idiomas, resumen }`, en orden alfabético |
+| `consultarIdioma(id)` | `{ idioma }` |
+| `crearIdioma(entrada)` | `{ idioma }` |
+| `actualizarIdioma(id, entrada)` | `{ idioma }` |
+| `marcarIdiomaReportado(id, { reportado })` | `{ idioma }` |
+| `borrarIdioma(id)` | `{ borrado: true }` |
+

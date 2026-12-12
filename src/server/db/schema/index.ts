@@ -27,3 +27,4 @@ export * from "./publicacion";
 export * from "./formacion";
 export * from "./experiencia";
 export * from "./proyecto";
+export * from "./idioma";

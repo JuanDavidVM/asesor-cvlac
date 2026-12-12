@@ -7,6 +7,7 @@ import { usuarioAuth } from "@/server/db/neon-auth";
 import { TIPOS_ENLACE } from "@/features/perfil/enlaces";
 import {
   MAXIMO_AREA_CONOCIMIENTO,
+  MAXIMO_APORTES,
   MAXIMO_AREA_INVESTIGACION,
   MAXIMO_INSTITUCION,
   MAXIMO_NOMBRE_CITACIONES,
@@ -42,6 +43,8 @@ export const investigador = pgTable("investigador", {
   nombreCitaciones: varchar({ length: MAXIMO_NOMBRE_CITACIONES }),
   /** Áreas de conocimiento en orden de relevancia, como las ordena CvLAC. */
   areasConocimiento: varchar({ length: MAXIMO_AREA_CONOCIMIENTO }).array(),
+  /** «Aportes y contribuciones del desarrollo de su carrera como investigador». */
+  aportes: varchar({ length: MAXIMO_APORTES }),
   creadoEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
   actualizadoEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

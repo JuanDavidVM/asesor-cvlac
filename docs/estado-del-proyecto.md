@@ -549,6 +549,11 @@ de finalización, ni en la validación ni en la base.
 `0010_proyecto`, aplicada en la rama `main` de Neon el 2026-12-11). El fin previsto puede ser futuro; el valor
 es `bigint` en pesos.
 
+**2.4 Aportes e idiomas:** columna `investigador.aportes` y tabla `idioma`
+(migración `0011_aportes_idiomas`, aplicada en la rama `main` de Neon el 2026-12-11). La unicidad de un
+idioma usa una clave que calcula la aplicación (sin mayúsculas ni tildes), no
+`lower()` de PostgreSQL, que depende de la configuración regional de la base.
+
 **Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
 probó con sesión real el registro, la verificación, la recuperación, las
 publicaciones con su checklist y la marca de reportado, y el aislamiento entre
