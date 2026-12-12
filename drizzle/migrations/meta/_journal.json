@@ -64,6 +64,13 @@
       "when": 1797030057731,
       "tag": "0008_formacion",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797037797240,
+      "tag": "0009_experiencia",
+      "breakpoints": true
     }
   ]
 }
