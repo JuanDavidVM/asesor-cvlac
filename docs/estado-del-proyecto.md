@@ -47,10 +47,10 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | 0 | Base Next.js, documentación, backlog, ADR-0001 | Completada (previa) |
 | **1.1** | Infraestructura: PostgreSQL, Drizzle, entorno, migraciones | **Completada y verificada** |
 | **1.2** | Registro, verificación, acceso, cierre, recuperación, rutas privadas | **Completada** |
-| **1.3** | Perfil del investigador | **Ampliado con datos de CvLAC (rama `feature/perfil-cvlac`); migración 0005 aplicada en Neon el 2026-12-11** |
-| **1.4** | Publicaciones e investigaciones (HU-02) | **Ajustada a CvLAC real; migraciones 0003 y 0004 aplicadas en Neon el 2026-12-11** |
-| **1.5** | Checklist de publicaciones (HU-10) | **Versión 2: obligatorios de CvLAC y recomendados** |
-| **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Hecha en el backend; CI sin ejecutar todavía** |
+| **1.3** | Perfil del investigador | **Completada** |
+| **1.4** | Publicaciones e investigaciones (HU-02) | **Completada** |
+| **1.5** | Checklist de publicaciones (HU-10) | **Completada** |
+| **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Completada** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -529,6 +529,22 @@ Además, `iniciarSesion` toma la sesión de la respuesta del inicio
 de la petición entrante: tras cambiar la contraseña mostraba «servicio no
 disponible» aunque ya había entrado. Juan probó el flujo completo y el
 aislamiento entre dos cuentas en pantalla.
+
+**Entrega 2 (desde 2026-12-11).** Decisiones de Juan: HU-06 sigue a CvLAC (un
+texto de aportes de hasta 4000 caracteres, no una lista clasificada); entran
+formación complementaria e idiomas, que no estaban en el backlog; las listas de
+CvLAC que no se han visto completas van como texto libre. Etapas: 2.1 formación,
+2.2 experiencia, 2.3 proyectos, 2.4 aportes e idiomas, 2.5 pantallas. El motor
+del checklist pasó a `features/comun/checklist.ts` y lo comparten todas las
+categorías. Contratos en [contratos-entrega2.md](contratos-entrega2.md).
+
+**2.1 Formación:** tabla `formacion` (migración `0008_formacion`, aplicada en la
+rama `main` de Neon el 2026-12-11).
+
+**Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
+probó con sesión real el registro, la verificación, la recuperación, las
+publicaciones con su checklist y la marca de reportado, y el aislamiento entre
+dos cuentas en pantalla.
 
 **1.5 Checklist.** Estados pendiente, preparado y reportado, calculados al leer
 con reglas de `src/features/publicaciones/checklist.ts`. Marca manual

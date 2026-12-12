@@ -1,6 +1,9 @@
 import { z } from "zod";
 
+import { fechaActualColombia } from "@/features/comun/fechas";
 import { esUrlWeb, lista, textoObligatorio, textoOpcional } from "@/features/comun/texto";
+
+export { fechaActualColombia };
 import {
   AMBITOS_EVENTO,
   ANIO_MINIMO,
@@ -25,18 +28,6 @@ import {
  * se valida siempre en su forma. Las claves ajenas al tipo se descartan,
  * incluido cualquier identificador de propietario.
  */
-
-/** Fecha actual en Colombia, con independencia de la zona del servidor. */
-export function fechaActualColombia(ahora = new Date()): { anio: number; mes: number; iso: string } {
-  const iso = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Bogota",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(ahora);
-  const [anio, mes] = iso.split("-").map(Number);
-  return { anio: anio!, mes: mes!, iso };
-}
 
 /** Entero en número o en texto, porque un formulario HTML envía texto. */
 function entero(mensaje: string, minimo: number, maximo: number) {

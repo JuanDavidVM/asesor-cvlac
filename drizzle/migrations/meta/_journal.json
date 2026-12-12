@@ -57,6 +57,13 @@
       "when": 1797013673244,
       "tag": "0007_publicacion_quitar_autores",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797030057731,
+      "tag": "0008_formacion",
+      "breakpoints": true
     }
   ]
 }
