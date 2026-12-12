@@ -1,4 +1,14 @@
+import {
+  ESTADOS_CHECKLIST,
+  evaluar,
+  resumirChecklist,
+  type EstadoChecklist,
+  type ResumenChecklist,
+  type ValorChecklist,
+} from "@/features/comun/checklist";
 import type { TipoPublicacion } from "@/features/publicaciones/tipos";
+
+export { ESTADOS_CHECKLIST, resumirChecklist, type EstadoChecklist, type ResumenChecklist };
 
 /**
  * Checklist de publicaciones (HU-10). Módulo puro.
@@ -18,8 +28,6 @@ import type { TipoPublicacion } from "@/features/publicaciones/tipos";
  */
 export const VERSION_CHECKLIST = 3;
 
-export const ESTADOS_CHECKLIST = ["pendiente", "preparado", "reportado"] as const;
-export type EstadoChecklist = (typeof ESTADOS_CHECKLIST)[number];
 
 /** Campos que el checklist puede pedir, con su etiqueta para pantalla. */
 export const ETIQUETAS = {
@@ -50,9 +58,7 @@ export const ETIQUETAS = {
 export type CampoChecklist = keyof typeof ETIQUETAS;
 
 interface Regla {
-  /** Marcados con asterisco en CvLAC: sin ellos no se puede cargar. */
   obligatorios: readonly CampoChecklist[];
-  /** No los exige CvLAC, pero completan el registro. */
   recomendados: readonly CampoChecklist[];
 }
 
@@ -79,26 +85,12 @@ export const REGLAS: Record<TipoPublicacion, Regla> = {
   },
 };
 
-export interface Faltante {
-  campo: CampoChecklist;
-  etiqueta: string;
-  /** `true` si CvLAC no deja cargar el registro sin este dato. */
-  obligatorio: boolean;
-}
+export type Faltante = import("@/features/comun/checklist").Faltante<CampoChecklist>;
+export type Checklist = import("@/features/comun/checklist").Checklist<CampoChecklist>;
 
-export interface Checklist {
-  estado: EstadoChecklist;
-  /** Primero los obligatorios, luego los recomendados, en el orden de las reglas. */
-  faltantes: Faltante[];
-}
-
-type Valor = string | number | readonly string[] | null | undefined;
 type Evaluable = { tipo: TipoPublicacion; reportadoEn: Date | null } & Partial<
-  Record<CampoChecklist, Valor>
+  Record<CampoChecklist, ValorChecklist>
 >;
-
-const vacio = (valor: Valor) =>
-  valor === null || valor === undefined || (Array.isArray(valor) && valor.length === 0);
 
 /**
  * `preparado` = tiene todo lo obligatorio en CvLAC; los recomendados no lo
@@ -106,30 +98,5 @@ const vacio = (valor: Valor) =>
  * mostrando lo que le falta, pero su estado es `reportado`.
  */
 export function evaluarChecklist(publicacion: Evaluable): Checklist {
-  const regla = REGLAS[publicacion.tipo];
-  const faltan = (campos: readonly CampoChecklist[], obligatorio: boolean): Faltante[] =>
-    campos
-      .filter((campo) => vacio(publicacion[campo]))
-      .map((campo) => ({ campo, etiqueta: ETIQUETAS[campo], obligatorio }));
-
-  const faltantes = [...faltan(regla.obligatorios, true), ...faltan(regla.recomendados, false)];
-
-  const estado: EstadoChecklist = publicacion.reportadoEn
-    ? "reportado"
-    : faltantes.some((faltante) => faltante.obligatorio)
-      ? "pendiente"
-      : "preparado";
-
-  return { estado, faltantes };
-}
-
-export type ResumenChecklist = Record<EstadoChecklist | "total", number>;
-
-export function resumirChecklist(checklists: readonly Checklist[]): ResumenChecklist {
-  const resumen: ResumenChecklist = { total: 0, pendiente: 0, preparado: 0, reportado: 0 };
-  for (const { estado } of checklists) {
-    resumen.total += 1;
-    resumen[estado] += 1;
-  }
-  return resumen;
+  return evaluar(REGLAS[publicacion.tipo], ETIQUETAS, publicacion, publicacion.reportadoEn);
 }

@@ -168,6 +168,85 @@ Una URL por cada una que se marque.
   LinkedIn, repositorios disciplinares, repositorios institucionales.
 - Identificadores: ResearcherID (WoS), Autor ID (Scopus), ORCID, otro.
 
+## Trayectoria (Entrega 2)
+
+### Formación académica
+
+| Campo | Regla |
+|---|---|
+| Formación, perfeccionamiento o posgrado * | Lista de niveles (no vista completa) |
+| Institución * | Buscador |
+| Municipio * | Buscador |
+| Título obtenido * | |
+| Intensidad horaria semanal * | Número |
+| Fecha de inicio * | Mes y año |
+| Fecha de graduación | Mes y año; vacía mientras está en curso |
+
+Tras guardar: palabras clave, áreas de conocimiento y sectores de aplicación.
+
+### Formación complementaria
+
+Los mismos campos que la académica, más:
+
+| Campo | Regla |
+|---|---|
+| Programa académico * | Buscador |
+| Promedio acumulativo de los periodos cursados | |
+| Si no ha concluido, tiempo que lleva la formación | Número y unidad de tiempo (lista) |
+
+### Experiencia profesional
+
+| Campo | Regla |
+|---|---|
+| Institución * | Buscador |
+| Fecha de inicio * | Mes y año |
+| Fecha de finalización | Mes y año |
+| Dedicación * | Horas, y unidad: lista que empieza por «Semanales» |
+| ¿Es su institución actual? | Sí o no |
+| Información adicional | Texto |
+
+Tras guardar: actividades de administración, de investigación y de docencia
+(sin captura todavía).
+
+### Proyectos
+
+| Campo | Regla |
+|---|---|
+| Tipo de proyecto * | Investigación y desarrollo; investigación, desarrollo e innovación; extensión y responsabilidad social en CTeI; investigación + creación |
+| Título del proyecto * | |
+| Fecha de inicio * | Año y mes |
+| Fecha de fin | Año y mes |
+| Participación en el proyecto * | Lista; se vio «Investigador principal» |
+| Código del proyecto (SIGP o entidad financiadora) | |
+| El proyecto es * | Financiado o solidario |
+| Fuente de financiación * | Interna o externa |
+
+Institución principal del proyecto, en el mismo formulario:
+
+| Campo | Regla |
+|---|---|
+| Tipo de participación * | Lista; se vio «Financiadora» |
+| Nombre de la institución * | Buscador |
+| Número o código del acto administrativo * | |
+| Fecha del acto administrativo * | Fecha completa |
+| Valor del proyecto sin contrapartida * | Pesos |
+| Resumen | Hasta 4000 caracteres |
+
+Tras guardar: integrantes, otras instituciones y productos del proyecto.
+
+### Aportes y contribuciones
+
+**Un solo texto** del currículo, de hasta 4000 caracteres: «los principales
+aportes y contribuciones de su investigación en el ámbito nacional e
+internacional». No es una lista de aportes clasificados.
+
+### Idiomas
+
+| Campo | Regla |
+|---|---|
+| Idioma * | Lista |
+| Nivel de lectura, escritura, habla y escucha * | Cada uno: deficiente, aceptable o bueno |
+
 ## Pendiente de revisar
 
 El paquete de capturas cubre unas 75 secciones más: el resto de producción

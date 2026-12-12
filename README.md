@@ -62,6 +62,7 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | [Seguridad](docs/seguridad.md) | Controles de aislamiento y la prueba de cada uno |
 | [Referencia de CvLAC](docs/referencia-cvlac.md) | Campos que pide cada formulario real de CvLAC |
 | [Pantallas de la Entrega 1](docs/pantallas-entrega1.md) | Rutas, operaciones que usa cada una y decisiones de interfaz |
+| [Contratos de la Entrega 2](docs/contratos-entrega2.md) | Formación, experiencia, proyectos, aportes e idiomas |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |
 | [Operación](docs/operacion.md) | Entornos, Neon, despliegue y recuperación |
