@@ -21,6 +21,7 @@ datos de identificación de CvLAC (documento, nacimiento, datos sensibles).
 | `resumen` | texto o `null` | Sí | Hasta 2000 caracteres |
 | `nombreCitaciones` | texto o `null` | Sí | «Nombre en citaciones bibliográficas» de CvLAC, hasta 200 |
 | `areasConocimiento` | lista de texto | Sí | En orden de relevancia, hasta 10, de hasta 200 caracteres. Lista vacía si no hay |
+| `aportes` | texto o `null` | Sí | «Aportes y contribuciones» de CvLAC, hasta 4000 caracteres |
 | `enlaces` | objeto | Sí | Redes académicas e identificadores de autor; ver abajo |
 | `actualizadoEn` | `Date` o `null` | No | `null` si aún no se ha guardado el perfil |
 

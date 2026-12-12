@@ -3,6 +3,7 @@ import { z } from "zod";
 import { esUrlWeb, lista, textoOpcional } from "@/features/comun/texto";
 import { ENLACES, esTipoEnlace, normalizarOrcid, type TipoEnlace } from "@/features/perfil/enlaces";
 import {
+  MAXIMO_APORTES,
   MAXIMO_AREA_CONOCIMIENTO,
   MAXIMO_AREA_INVESTIGACION,
   MAXIMO_AREAS_CONOCIMIENTO,
@@ -94,6 +95,7 @@ export const esquemaActualizarPerfil = z.preprocess(
           MAXIMO_AREAS_CONOCIMIENTO,
           `Escribe hasta ${MAXIMO_AREAS_CONOCIMIENTO} áreas, de hasta ${MAXIMO_AREA_CONOCIMIENTO} caracteres cada una.`,
         ),
+        aportes: textoOpcional("Los aportes y contribuciones", MAXIMO_APORTES),
         enlaces,
       },
       "Los datos del perfil no son válidos.",

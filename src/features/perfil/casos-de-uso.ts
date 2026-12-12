@@ -20,6 +20,8 @@ export interface Perfil {
   nombreCitaciones: string | null;
   /** En orden de relevancia; lista vacía si no hay. */
   areasConocimiento: string[];
+  /** Texto de aportes y contribuciones, como lo pide CvLAC. */
+  aportes: string | null;
   /** Solo los tipos registrados. */
   enlaces: Partial<Record<TipoEnlace, string>>;
   /** `null` si la persona todavía no ha guardado su perfil. */
@@ -43,6 +45,7 @@ export async function leerPerfil({ db, usuarioId }: Contexto): Promise<Perfil> {
       resumen: investigador.resumen,
       nombreCitaciones: investigador.nombreCitaciones,
       areasConocimiento: investigador.areasConocimiento,
+      aportes: investigador.aportes,
       actualizadoEn: investigador.actualizadoEn,
     })
     .from(usuarioAuth)
@@ -81,6 +84,7 @@ export async function guardarPerfil(
     resumen: datos.resumen,
     nombreCitaciones: datos.nombreCitaciones,
     areasConocimiento: datos.areasConocimiento,
+    aportes: datos.aportes,
   };
 
   try {

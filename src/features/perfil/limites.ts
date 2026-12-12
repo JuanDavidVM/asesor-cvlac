@@ -8,6 +8,8 @@ export const MAXIMO_AREA_CONOCIMIENTO = 200;
 /** Cuántas áreas de conocimiento admite el perfil. */
 export const MAXIMO_AREAS_CONOCIMIENTO = 10;
 export const MAXIMO_URL = 2048;
+/** «Aportes y contribuciones» de CvLAC: un solo texto de hasta 4000 caracteres. */
+export const MAXIMO_APORTES = 4000;
 
 /** Línea de investigación, como la pide CvLAC. */
 export const MAXIMO_NOMBRE_LINEA = 300;
