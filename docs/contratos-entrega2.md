@@ -15,7 +15,8 @@ Todas las categorías comparten el mismo comportamiento:
 - **Lo ajeno responde igual que lo inexistente** (`NO_ENCONTRADO`), y el
   propietario sale de la sesión.
 - Las fechas de **mes y año** van como `AAAA-MM` (la forma de
-  `<input type="month">`) y no pueden ser futuras.
+  `<input type="month">`) y no pueden ser futuras, salvo el fin previsto de un
+  proyecto. Las fechas completas van como `AAAA-MM-DD`.
 
 ## 2.1 Formación · `src/features/formacion/acciones.ts`
 
@@ -72,4 +73,37 @@ que CvLAC pide tras guardar no tienen captura todavía.
 | `actualizarExperiencia(id, entrada)` | `{ experiencia }` |
 | `marcarExperienciaReportada(id, { reportada })` | `{ experiencia }` |
 | `borrarExperiencia(id)` | `{ borrada: true }` |
+
+## 2.3 Proyectos · `src/features/proyectos/acciones.ts`
+
+Un proyecto con su institución principal, como en el formulario de CvLAC.
+
+| Campo | Regla |
+|---|---|
+| `titulo` | Hasta 500. **Para guardar** |
+| `tipo` | `investigacion_desarrollo`, `investigacion_desarrollo_innovacion`, `extension_responsabilidad_social` o `investigacion_creacion` (nombres en `NOMBRES_TIPO_PROYECTO`) |
+| `fechaInicio` | `AAAA-MM`, no futura |
+| `fechaFin` | `AAAA-MM`; **puede ser futura** (fin previsto). No anterior al inicio |
+| `participacion` | Tu participación. Texto libre hasta tener la lista de CvLAC (p. ej. «Investigador principal») |
+| `codigo` | Código SIGP o de la entidad financiadora |
+| `financiacion` | `financiado` o `solidario` |
+| `fuenteFinanciacion` | `interna` o `externa` |
+| `tipoParticipacionInstitucion` | Texto libre (p. ej. «Financiadora») |
+| `institucion` | Institución principal |
+| `actoNumero`, `actoFecha` | Acto administrativo; la fecha es completa, `AAAA-MM-DD`, no futura |
+| `valor` | Valor sin contrapartida en pesos, entero ≥ 0. Acepta «1.500.000» o «1 500 000»; rechaza decimales |
+| `resumen` | Hasta 4000 |
+
+Checklist: obligatorios todos menos `codigo` y `resumen`; `resumen` se
+recomienda. Integrantes, otras instituciones y productos, que CvLAC pide tras
+guardar, no están en esta versión.
+
+| Operación | Éxito |
+|---|---|
+| `listarProyectos()` | `{ proyectos, resumen }`, del más reciente al más antiguo |
+| `consultarProyecto(id)` | `{ proyecto }` |
+| `crearProyecto(entrada)` | `{ proyecto }` |
+| `actualizarProyecto(id, entrada)` | `{ proyecto }` |
+| `marcarProyectoReportado(id, { reportado })` | `{ proyecto }`. Ojo: la clave es `reportado`, en masculino |
+| `borrarProyecto(id)` | `{ borrado: true }` |
 

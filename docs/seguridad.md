@@ -9,7 +9,7 @@ ficticias por caso.
 | Regla | Dónde se aplica | Prueba |
 |---|---|---|
 | El propietario sale de la sesión, nunca del navegador | `src/server/operacion.ts`; casos de uso con `{ db, usuarioId }` | `ignora un propietario o un id enviados por el navegador`; perfil: `no modifica el perfil de otra aunque envíe su identificador` |
-| A solo ve lo suyo, B solo lo suyo | Filtro por propietario en cada consulta | `cada cuenta lista y consulta solo lo suyo`; perfil: `cada cuenta ve solo su perfil`, `los enlaces de una cuenta no se ven ni se tocan desde otra`; líneas, formación y experiencia: `cada cuenta ve solo lo suyo y lo ajeno responde como inexistente` |
+| A solo ve lo suyo, B solo lo suyo | Filtro por propietario en cada consulta | `cada cuenta lista y consulta solo lo suyo`; perfil: `cada cuenta ve solo su perfil`, `los enlaces de una cuenta no se ven ni se tocan desde otra`; líneas, formación, experiencia y proyectos: `cada cuenta ve solo lo suyo y lo ajeno responde como inexistente` |
 | A no modifica ni borra lo de B | Propiedad y escritura en una sola sentencia (`where id and propietario`) | `una cuenta no modifica ni borra lo de otra`; `valida la marca y no permite marcar lo ajeno` |
 | Lo ajeno no se distingue de lo inexistente | Mismo `NO_ENCONTRADO` en ambos casos | `lo ajeno responde exactamente igual que lo inexistente` |
 | Sin sesión o sin correo verificado, nada | `exigirSesionVerificada` antes de validar o abrir la base | `rechaza todas las operaciones sin sesión o sin correo verificado`, en perfil, publicaciones y líneas |

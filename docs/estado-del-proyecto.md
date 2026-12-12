@@ -545,6 +545,10 @@ rama `main` de Neon el 2026-12-11).
 `0009_experiencia`, aplicada en la rama `main` de Neon el 2026-12-11). Una experiencia actual no admite fecha
 de finalización, ni en la validación ni en la base.
 
+**2.3 Proyectos:** tabla `proyecto` con la institución principal (migración
+`0010_proyecto`, aplicada en la rama `main` de Neon el 2026-12-11). El fin previsto puede ser futuro; el valor
+es `bigint` en pesos.
+
 **Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
 probó con sesión real el registro, la verificación, la recuperación, las
 publicaciones con su checklist y la marca de reportado, y el aislamiento entre

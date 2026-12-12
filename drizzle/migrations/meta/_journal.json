@@ -71,6 +71,13 @@
       "when": 1797037797240,
       "tag": "0009_experiencia",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797038803833,
+      "tag": "0010_proyecto",
+      "breakpoints": true
     }
   ]
 }
