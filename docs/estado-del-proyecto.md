@@ -541,6 +541,10 @@ categorías. Contratos en [contratos-entrega2.md](contratos-entrega2.md).
 **2.1 Formación:** tabla `formacion` (migración `0008_formacion`, aplicada en la
 rama `main` de Neon el 2026-12-11).
 
+**2.2 Experiencia profesional:** tabla `experiencia` (migración
+`0009_experiencia`, aplicada en la rama `main` de Neon el 2026-12-11). Una experiencia actual no admite fecha
+de finalización, ni en la validación ni en la base.
+
 **Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
 probó con sesión real el registro, la verificación, la recuperación, las
 publicaciones con su checklist y la marca de reportado, y el aislamiento entre

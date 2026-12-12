@@ -46,3 +46,30 @@ Checklist: obligatorios `nivel`, `institucion`, `municipio`, `titulo`,
 | `actualizarFormacion(id, entrada)` | `{ formacion }` |
 | `marcarFormacionReportada(id, { reportada })` | `{ formacion }` |
 | `borrarFormacion(id)` | `{ borrada: true }` |
+
+## 2.2 Experiencia profesional · `src/features/experiencia/acciones.ts`
+
+Una fila por vinculación con una institución.
+
+| Campo | Regla |
+|---|---|
+| `institucion` | Hasta 300. **Para guardar** |
+| `fechaInicio`, `fechaFin` | `AAAA-MM`. El fin no puede ser anterior al inicio |
+| `dedicacionHoras` | Entero de 1 a 999 |
+| `dedicacionUnidad` | Texto libre hasta tener la lista de CvLAC; CvLAC muestra «Semanales» por defecto (`UNIDAD_PREDETERMINADA` en `tipos.ts`) |
+| `esActual` | «¿Es su institución actual?». Booleano, o `"true"`/`"false"`; ausente es «No». **Si es actual, `fechaFin` debe ir vacía** |
+| `informacionAdicional` | Hasta 4000 |
+
+Checklist: obligatorios `institucion`, `fechaInicio`, `dedicacionHoras` y
+`dedicacionUnidad`. Las actividades de administración, investigación y docencia
+que CvLAC pide tras guardar no tienen captura todavía.
+
+| Operación | Éxito |
+|---|---|
+| `listarExperiencia()` | `{ experiencias, resumen }`: primero la actual, luego de la más reciente a la más antigua |
+| `consultarExperiencia(id)` | `{ experiencia }` |
+| `crearExperiencia(entrada)` | `{ experiencia }` |
+| `actualizarExperiencia(id, entrada)` | `{ experiencia }` |
+| `marcarExperienciaReportada(id, { reportada })` | `{ experiencia }` |
+| `borrarExperiencia(id)` | `{ borrada: true }` |
+

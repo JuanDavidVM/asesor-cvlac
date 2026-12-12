@@ -76,3 +76,20 @@ export function esUrlWeb(valor: string): boolean {
 export function booleano(mensaje: string) {
   return z.union([z.boolean(), z.enum(["true", "false"]).transform((valor) => valor === "true")], mensaje);
 }
+
+/**
+ * Entero opcional, en número o en texto, porque un formulario HTML envía texto.
+ * Vacío o ausente se guarda como `null`.
+ */
+export function enteroOpcional(mensaje: string, minimo: number, maximo: number) {
+  return z
+    .preprocess(
+      (valor) => (valor === undefined || (typeof valor === "string" && valor.trim() === "") ? null : valor),
+      z
+        .union([z.number(), z.string().trim().regex(/^\d{1,5}$/).transform(Number)], mensaje)
+        .refine((v) => Number.isInteger(v) && v >= minimo && v <= maximo, { error: mensaje, abort: true })
+        .nullable(),
+    )
+    .optional();
+}
+
