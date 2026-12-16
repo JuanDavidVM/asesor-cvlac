@@ -73,9 +73,9 @@ describirConBase("recordatorios", () => {
 
   it("crea sin perfil previo, sin exponer al propietario ni las columnas de enlace", async () => {
     const creado = await crear(ana);
-    expect(creado).toMatchObject({ ...base, registro: null, estado: "pendiente", completadoEn: null });
+    expect(creado).toMatchObject({ ...base, registro: null, estado: "pendiente", completadoEn: null, avisoDias: null, avisadoEn: null });
     expect(Object.keys(creado).sort()).toEqual(
-      ["actualizadoEn", "completadoEn", "creadoEn", "estado", "fecha", "id", "nota", "registro", "titulo"].sort(),
+      ["actualizadoEn", "avisadoEn", "avisoDias", "completadoEn", "creadoEn", "estado", "fecha", "id", "nota", "registro", "titulo"].sort(),
     );
     expect(await db.$count(investigador, eq(investigador.id, ana.usuarioId))).toBe(1);
   });

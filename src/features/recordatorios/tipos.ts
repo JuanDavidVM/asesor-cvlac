@@ -7,6 +7,40 @@
  */
 export const MAXIMOS = { titulo: 200, nota: 1000 } as const;
 
+/**
+ * Aviso por correo (etapa 3.3): cada recordatorio elige si avisa y con cuántos
+ * días de antelación. Un solo aviso por recordatorio.
+ */
+export const ANTELACIONES_AVISO = [0, 1, 3, 7] as const;
+export type AntelacionAviso = (typeof ANTELACIONES_AVISO)[number];
+
+export const NOMBRES_ANTELACION: Record<AntelacionAviso, string> = {
+  0: "El mismo día",
+  1: "1 día antes",
+  3: "3 días antes",
+  7: "7 días antes",
+};
+
+/** `AAAA-MM-DD` menos `dias` días. */
+export function restarDias(fecha: string, dias: number): string {
+  const d = new Date(`${fecha}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - dias);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Se avisa desde el día de aviso hasta la fecha, una sola vez. Lo completado,
+ * lo ya avisado y lo vencido no avisan: un correo tardío sobre algo pasado
+ * confunde más de lo que ayuda.
+ */
+export function debeAvisarse(
+  r: { fecha: string; avisoDias: number | null; completadoEn: unknown; avisadoEn: unknown },
+  hoy: string,
+): boolean {
+  if (r.avisoDias === null || r.completadoEn || r.avisadoEn) return false;
+  return r.fecha >= hoy && restarDias(r.fecha, r.avisoDias) <= hoy;
+}
+
 /** Estado calculado al leer: vencido es pendiente con la fecha ya pasada. */
 export const ESTADOS_RECORDATORIO = ["pendiente", "vencido", "completado"] as const;
 export type EstadoRecordatorio = (typeof ESTADOS_RECORDATORIO)[number];

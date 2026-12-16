@@ -29,6 +29,9 @@ En Neon Free, el cómputo de PostgreSQL se duerme por inactividad y despierta co
 | `AWS_ACCESS_KEY_ID` | Para evidencias | `token_id` de una credencial con `storage:read` y `storage:write`. |
 | `AWS_SECRET_ACCESS_KEY` | Para evidencias | `s3_secret_access_key` de esa credencial. |
 | `EVIDENCIAS_BUCKET` | Para evidencias | Nombre del bucket privado, `evidencias`. |
+| `BREVO_API_KEY` | Para avisos | Clave de API de Brevo para correo transaccional. |
+| `CORREO_REMITENTE` | Para avisos | Dirección remitente verificada en Brevo. |
+| `CORREO_REMITENTE_NOMBRE` | No | Nombre del remitente. Por defecto `Trayecta`. |
 
 El esquema de `src/server/env.ts` valida estas variables al primer acceso y
 falla con el **nombre** de la variable inválida, nunca con su valor.
@@ -150,6 +153,44 @@ base: los archivos se ramifican con ella. Cada archivo vive en
   limitarlo a los dominios de la app con `PutBucketCors`.
 - **Vercel:** las integraciones de Neon no copian estas variables; hay que
   añadirlas a mano en el proyecto.
+
+### Avisos de recordatorios por correo
+
+`.github/workflows/avisos.yml` corre cada día a las 12:00 UTC (7:00 en Colombia)
+`npm run recordatorios:avisar`, que envía por Brevo los avisos que tocan y solo
+imprime cuentas. GitHub puede retrasar unos minutos los flujos programados.
+
+Configuración, una vez:
+
+1. **Brevo:** crear la cuenta, verificar la dirección remitente (Senders &
+   IP → Senders) y crear una clave de API (SMTP & API → API Keys). El plan
+   gratuito permite 300 correos al día.
+2. **GitHub:** en Settings → Secrets and variables → Actions → New repository
+   secret. En «Name» va el nombre y en «Secret» el valor:
+
+   | Name | Secret (valor) |
+   |---|---|
+   | `DATABASE_URL` | La misma cadena que `DATABASE_URL` en `.env.local`: la de la rama `main` con `-pooler` (Neon → Connect → Pooled connection). Empieza por `postgresql://` |
+   | `BREVO_API_KEY` | La clave de API de Brevo (SMTP & API → API Keys → Generate). Empieza por `xkeysib-`; no es la clave SMTP (`xsmtpsib-`) |
+   | `CORREO_REMITENTE` | Solo la dirección remitente verificada en Brevo, como `avisos@ejemplo.com`, sin nombre ni comillas |
+
+   Cuando la app tenga URL pública, crear en la pestaña «Variables» (no en
+   «Secrets») `APP_URL` con esa URL, sin `/` final. Mientras no exista, el
+   enlace del correo apunta a `http://localhost:3000`.
+
+   Si Brevo bloquea la clave por IP desconocida (Security → Authorised IPs),
+   hay que desactivar ese bloqueo para la API: GitHub Actions cambia de IP en
+   cada ejecución.
+3. **Probar:** en la pestaña Actions, «Avisos de recordatorios» → Run workflow,
+   con «Solo contar» marcado. Desmarcado, envía de verdad.
+
+En local, `npm run recordatorios:avisar -- --simular` cuenta sin enviar ni
+marcar y no necesita la clave de Brevo.
+
+Una sola ejecución envía a la vez: el flujo no se solapa y la base además usa un
+candado (`pg_try_advisory_xact_lock`). Si el proceso fallara justo después de
+enviar y antes de confirmar en la base, ese día podría repetirse un correo: se
+prefiere un aviso doble a uno perdido.
 
 ### Correo de verificación
 

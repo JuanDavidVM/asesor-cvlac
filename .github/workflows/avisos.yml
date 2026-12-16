@@ -1,0 +1,48 @@
+name: Avisos de recordatorios
+
+# Cada mañana, a las 7:00 de Colombia (12:00 UTC), envía por correo los avisos
+# de recordatorios que tocan ese día. También se puede lanzar a mano desde la
+# pestaña Actions, con la opción de solo simular.
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: "Solo contar, sin enviar ni marcar"
+        type: boolean
+        default: true
+
+# Nunca dos envíos a la vez; la base además lo impide con un candado.
+concurrency:
+  group: avisos-recordatorios
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    name: Enviar avisos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Los secretos se configuran en Settings > Secrets and variables > Actions.
+    # El script solo imprime cuentas, nunca correos ni títulos.
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      CORREO_REMITENTE: ${{ secrets.CORREO_REMITENTE }}
+      APP_URL: ${{ vars.APP_URL || 'http://localhost:3000' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Enviar avisos
+        run: npm run recordatorios:avisar -- ${{ (github.event_name == 'workflow_dispatch' && inputs.simular) && '--simular' || '' }}

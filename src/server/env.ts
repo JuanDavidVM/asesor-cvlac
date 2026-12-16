@@ -63,6 +63,12 @@ const esquemaEntorno = z.object({
     .string()
     .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, "debe ser un nombre de bucket válido")
     .optional(),
+
+  /** Brevo, para los avisos de recordatorios (Entrega 3). Opcionales. */
+  BREVO_API_KEY: z.string().min(1, "no puede estar vacía").optional(),
+  /** Dirección remitente verificada en Brevo. */
+  CORREO_REMITENTE: z.string().email("debe ser un correo válido").optional(),
+  CORREO_REMITENTE_NOMBRE: z.string().min(1).max(70).default("Trayecta"),
 });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;
@@ -152,6 +158,22 @@ export function obtenerEntornoAlmacen(): {
     accesoId: e.AWS_ACCESS_KEY_ID as string,
     secreto: e.AWS_SECRET_ACCESS_KEY as string,
     bucket: e.EVIDENCIAS_BUCKET as string,
+  };
+}
+
+/** Exige la configuración de correo, nombrando lo que falta. */
+export function obtenerEntornoCorreo(): { apiKey: string; remitente: { correo: string; nombre: string } } {
+  const e = obtenerEntorno();
+  const faltantes = (["BREVO_API_KEY", "CORREO_REMITENTE"] as const).filter((nombre) => !e[nombre]);
+  if (faltantes.length > 0) {
+    throw new Error(
+      `El correo no está configurado. Faltan: ${faltantes.join(", ")}. ` +
+        "Crea una clave de API en Brevo, verifica la dirección remitente y copia los valores a .env.local.",
+    );
+  }
+  return {
+    apiKey: e.BREVO_API_KEY as string,
+    remitente: { correo: e.CORREO_REMITENTE as string, nombre: e.CORREO_REMITENTE_NOMBRE },
   };
 }
 

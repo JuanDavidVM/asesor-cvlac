@@ -3,7 +3,7 @@ import { z } from "zod";
 import { esFechaReal } from "@/features/comun/fechas";
 import { TIPOS_REGISTRO } from "@/features/comun/registros";
 import { textoObligatorio, textoOpcional } from "@/features/comun/texto";
-import { MAXIMOS } from "@/features/recordatorios/tipos";
+import { ANTELACIONES_AVISO, MAXIMOS } from "@/features/recordatorios/tipos";
 
 /**
  * Validación de servidor de un recordatorio. Módulo puro.
@@ -17,6 +17,21 @@ const vacioANulo = (valor: unknown) =>
 
 const MENSAJE_FECHA = "La fecha va como AAAA-MM-DD.";
 const MENSAJE_REGISTRO = "Elige el registro de la lista.";
+const MENSAJE_AVISO = "Elige cuándo avisar: el mismo día, 1, 3 o 7 días antes.";
+
+/** Días de antelación del aviso; vacío o `null` es «sin aviso». */
+const avisoDias = z
+  .preprocess(
+    (valor) => {
+      const v = vacioANulo(valor);
+      return typeof v === "string" && /^\d{1,2}$/.test(v.trim()) ? Number(v) : v;
+    },
+    z
+      .number(MENSAJE_AVISO)
+      .refine((v) => (ANTELACIONES_AVISO as readonly number[]).includes(v), MENSAJE_AVISO)
+      .nullable(),
+  )
+  .optional();
 
 export const esquemaRecordatorio = z
   .object(
@@ -32,6 +47,7 @@ export const esquemaRecordatorio = z
       nota: textoOpcional("La nota", MAXIMOS.nota),
       registroTipo: z.preprocess(vacioANulo, z.enum(TIPOS_REGISTRO, MENSAJE_REGISTRO).nullable()).optional(),
       registroId: z.preprocess(vacioANulo, z.uuid(MENSAJE_REGISTRO).nullable()).optional(),
+      avisoDias,
     },
     "Los datos del recordatorio no son válidos.",
   )
