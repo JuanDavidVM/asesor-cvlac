@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ApoyosRegistro } from "@/components/registros/apoyos-registro";
 import { Aviso } from "@/components/ui";
 import { consultarExperiencia } from "@/features/experiencia/acciones";
 
@@ -33,6 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
       </div>
       <FormularioExperiencia experiencia={r.datos.experiencia} />
+      <ApoyosRegistro tipo="experiencia" id={r.datos.experiencia.id} />
     </>
   );
 }

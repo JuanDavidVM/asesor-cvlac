@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { describirPlazo, partesFecha } from "@/components/recordatorios/plazo";
 import { Aviso, PildoraEstado } from "@/components/ui";
+import { fechaActualColombia } from "@/features/comun/fechas";
 import { listarExperiencia } from "@/features/experiencia/acciones";
 import { listarFormacion } from "@/features/formacion/acciones";
 import { listarIdiomas } from "@/features/idiomas/acciones";
@@ -10,6 +12,7 @@ import { consultarPerfil } from "@/features/perfil/acciones";
 import { listarPublicaciones } from "@/features/publicaciones/acciones";
 import { NOMBRES_TIPO } from "@/features/publicaciones/tipos";
 import { listarProyectos } from "@/features/proyectos/acciones";
+import { listarRecordatorios } from "@/features/recordatorios/acciones";
 
 import { SECCIONES_TRAYECTORIA } from "../trayectoria/secciones";
 
@@ -22,10 +25,11 @@ export const dynamic = "force-dynamic";
  * sesión por su cuenta, además del layout.
  */
 export default async function InicioPage() {
-  const [publicaciones, perfil, lineas, ...trayectoria] = await Promise.all([
+  const [publicaciones, perfil, lineas, recordatorios, ...trayectoria] = await Promise.all([
     listarPublicaciones(),
     consultarPerfil(),
     listarLineas(),
+    listarRecordatorios(),
     listarFormacion(),
     listarExperiencia(),
     listarProyectos(),
@@ -61,6 +65,10 @@ export default async function InicioPage() {
   if (lineas.ok && lineas.datos.lineas.length === 0) {
     sugerenciasPerfil.push({ texto: "Al menos una línea de investigación", href: "/perfil#lineas" });
   }
+
+  const hoy = fechaActualColombia().iso;
+  // Llegan del plazo más cercano al más lejano, con los vencidos delante.
+  const plazos = recordatorios.ok ? recordatorios.datos.recordatorios.filter((r) => r.estado !== "completado") : [];
 
   const tarjetas = [
     { clave: "todas", valor: resumen.total, texto: "Publicaciones" },
@@ -193,6 +201,51 @@ export default async function InicioPage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="panel" aria-labelledby="i-plazos">
+          <div className="seccion-titulo">
+            <h2 id="i-plazos">Próximos plazos</h2>
+            <Link href="/recordatorios">Ver recordatorios</Link>
+          </div>
+          {!recordatorios.ok ? (
+            <p className="muted">No se pudieron cargar los recordatorios.</p>
+          ) : plazos.length === 0 ? (
+            <div className="vacio">
+              <p>Nada por hacer.</p>
+              <Link className="btn btn-secundario btn-sm" href="/recordatorios/nuevo">
+                Nuevo recordatorio
+              </Link>
+            </div>
+          ) : (
+            <ul className="lista-simple">
+              {plazos.slice(0, 5).map((r) => {
+                const { dia, mes } = partesFecha(r.fecha);
+                return (
+                  <li key={r.id} className="recordatorio-mini" data-estado={r.estado}>
+                    <span className="fecha-bloque" aria-hidden="true">
+                      <b>{dia}</b>
+                      <span>{mes}</span>
+                    </span>
+                    <div className="crece">
+                      <Link href={`/recordatorios/${r.id}`}>
+                        <b>{r.titulo}</b>
+                      </Link>
+                      <div className={r.estado === "vencido" ? "sutil plazo-vencido" : "sutil"}>
+                        {describirPlazo(r.fecha, hoy, r.estado)}
+                        {r.registro ? ` · ${r.registro.titulo}` : ""}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+              {plazos.length > 5 ? (
+                <li>
+                  <Link href="/recordatorios">Y {plazos.length - 5} más</Link>
+                </li>
+              ) : null}
+            </ul>
+          )}
         </section>
       </div>
     </div>

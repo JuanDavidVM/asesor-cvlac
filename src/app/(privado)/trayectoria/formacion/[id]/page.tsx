@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ApoyosRegistro } from "@/components/registros/apoyos-registro";
 import { Aviso } from "@/components/ui";
 import { consultarFormacion } from "@/features/formacion/acciones";
 
@@ -33,6 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
       </div>
       <FormularioFormacion formacion={r.datos.formacion} />
+      <ApoyosRegistro tipo="formacion" id={r.datos.formacion.id} />
     </>
   );
 }

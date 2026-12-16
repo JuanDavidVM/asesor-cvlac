@@ -56,7 +56,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **2.5** | Pantallas de la Entrega 2 | **Completada** |
 | **3.1** | Recordatorios (backend) | **Completada** |
 | **3.2** | Evidencias (backend) | **Completada** |
-| **3.3** | Aviso por correo de recordatorios | **En revisión** |
+| **3.3** | Aviso por correo de recordatorios | **Completada** |
+| **3.4** | Pantallas de la Entrega 3 | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -598,8 +599,14 @@ Actions. Columnas `aviso_dias` y `avisado_en` en `recordatorio` (migración
 `0014_aviso_recordatorio`, aplicada en la rama `main` de Neon el 2026-12-16;
 `npm run recordatorios:avisar -- --simular` contra Neon respondió sin errores). Envío en
 `features/recordatorios/avisos.ts`, correo por la API de Brevo con `fetch`, sin
-dependencias. Falta configurar Brevo y los secretos de GitHub
-([operacion.md](operacion.md)).
+dependencias. Juan creó la cuenta de Brevo y configuró los secretos de GitHub
+el 2026-12-16 ([operacion.md](operacion.md)).
+
+**3.4 Pantallas:** pestañas Evidencias y Recordatorios, panel de evidencias y
+recordatorios bajo el formulario de cada registro y «Próximos plazos» en Inicio.
+El navegador sube directo al bucket con la URL firmada. Probadas con sesión real
+el 2026-12-16 y a 375 px; detalle en
+[pantallas-entrega3.md](pantallas-entrega3.md). Sin migraciones.
 
 **Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
 probó con sesión real el registro, la verificación, la recuperación, las
