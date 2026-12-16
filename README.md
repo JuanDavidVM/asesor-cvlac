@@ -64,6 +64,7 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | [Pantallas de la Entrega 1](docs/pantallas-entrega1.md) | Rutas, operaciones que usa cada una y decisiones de interfaz |
 | [Pantallas de la Entrega 2](docs/pantallas-entrega2.md) | Trayectoria (formación, experiencia, proyectos, idiomas) y aportes |
 | [Contratos de la Entrega 2](docs/contratos-entrega2.md) | Formación, experiencia, proyectos, aportes e idiomas |
+| [Contratos de la Entrega 3](docs/contratos-entrega3.md) | Recordatorios y, más adelante, evidencias |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |
 | [Operación](docs/operacion.md) | Entornos, Neon, despliegue y recuperación |

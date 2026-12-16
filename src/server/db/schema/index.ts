@@ -20,6 +20,7 @@ import "@/server/solo-servidor";
  *  - Etapa 1.3: investigador (perfil; su id es el id del usuario de auth)
  *  - Etapa 1.4: publicaciones e investigaciones
  *  - Entrega 2: formación, proyectos, contribuciones y experiencia
+ *  - Entrega 3: recordatorios
  */
 
 export * from "./investigador";
@@ -28,3 +29,4 @@ export * from "./formacion";
 export * from "./experiencia";
 export * from "./proyecto";
 export * from "./idioma";
+export * from "./recordatorio";

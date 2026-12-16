@@ -37,7 +37,7 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 - **Entrega 1:** cuenta, perfil y publicaciones (cerrada)
 - **Entrega 2:** formación académica y complementaria, experiencia, proyectos,
   aportes e idiomas (backend en Neon; pantallas en revisión)
-- **Entrega 3** (no planificada aún): evidencias, recordatorios
+- **Entrega 3** (en curso): recordatorios, evidencias y aviso por correo
 
 ---
 
@@ -53,7 +53,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **1.5** | Checklist de publicaciones (HU-10) | **Completada** |
 | **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Completada** |
 | **2.1–2.4** | Formación, experiencia, proyectos, aportes e idiomas (backend) | **Completadas** |
-| **2.5** | Pantallas de la Entrega 2 | **En revisión** |
+| **2.5** | Pantallas de la Entrega 2 | **Completada** |
+| **3.1** | Recordatorios (backend) | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -562,6 +563,20 @@ aportes en Mi perfil y un panel de trayectoria en Inicio. El formulario, la list
 y los campos se comparten desde `src/components/registros/`. Probadas con sesión
 real el 2026-12-15 y a 375 px; detalle en
 [pantallas-entrega2.md](pantallas-entrega2.md). Sin migraciones.
+
+**Entrega 3 (desde 2026-12-15).** Decisiones de Juan: las evidencias pertenecen
+a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan
+título, fecha, nota y un registro opcional, con aviso por correo. En la rama
+`main` de Neon el almacenamiento de objetos está disponible y sin buckets.
+Etapas: 3.1 recordatorios, 3.2 evidencias, 3.3 aviso por correo (falta elegir
+proveedor), 3.4 pantallas. Contratos en
+[contratos-entrega3.md](contratos-entrega3.md).
+
+**3.1 Recordatorios:** tabla `recordatorio` (migración `0012_recordatorio`,
+aplicada en la rama `main` de Neon el 2026-12-15). El registro ligado es una columna por categoría con clave
+foránea `on delete set null`, y una restricción impide llenar más de una; que
+sea del mismo propietario lo comprueba la aplicación, y la lectura solo une
+registros del mismo propietario.
 
 **Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
 probó con sesión real el registro, la verificación, la recuperación, las
