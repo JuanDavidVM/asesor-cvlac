@@ -55,7 +55,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **2.1–2.4** | Formación, experiencia, proyectos, aportes e idiomas (backend) | **Completadas** |
 | **2.5** | Pantallas de la Entrega 2 | **Completada** |
 | **3.1** | Recordatorios (backend) | **Completada** |
-| **3.2** | Evidencias (backend) | **En revisión** |
+| **3.2** | Evidencias (backend) | **Completada** |
+| **3.3** | Aviso por correo de recordatorios | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -569,8 +570,8 @@ real el 2026-12-15 y a 375 px; detalle en
 a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan
 título, fecha, nota y un registro opcional, con aviso por correo. En la rama
 `main` de Neon el almacenamiento de objetos está disponible y sin buckets.
-Etapas: 3.1 recordatorios, 3.2 evidencias, 3.3 aviso por correo (falta elegir
-proveedor), 3.4 pantallas. Contratos en
+Etapas: 3.1 recordatorios, 3.2 evidencias, 3.3 aviso por correo, 3.4
+pantallas. Contratos en
 [contratos-entrega3.md](contratos-entrega3.md).
 
 **3.1 Recordatorios:** tabla `recordatorio` (migración `0012_recordatorio`,
@@ -590,6 +591,15 @@ publicado por AWS. Operación en [operacion.md](operacion.md).
 funciona, una subida con otro tamaño y una firma alterada se rechazan (403), y
 consultar, leer el inicio, listar, descargar con nombre y borrar funcionan. El
 bucket quedó vacío.
+
+**3.3 Aviso por correo:** decisiones de Juan: Brevo, antelación por
+recordatorio (el mismo día, 1, 3 o 7 días antes) y envío diario desde GitHub
+Actions. Columnas `aviso_dias` y `avisado_en` en `recordatorio` (migración
+`0014_aviso_recordatorio`, aplicada en la rama `main` de Neon el 2026-12-16;
+`npm run recordatorios:avisar -- --simular` contra Neon respondió sin errores). Envío en
+`features/recordatorios/avisos.ts`, correo por la API de Brevo con `fetch`, sin
+dependencias. Falta configurar Brevo y los secretos de GitHub
+([operacion.md](operacion.md)).
 
 **Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
 probó con sesión real el registro, la verificación, la recuperación, las

@@ -37,6 +37,7 @@ Un registro ajeno, inexistente o de otro tipo se rechaza igual:
 | `fecha` | Obligatoria, `AAAA-MM-DD` (la de `<input type="date">`), entre 1900 y 2100. Puede ser pasada: es un plazo |
 | `nota` | Hasta 1000; vacía se guarda como `null` |
 | `registroTipo`, `registroId` | Opcionales, juntos; ver arriba |
+| `avisoDias` | Aviso por correo: `0` (el mismo día), `1`, `3` o `7` días antes; vacío o `null`, sin aviso (`ANTELACIONES_AVISO`, nombres en `NOMBRES_ANTELACION`). Desde la etapa 3.3 |
 
 Cada recordatorio trae `estado`, calculado al leer con la fecha de Colombia:
 
@@ -57,6 +58,9 @@ Cada recordatorio trae `estado`, calculado al leer con la fecha de Colombia:
 
 Si se borra el registro ligado, el recordatorio se conserva con
 `registro: null`.
+
+Cada recordatorio trae además `avisoDias` y `avisadoEn` (cuándo salió el aviso,
+o `null`).
 
 ## 3.2 Evidencias · `src/features/evidencias/acciones.ts`
 
@@ -102,3 +106,22 @@ Cada `evidencia` es `{ id, nombre, tipo, tamano, registro: { tipo, id, titulo },
 Si se borra el registro, se borran sus evidencias. Lo ajeno responde
 `NO_ENCONTRADO`, igual que lo inexistente, también al descargar.
 
+## 3.3 Aviso por correo
+
+Decisiones de Juan (2026-12-15): Brevo como proveedor, antelación elegida en cada
+recordatorio y envío diario desde GitHub Actions.
+
+- Cada mañana, a las 7:00 de Colombia, `.github/workflows/avisos.yml` ejecuta
+  `npm run recordatorios:avisar`.
+- Se avisa un recordatorio cuando faltan `avisoDias` días o menos para su fecha,
+  sin estar completado ni vencido, y una sola vez (`avisadoEn`). Si el envío se
+  retrasa, el aviso sale tarde mientras la fecha no haya pasado.
+- Una persona recibe **un correo por ejecución** con todos sus avisos de ese día,
+  y solo si su correo está verificado.
+- **Cambiar la fecha o la antelación** de un recordatorio ya avisado lo deja
+  listo para un aviso nuevo; cambiar el título o la nota, no.
+- Si el envío a una persona falla, sus recordatorios quedan sin marcar y se
+  reintentan al día siguiente; las demás personas siguen.
+
+No hay operación nueva para el Frontend: el aviso se elige con `avisoDias` en
+`crearRecordatorio` y `actualizarRecordatorio`.

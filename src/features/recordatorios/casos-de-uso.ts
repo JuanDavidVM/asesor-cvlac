@@ -31,6 +31,9 @@ export interface Recordatorio {
   fecha: string;
   nota: string | null;
   registro: RegistroLigado | null;
+  /** Días de antelación del aviso por correo, o `null` si no avisa. */
+  avisoDias: number | null;
+  avisadoEn: Date | null;
   estado: EstadoRecordatorio;
   completadoEn: Date | null;
   creadoEn: Date;
@@ -61,6 +64,8 @@ function seleccionar(ejecutor: Ejecutor, donde: SQL | undefined) {
       titulo: recordatorio.titulo,
       fecha: recordatorio.fecha,
       nota: recordatorio.nota,
+      avisoDias: recordatorio.avisoDias,
+      avisadoEn: recordatorio.avisadoEn,
       completadoEn: recordatorio.completadoEn,
       creadoEn: recordatorio.creadoEn,
       actualizadoEn: recordatorio.actualizadoEn,
@@ -97,6 +102,8 @@ function aRecordatorio(fila: FilaLeida, hoy: string): Recordatorio {
     titulo: fila.titulo,
     fecha: fila.fecha,
     nota: fila.nota,
+    avisoDias: fila.avisoDias,
+    avisadoEn: fila.avisadoEn,
     completadoEn: fila.completadoEn,
     creadoEn: fila.creadoEn,
     actualizadoEn: fila.actualizadoEn,
@@ -187,7 +194,14 @@ export async function actualizarRecordatorio(
       await comprobarRegistro(tx, usuarioId, datos);
       const [fila] = await tx
         .update(recordatorio)
-        .set({ ...aFila(datos), actualizadoEn: sql`now()` })
+        .set({
+          ...aFila(datos),
+          // Otra fecha u otra antelación merecen un aviso nuevo.
+          avisadoEn: sql`case when ${recordatorio.fecha} = ${datos.fecha}::date
+            and ${recordatorio.avisoDias} is not distinct from ${datos.avisoDias ?? null}::smallint
+            then ${recordatorio.avisadoEn} end`,
+          actualizadoEn: sql`now()`,
+        })
         .where(propio(usuarioId, id))
         .returning({ id: recordatorio.id });
       if (!fila) throw new ErrorNoEncontrado(RECORDATORIO_NO_EXISTE);
@@ -239,6 +253,7 @@ function aFila(datos: DatosRecordatorio) {
     titulo: datos.titulo,
     fecha: datos.fecha,
     nota: datos.nota ?? null,
+    avisoDias: datos.avisoDias ?? null,
     publicacionId: enlace("publicacion"),
     formacionId: enlace("formacion"),
     experienciaId: enlace("experiencia"),

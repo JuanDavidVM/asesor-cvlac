@@ -20,7 +20,8 @@
     "db:auth-local": "tsx scripts/preparar-neon-auth-local.ts",
     "auth:verificar": "tsx scripts/verificar-auth.ts",
     "evidencias:verificar": "tsx scripts/verificar-almacen.ts",
-    "evidencias:limpiar": "tsx scripts/limpiar-evidencias.ts"
+    "evidencias:limpiar": "tsx scripts/limpiar-evidencias.ts",
+    "recordatorios:avisar": "tsx scripts/enviar-avisos.ts"
   },
   "dependencies": {
     "@neon/auth": "^0.8.2",
