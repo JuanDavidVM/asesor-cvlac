@@ -2,25 +2,39 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Aviso, PildoraEstado } from "@/components/ui";
+import { listarExperiencia } from "@/features/experiencia/acciones";
+import { listarFormacion } from "@/features/formacion/acciones";
+import { listarIdiomas } from "@/features/idiomas/acciones";
 import { listarLineas } from "@/features/lineas/acciones";
 import { consultarPerfil } from "@/features/perfil/acciones";
 import { listarPublicaciones } from "@/features/publicaciones/acciones";
 import { NOMBRES_TIPO } from "@/features/publicaciones/tipos";
+import { listarProyectos } from "@/features/proyectos/acciones";
+
+import { SECCIONES_TRAYECTORIA } from "../trayectoria/secciones";
 
 export const metadata: Metadata = { title: "Inicio" };
 export const dynamic = "force-dynamic";
 
 /**
- * Resumen de la Entrega 1: estado del checklist, lo que falta para cargar en
- * CvLAC y lo que conviene completar del perfil. Cada operación comprueba la
+ * Resumen: estado del checklist de publicaciones, lo que falta para cargar en
+ * CvLAC, la trayectoria y lo que conviene completar del perfil. Cada operación comprueba la
  * sesión por su cuenta, además del layout.
  */
 export default async function InicioPage() {
-  const [publicaciones, perfil, lineas] = await Promise.all([
+  const [publicaciones, perfil, lineas, ...trayectoria] = await Promise.all([
     listarPublicaciones(),
     consultarPerfil(),
     listarLineas(),
+    listarFormacion(),
+    listarExperiencia(),
+    listarProyectos(),
+    listarIdiomas(),
   ]);
+  const secciones = SECCIONES_TRAYECTORIA.map((s, i) => {
+    const r = trayectoria[i];
+    return { ...s, resumen: r?.ok ? r.datos.resumen : null };
+  });
 
   if (!publicaciones.ok) {
     return (
@@ -42,6 +56,7 @@ export default async function InicioPage() {
     if (!p.nombreCitaciones) sugerenciasPerfil.push({ texto: "Nombre en citaciones bibliográficas", href: "/perfil#citaciones" });
     if (p.areasConocimiento.length === 0) sugerenciasPerfil.push({ texto: "Áreas de conocimiento", href: "/perfil#areas" });
     if (!p.enlaces.orcid) sugerenciasPerfil.push({ texto: "Tu ORCID", href: "/perfil#enlaces" });
+    if (!p.aportes) sugerenciasPerfil.push({ texto: "Aportes y contribuciones", href: "/perfil#aportes" });
   }
   if (lineas.ok && lineas.datos.lineas.length === 0) {
     sugerenciasPerfil.push({ texto: "Al menos una línea de investigación", href: "/perfil#lineas" });
@@ -148,6 +163,36 @@ export default async function InicioPage() {
               </ul>
             </>
           )}
+        </section>
+
+        <section className="panel" aria-labelledby="i-trayectoria">
+          <div className="seccion-titulo">
+            <h2 id="i-trayectoria">Tu trayectoria</h2>
+            <Link href="/trayectoria">Ver resumen</Link>
+          </div>
+          <ul className="lista-simple">
+            {secciones.map((s) => (
+              <li key={s.href}>
+                <div className="crece">
+                  <Link href={s.href}>
+                    <b>{s.nombre}</b>
+                  </Link>
+                  <div className="sutil">
+                    {!s.resumen
+                      ? "No se pudo cargar."
+                      : s.resumen.total === 0
+                        ? "Nada registrado aún."
+                        : `${s.resumen.total} en total · ${s.resumen.pendiente} con algo pendiente`}
+                  </div>
+                </div>
+                {s.resumen && s.resumen.total === 0 ? (
+                  <Link className="btn btn-secundario btn-sm" href={`${s.href}/nueva`}>
+                    {s.nuevo}
+                  </Link>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </div>

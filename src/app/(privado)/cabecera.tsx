@@ -7,16 +7,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/ui";
 import { cerrarSesion } from "@/features/auth/acciones";
 
-/** Secciones de la Entrega 1. Las demás llegarán con sus entregas. */
+import { SECCIONES_TRAYECTORIA } from "./trayectoria/secciones";
+
+/** Secciones de las entregas 1 y 2. Las demás llegarán con sus entregas. */
 const SECCIONES = [
   { href: "/inicio", nombre: "Inicio" },
   { href: "/publicaciones", nombre: "Publicaciones" },
+  { href: "/trayectoria", nombre: "Trayectoria" },
   { href: "/perfil", nombre: "Mi perfil" },
 ];
 
 const ACCIONES = [
   { href: "/publicaciones/nueva", nombre: "Nueva publicación", pista: "Crear" },
+  ...SECCIONES_TRAYECTORIA.map((s) => ({ href: `${s.href}/nueva`, nombre: s.nuevo, pista: "Crear" })),
+  ...SECCIONES_TRAYECTORIA.map((s) => ({ href: s.href, nombre: s.nombre, pista: "Trayectoria" })),
   { href: "/perfil#lineas", nombre: "Líneas de investigación", pista: "Perfil" },
+  { href: "/perfil#aportes", nombre: "Aportes y contribuciones", pista: "Perfil" },
 ];
 
 function iniciales(nombre: string): string {

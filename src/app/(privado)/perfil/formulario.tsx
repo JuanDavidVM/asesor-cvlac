@@ -3,12 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { enfocarPrimerError } from "@/components/registros/control-campo";
 import { Aviso, CajaCampo, Campo } from "@/components/ui";
 import type { Perfil } from "@/features/perfil/casos-de-uso";
 import { actualizarPerfil } from "@/features/perfil/acciones";
-import { enfocarPrimerError } from "../publicaciones/formulario";
 import { ENLACES, TIPOS_ENLACE, type TipoEnlace } from "@/features/perfil/enlaces";
 import {
+  MAXIMO_APORTES,
   MAXIMO_AREA_INVESTIGACION,
   MAXIMO_INSTITUCION,
   MAXIMO_NOMBRE_CITACIONES,
@@ -16,7 +17,10 @@ import {
   MAXIMO_TITULO_PROFESIONAL,
 } from "@/features/perfil/limites";
 
-type Textos = Record<"tituloProfesional" | "areaInvestigacion" | "institucion" | "resumen" | "nombreCitaciones" | "areas", string>;
+type Textos = Record<
+  "tituloProfesional" | "areaInvestigacion" | "institucion" | "resumen" | "nombreCitaciones" | "areas" | "aportes",
+  string
+>;
 
 function inicial(perfil: Perfil): { textos: Textos; enlaces: Record<TipoEnlace, string> } {
   return {
@@ -27,6 +31,7 @@ function inicial(perfil: Perfil): { textos: Textos; enlaces: Record<TipoEnlace, 
       resumen: perfil.resumen ?? "",
       nombreCitaciones: perfil.nombreCitaciones ?? "",
       areas: perfil.areasConocimiento.join("\n"),
+      aportes: perfil.aportes ?? "",
     },
     enlaces: Object.fromEntries(TIPOS_ENLACE.map((t) => [t, perfil.enlaces[t] ?? ""])) as Record<TipoEnlace, string>,
   };
@@ -59,6 +64,7 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
         resumen: textos.resumen,
         nombreCitaciones: textos.nombreCitaciones,
         areasConocimiento: textos.areas.split("\n").map((l) => l.trim()).filter(Boolean),
+        aportes: textos.aportes,
         enlaces,
       });
       if (r.ok) {
@@ -158,6 +164,35 @@ export function FormularioPerfil({ perfil }: { perfil: Perfil }) {
             </CajaCampo>
           </div>
         </div>
+      </section>
+
+      <section className="panel pila" aria-labelledby="p-aportes" id="aportes">
+        <div>
+          <h2 id="p-aportes" style={{ fontSize: 16 }}>
+            Aportes y contribuciones
+          </h2>
+          <p className="muted">
+            Un solo texto, como en CvLAC: los principales aportes de tu investigación en el ámbito nacional e internacional.
+          </p>
+        </div>
+        <CajaCampo
+          etiqueta="Aportes y contribuciones"
+          idCampo="campo-aportes"
+          ayuda={`${textos.aportes.length} de ${MAXIMO_APORTES} caracteres.`}
+          errores={errores.aportes}
+        >
+          {(describe) => (
+            <textarea
+              id="campo-aportes"
+              className="entrada"
+              rows={6}
+              maxLength={MAXIMO_APORTES}
+              aria-describedby={describe}
+              value={textos.aportes}
+              onChange={ponerTexto("aportes")}
+            />
+          )}
+        </CajaCampo>
       </section>
 
       <section className="panel pila" aria-labelledby="p-enlaces" id="enlaces">
