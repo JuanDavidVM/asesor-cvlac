@@ -11,8 +11,8 @@ import {
   type ResumenRecordatorios,
 } from "@/features/recordatorios/tipos";
 import type { DatosRecordatorio } from "@/features/recordatorios/validaciones";
-import type { BaseDeDatos } from "@/server/db/connection";
 import { esViolacionClaveForanea } from "@/server/db/errores";
+import { REGISTROS, TIPOS, existeRegistroPropio, type Ejecutor, type Transaccion } from "@/server/db/registros";
 import {
   experiencia,
   formacion,
@@ -40,22 +40,14 @@ export interface Recordatorio {
 export const RECORDATORIO_NO_EXISTE = "El recordatorio no existe.";
 export const REGISTRO_NO_EXISTE = "El registro no existe.";
 
-type Transaccion = Parameters<Parameters<BaseDeDatos["transaction"]>[0]>[0];
-type Ejecutor = BaseDeDatos | Transaccion;
-
-/**
- * Cada categoría: su tabla, la columna de `recordatorio` que la liga y el texto
- * con que se reconoce el registro en pantalla.
- */
-const REGISTROS = {
-  publicacion: { tabla: publicacion, id: publicacion.id, propietario: publicacion.propietarioId, enlace: recordatorio.publicacionId, titulo: publicacion.titulo },
-  formacion: { tabla: formacion, id: formacion.id, propietario: formacion.propietarioId, enlace: recordatorio.formacionId, titulo: formacion.titulo },
-  experiencia: { tabla: experiencia, id: experiencia.id, propietario: experiencia.propietarioId, enlace: recordatorio.experienciaId, titulo: experiencia.institucion },
-  proyecto: { tabla: proyecto, id: proyecto.id, propietario: proyecto.propietarioId, enlace: recordatorio.proyectoId, titulo: proyecto.titulo },
-  idioma: { tabla: idioma, id: idioma.id, propietario: idioma.propietarioId, enlace: recordatorio.idiomaId, titulo: idioma.idioma },
+/** La columna de `recordatorio` que liga cada categoría. */
+const ENLACE = {
+  publicacion: recordatorio.publicacionId,
+  formacion: recordatorio.formacionId,
+  experiencia: recordatorio.experienciaId,
+  proyecto: recordatorio.proyectoId,
+  idioma: recordatorio.idiomaId,
 } as const;
-
-const TIPOS = Object.keys(REGISTROS) as TipoRegistro[];
 
 /** Lo ajeno es indistinguible de lo inexistente. */
 const propio = (usuarioId: string, id: string) =>
@@ -72,7 +64,7 @@ function seleccionar(ejecutor: Ejecutor, donde: SQL | undefined) {
       completadoEn: recordatorio.completadoEn,
       creadoEn: recordatorio.creadoEn,
       actualizadoEn: recordatorio.actualizadoEn,
-      ...Object.fromEntries(TIPOS.map((t) => [`id_${t}`, REGISTROS[t].enlace])),
+      ...Object.fromEntries(TIPOS.map((t) => [`id_${t}`, ENLACE[t]])),
       ...Object.fromEntries(TIPOS.map((t) => [`titulo_${t}`, REGISTROS[t].titulo])),
     })
     .from(recordatorio)
@@ -87,7 +79,7 @@ function seleccionar(ejecutor: Ejecutor, donde: SQL | undefined) {
 
 function unir(tipo: TipoRegistro) {
   const r = REGISTROS[tipo];
-  return and(eq(r.id, r.enlace), eq(r.propietario, recordatorio.propietarioId));
+  return and(eq(r.id, ENLACE[tipo]), eq(r.propietario, recordatorio.propietarioId));
 }
 
 type FilaLeida = Awaited<ReturnType<typeof seleccionar>>[number];
@@ -128,7 +120,7 @@ export async function listarRecordatorios(
 ): Promise<{ recordatorios: Recordatorio[]; resumen: ResumenRecordatorios }> {
   const condiciones = [eq(recordatorio.propietarioId, usuarioId)];
   if (filtro.registroTipo && filtro.registroId) {
-    condiciones.push(eq(REGISTROS[filtro.registroTipo].enlace, filtro.registroId));
+    condiciones.push(eq(ENLACE[filtro.registroTipo], filtro.registroId));
   }
   const filas = await seleccionar(db, and(...condiciones)).orderBy(
     sql`${recordatorio.completadoEn} is not null`,
@@ -158,12 +150,7 @@ export async function leerRecordatorio({ db, usuarioId }: Contexto, id: string):
  */
 async function comprobarRegistro(tx: Transaccion, usuarioId: string, datos: DatosRecordatorio) {
   if (!datos.registroTipo || !datos.registroId) return;
-  const r = REGISTROS[datos.registroTipo];
-  const [existe] = await tx
-    .select({ id: r.id })
-    .from(r.tabla as typeof publicacion)
-    .where(and(eq(r.id, datos.registroId), eq(r.propietario, usuarioId)));
-  if (!existe) throw errorRegistro();
+  if (!(await existeRegistroPropio(tx, usuarioId, datos.registroTipo, datos.registroId))) throw errorRegistro();
 }
 
 const errorRegistro = () =>

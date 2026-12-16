@@ -54,7 +54,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Completada** |
 | **2.1–2.4** | Formación, experiencia, proyectos, aportes e idiomas (backend) | **Completadas** |
 | **2.5** | Pantallas de la Entrega 2 | **Completada** |
-| **3.1** | Recordatorios (backend) | **En revisión** |
+| **3.1** | Recordatorios (backend) | **Completada** |
+| **3.2** | Evidencias (backend) | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -577,6 +578,18 @@ aplicada en la rama `main` de Neon el 2026-12-15). El registro ligado es una col
 foránea `on delete set null`, y una restricción impide llenar más de una; que
 sea del mismo propietario lo comprueba la aplicación, y la lectura solo une
 registros del mismo propietario.
+
+**3.2 Evidencias:** tabla `evidencia` (migración `0013_evidencia`, aplicada
+en la rama `main` de Neon el 2026-12-15) y bucket privado `evidencias`, creado
+ese día en la misma rama. El navegador sube directo al
+almacenamiento con una URL firmada para ese tamaño y ese tipo; al confirmar, el
+servidor compara tamaño, tipo y primeros bytes. La firma SigV4 está escrita en
+`src/server/almacen/firma.ts`, sin el SDK de AWS, y se prueba con el ejemplo
+publicado por AWS. Operación en [operacion.md](operacion.md).
+`npm run evidencias:verificar` contra Neon el 2026-12-15: la subida firmada
+funciona, una subida con otro tamaño y una firma alterada se rechazan (403), y
+consultar, leer el inicio, listar, descargar con nombre y borrar funcionan. El
+bucket quedó vacío.
 
 **Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
 probó con sesión real el registro, la verificación, la recuperación, las

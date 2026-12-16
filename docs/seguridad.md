@@ -9,7 +9,7 @@ ficticias por caso.
 | Regla | Dónde se aplica | Prueba |
 |---|---|---|
 | El propietario sale de la sesión, nunca del navegador | `src/server/operacion.ts`; casos de uso con `{ db, usuarioId }` | `ignora un propietario o un id enviados por el navegador`; perfil: `no modifica el perfil de otra aunque envíe su identificador` |
-| A solo ve lo suyo, B solo lo suyo | Filtro por propietario en cada consulta | `cada cuenta lista y consulta solo lo suyo`; perfil: `cada cuenta ve solo su perfil`, `los enlaces de una cuenta no se ven ni se tocan desde otra`; líneas, formación, experiencia, proyectos, idiomas y recordatorios: `cada cuenta ve solo lo suyo y lo ajeno responde como inexistente` |
+| A solo ve lo suyo, B solo lo suyo | Filtro por propietario en cada consulta | `cada cuenta lista y consulta solo lo suyo`; perfil: `cada cuenta ve solo su perfil`, `los enlaces de una cuenta no se ven ni se tocan desde otra`; líneas, formación, experiencia, proyectos, idiomas y recordatorios: `cada cuenta ve solo lo suyo y lo ajeno responde como inexistente`; evidencias: `cada cuenta ve, descarga y borra solo lo suyo; lo ajeno responde como inexistente` |
 | A no modifica ni borra lo de B | Propiedad y escritura en una sola sentencia (`where id and propietario`) | `una cuenta no modifica ni borra lo de otra`; `valida la marca y no permite marcar lo ajeno` |
 | Lo ajeno no se distingue de lo inexistente | Mismo `NO_ENCONTRADO` en ambos casos | `lo ajeno responde exactamente igual que lo inexistente` |
 | Sin sesión o sin correo verificado, nada | `exigirSesionVerificada` antes de validar o abrir la base | `rechaza todas las operaciones sin sesión o sin correo verificado`, en perfil, publicaciones y líneas |
@@ -29,6 +29,7 @@ correspondiente falla.
 | Enumeración de cuentas | Mismo mensaje para cuenta inexistente y contraseña errónea; el restablecimiento siempre responde éxito |
 | Secretos | Solo en `.env.local`; el entorno falla con el nombre de la variable, nunca con su valor |
 | Registro de acciones | `next.config.ts` desactiva el registro de argumentos de Server Actions: incluía contraseñas y códigos en claro |
+| Archivos | Bucket privado; el navegador solo recibe URLs firmadas de 5 minutos (subida, con tamaño y tipo firmados) o de 1 minuto (descarga, forzada como adjunto), emitidas tras comprobar sesión y propiedad. Al confirmar, el servidor compara tamaño, tipo y primeros bytes con lo declarado y borra lo que no coincide. Las claves no contienen el nombre original ni salen al navegador. Topes de 5 MB, 10 por registro y 100 por cuenta |
 | Proxy de sesión | `src/proxy.ts` renueva la cookie y redirige sin sesión, pero es una capa adicional: el layout y cada operación comprueban por su cuenta |
 
 ## Pendiente antes del piloto
@@ -38,4 +39,7 @@ correspondiente falla.
 - SMTP propio para el correo de verificación.
 - Límite de peticiones propio en las operaciones de escritura. Hoy solo limita el
   servicio de identidad.
+- Limitar el CORS del bucket `evidencias` a los dominios de la app.
+- Las evidencias no se analizan con antivirus: se comprueba el formato, no el
+  contenido. Se descargan como adjunto, nunca se muestran dentro de la app.
 - Repetir el recorrido de dos cuentas en la interfaz cuando el Frontend la tenga.
