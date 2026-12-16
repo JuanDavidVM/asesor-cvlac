@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ApoyosRegistro } from "@/components/registros/apoyos-registro";
 import { Aviso } from "@/components/ui";
 import { consultarIdioma } from "@/features/idiomas/acciones";
 
@@ -33,6 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
       </div>
       <FormularioIdioma idioma={r.datos.idioma} />
+      <ApoyosRegistro tipo="idioma" id={r.datos.idioma.id} />
     </>
   );
 }

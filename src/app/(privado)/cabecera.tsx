@@ -9,11 +9,13 @@ import { cerrarSesion } from "@/features/auth/acciones";
 
 import { SECCIONES_TRAYECTORIA } from "./trayectoria/secciones";
 
-/** Secciones de las entregas 1 y 2. Las demás llegarán con sus entregas. */
+/** Secciones de las entregas 1 a 3. */
 const SECCIONES = [
   { href: "/inicio", nombre: "Inicio" },
   { href: "/publicaciones", nombre: "Publicaciones" },
   { href: "/trayectoria", nombre: "Trayectoria" },
+  { href: "/evidencias", nombre: "Evidencias" },
+  { href: "/recordatorios", nombre: "Recordatorios" },
   { href: "/perfil", nombre: "Mi perfil" },
 ];
 
@@ -21,6 +23,8 @@ const ACCIONES = [
   { href: "/publicaciones/nueva", nombre: "Nueva publicación", pista: "Crear" },
   ...SECCIONES_TRAYECTORIA.map((s) => ({ href: `${s.href}/nueva`, nombre: s.nuevo, pista: "Crear" })),
   ...SECCIONES_TRAYECTORIA.map((s) => ({ href: s.href, nombre: s.nombre, pista: "Trayectoria" })),
+  { href: "/recordatorios/nuevo", nombre: "Nuevo recordatorio", pista: "Crear" },
+  { href: "/evidencias#subir", nombre: "Subir evidencia", pista: "Crear" },
   { href: "/perfil#lineas", nombre: "Líneas de investigación", pista: "Perfil" },
   { href: "/perfil#aportes", nombre: "Aportes y contribuciones", pista: "Perfil" },
 ];

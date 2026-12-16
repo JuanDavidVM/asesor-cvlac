@@ -13,6 +13,7 @@ Decisiones de Juan (2026-12-15):
   envío y una tarea programada.
 
 Etapas: 3.1 recordatorios, 3.2 evidencias, 3.3 aviso por correo, 3.4 pantallas.
+Las pantallas están descritas en [pantallas-entrega3.md](pantallas-entrega3.md).
 
 ## Registro ligado
 

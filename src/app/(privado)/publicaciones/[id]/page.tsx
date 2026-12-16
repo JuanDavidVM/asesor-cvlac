@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ApoyosRegistro } from "@/components/registros/apoyos-registro";
 import { Aviso } from "@/components/ui";
 import { consultarPublicacion, listarPalabrasClave } from "@/features/publicaciones/acciones";
 
@@ -44,6 +45,7 @@ export default async function EditarPublicacionPage({ params }: { params: Promis
         reportada={publicacion.checklist.estado === "reportado"}
         palabrasSugeridas={palabras.ok ? palabras.datos.palabrasClave : []}
       />
+      <ApoyosRegistro tipo="publicacion" id={publicacion.id} />
     </div>
   );
 }
