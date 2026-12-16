@@ -10,6 +10,7 @@ import { esViolacionClaveForanea, esViolacionUnica } from "@/server/db/errores";
 import { idioma, investigador } from "@/server/db/schema";
 import { ErrorConflicto, ErrorNoEncontrado } from "@/server/errors";
 import type { Contexto } from "@/server/operacion";
+import { comprobarCupo } from "@/server/db/cupos";
 
 /** El propietario no sale al navegador. */
 const { propietarioId: _propietario, clave: _clave, ...columnas } = getTableColumns(idioma);
@@ -59,6 +60,7 @@ export async function crearIdioma({ db, usuarioId }: Contexto, datos: DatosIdiom
   try {
     return await db.transaction(async (tx) => {
       await tx.insert(investigador).values({ id: usuarioId }).onConflictDoNothing();
+      await comprobarCupo(tx, usuarioId, "idioma", idioma, idioma.propietarioId);
       const [fila] = await tx
         .insert(idioma)
         .values({ ...aFila(datos), propietarioId: usuarioId })

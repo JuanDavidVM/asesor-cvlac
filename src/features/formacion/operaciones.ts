@@ -14,7 +14,7 @@ import {
   marcarFormacionReportada,
 } from "@/features/formacion/casos-de-uso";
 import { esquemaFormacion } from "@/features/formacion/validaciones";
-import { analizarIdRecurso, entradaPlana, operacionPrivada, type Dependencias } from "@/server/operacion";
+import { analizarIdRecurso, entradaPlana, escrituraPrivada, operacionPrivada, type Dependencias } from "@/server/operacion";
 
 const analizarId = (id: unknown) => analizarIdRecurso(id, FORMACION_NO_EXISTE);
 const analizarDatos = (entrada: unknown) => analizar(esquemaFormacion, entradaPlana(entrada));
@@ -33,27 +33,27 @@ export const ejecutarConsultarFormacion = (dependencias: Dependencias, id: unkno
   });
 
 export const ejecutarCrearFormacion = (dependencias: Dependencias, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ formacion: await crearFormacion(contexto, datos) });
   });
 
 export const ejecutarActualizarFormacion = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ formacion: await actualizarFormacion(contexto, idValido, datos) });
   });
 
 export const ejecutarMarcarFormacionReportada = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const { reportada } = analizar(esquemaMarca, entradaPlana(entrada));
     return async (contexto) => ({ formacion: await marcarFormacionReportada(contexto, idValido, reportada) });
   });
 
 export const ejecutarBorrarFormacion = (dependencias: Dependencias, id: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => {
       await borrarFormacion(contexto, idValido);

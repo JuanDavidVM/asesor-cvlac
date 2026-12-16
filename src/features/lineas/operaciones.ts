@@ -12,7 +12,7 @@ import { esquemaLinea } from "@/features/lineas/validaciones";
 import {
   analizarIdRecurso,
   entradaPlana,
-  operacionPrivada,
+  escrituraPrivada, operacionPrivada,
   type Dependencias,
 } from "@/server/operacion";
 
@@ -23,20 +23,20 @@ export const ejecutarListarLineas = (dependencias: Dependencias) =>
   operacionPrivada(dependencias, () => async (contexto) => ({ lineas: await listarLineas(contexto) }));
 
 export const ejecutarCrearLinea = (dependencias: Dependencias, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ linea: await crearLinea(contexto, datos) });
   });
 
 export const ejecutarActualizarLinea = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ linea: await actualizarLinea(contexto, idValido, datos) });
   });
 
 export const ejecutarBorrarLinea = (dependencias: Dependencias, id: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => {
       await borrarLinea(contexto, idValido);

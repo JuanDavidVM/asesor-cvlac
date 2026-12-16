@@ -9,6 +9,7 @@ import { esViolacionClaveForanea } from "@/server/db/errores";
 import { formacion, investigador } from "@/server/db/schema";
 import { ErrorNoEncontrado } from "@/server/errors";
 import type { Contexto } from "@/server/operacion";
+import { comprobarCupo } from "@/server/db/cupos";
 
 /** El propietario no sale al navegador. */
 const { propietarioId: _propietario, ...columnas } = getTableColumns(formacion);
@@ -49,6 +50,7 @@ export async function crearFormacion({ db, usuarioId }: Contexto, datos: DatosFo
   try {
     return await db.transaction(async (tx) => {
       await tx.insert(investigador).values({ id: usuarioId }).onConflictDoNothing();
+      await comprobarCupo(tx, usuarioId, "formacion", formacion, formacion.propietarioId);
       const [fila] = await tx
         .insert(formacion)
         .values({ ...aFila(datos), propietarioId: usuarioId })

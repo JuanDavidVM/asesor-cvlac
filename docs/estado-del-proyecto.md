@@ -57,7 +57,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **3.1** | Recordatorios (backend) | **Completada** |
 | **3.2** | Evidencias (backend) | **Completada** |
 | **3.3** | Aviso por correo de recordatorios | **Completada** |
-| **3.4** | Pantallas de la Entrega 3 | **En revisión** |
+| **3.4** | Pantallas de la Entrega 3 | **Completada** |
+| **4.1** | Aislamiento y cuotas | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -566,6 +567,19 @@ aportes en Mi perfil y un panel de trayectoria en Inicio. El formulario, la list
 y los campos se comparten desde `src/components/registros/`. Probadas con sesión
 real el 2026-12-15 y a 375 px; detalle en
 [pantallas-entrega2.md](pantallas-entrega2.md). Sin migraciones.
+
+**Entrega 4, piloto (desde 2026-12-16).** Decisiones de Juan: la app se publica
+en Vercel, el correo de verificación sale por el SMTP de Brevo y se empieza por
+aislamiento y cuotas. Siguen despliegue, respaldos y SMTP. Contratos en
+[contratos-entrega4.md](contratos-entrega4.md).
+
+**4.1 Aislamiento y cuotas:** un inventario automático recorre todas las
+operaciones y acciones del servidor y comprueba que ninguna se salte la sesión
+ni el límite. Límite de 60 escrituras por minuto y cuenta, contado en la tabla
+`limite_escritura` (migración `0015_limite_escritura`, aplicada en la rama `main`
+de Neon el 2026-12-16 y probada allí con una escritura real), y cupos por cuenta
+al crear. Comprobado rompiendo el código a propósito
+en 14 puntos: las pruebas fallan en todos.
 
 **Entrega 3 (desde 2026-12-15).** Decisiones de Juan: las evidencias pertenecen
 a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan

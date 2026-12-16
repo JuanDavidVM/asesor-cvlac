@@ -14,6 +14,7 @@ ficticias por caso.
 | Lo ajeno no se distingue de lo inexistente | Mismo `NO_ENCONTRADO` en ambos casos | `lo ajeno responde exactamente igual que lo inexistente` |
 | Sin sesión o sin correo verificado, nada | `exigirSesionVerificada` antes de validar o abrir la base | `rechaza todas las operaciones sin sesión o sin correo verificado`, en perfil, publicaciones y líneas |
 | Borrar la cuenta borra sus datos y no los ajenos | Claves foráneas con borrado en cascada | `borrar la cuenta borra sus publicaciones y deja las ajenas` |
+| Ninguna operación se salta la sesión ni el límite | Inventario automático de `src/features/*/operaciones.ts` y `acciones.ts`: cada operación es lectura o escritura por su nombre, sin sesión verificada no toca la base ni el almacenamiento, las escrituras pasan por `escrituraPrivada` y cada acción del servidor solo delega en su operación | `tests/unidad/inventario-operaciones.test.ts`. Una operación nueva queda cubierta sin añadirla a mano |
 
 Cada regla se comprobó rompiéndola a propósito en el código: la prueba
 correspondiente falla.
@@ -26,6 +27,8 @@ correspondiente falla.
 | Validación de servidor | Zod en cada operación; la base repite lo obligatorio con `CHECK` |
 | Enlaces | Solo `http` y `https`: un `javascript:` no llega a la pantalla |
 | Errores | Al navegador, solo el mensaje en español. Al registro del servidor, código, restricción y tabla de PostgreSQL, sin los valores que escribió la persona (`resumenParaRegistro`) |
+| Límite de escrituras | 60 por minuto y cuenta, contadas en PostgreSQL (`limite_escritura`) porque la app corre en varias instancias. Va antes de validar, así que también frena envíos inválidos. Prueba: `tests/integracion/limites.test.ts` |
+| Cupos por cuenta | Tope de registros por clase al crear, con la fila del investigador bloqueada para que dos creaciones a la vez no se cuelen ([contratos-entrega4.md](contratos-entrega4.md)) |
 | Enumeración de cuentas | Mismo mensaje para cuenta inexistente y contraseña errónea; el restablecimiento siempre responde éxito |
 | Secretos | Solo en `.env.local`; el entorno falla con el nombre de la variable, nunca con su valor |
 | Registro de acciones | `next.config.ts` desactiva el registro de argumentos de Server Actions: incluía contraseñas y códigos en claro |
@@ -38,8 +41,6 @@ correspondiente falla.
 - Desactivar `allow_localhost` y registrar `trusted_origins` en Neon.
 - Crear la rama de revisión de Neon, con su propia `NEON_AUTH_BASE_URL`.
 - SMTP propio para el correo de verificación.
-- Límite de peticiones propio en las operaciones de escritura. Hoy solo limita el
-  servicio de identidad.
 - Limitar el CORS del bucket `evidencias` a los dominios de la app.
 - Los secretos de GitHub Actions dan acceso a la base de producción: revisar
   quién administra el repositorio y rotarlos si cambia el equipo.

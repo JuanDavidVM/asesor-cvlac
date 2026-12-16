@@ -21,6 +21,7 @@ import "@/server/solo-servidor";
  *  - Etapa 1.4: publicaciones e investigaciones
  *  - Entrega 2: formación, proyectos, contribuciones y experiencia
  *  - Entrega 3: recordatorios y evidencias
+ *  - Entrega 4: límite de escrituras por cuenta
  */
 
 export * from "./investigador";
@@ -31,3 +32,4 @@ export * from "./proyecto";
 export * from "./idioma";
 export * from "./recordatorio";
 export * from "./evidencia";
+export * from "./limite-escritura";

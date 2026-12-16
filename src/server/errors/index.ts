@@ -12,6 +12,7 @@ export type CodigoError =
   | "SIN_PERMISO"
   | "NO_ENCONTRADO"
   | "CONFLICTO"
+  | "DEMASIADAS_PETICIONES"
   | "ERROR_INTERNO";
 
 /** Errores de campo, indexados por nombre de campo del formulario. */
@@ -74,6 +75,13 @@ export class ErrorNoEncontrado extends ErrorApp {
 export class ErrorConflicto extends ErrorApp {
   constructor(mensaje = "La operación entra en conflicto con el estado actual.", errores: ErroresDeCampo = {}) {
     super("CONFLICTO", mensaje, 409, errores);
+  }
+}
+
+/** Demasiadas escrituras seguidas de una misma cuenta. */
+export class ErrorDemasiadasPeticiones extends ErrorApp {
+  constructor(mensaje = "Hiciste muchos cambios seguidos. Espera un minuto y vuelve a intentarlo.") {
+    super("DEMASIADAS_PETICIONES", mensaje, 429);
   }
 }
 

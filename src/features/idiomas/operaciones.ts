@@ -14,7 +14,7 @@ import {
   marcarIdiomaReportado,
 } from "@/features/idiomas/casos-de-uso";
 import { esquemaIdioma } from "@/features/idiomas/validaciones";
-import { analizarIdRecurso, entradaPlana, operacionPrivada, type Dependencias } from "@/server/operacion";
+import { analizarIdRecurso, entradaPlana, escrituraPrivada, operacionPrivada, type Dependencias } from "@/server/operacion";
 
 const analizarId = (id: unknown) => analizarIdRecurso(id, IDIOMA_NO_EXISTE);
 const analizarDatos = (entrada: unknown) => analizar(esquemaIdioma, entradaPlana(entrada));
@@ -33,27 +33,27 @@ export const ejecutarConsultarIdioma = (dependencias: Dependencias, id: unknown)
   });
 
 export const ejecutarCrearIdioma = (dependencias: Dependencias, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ idioma: await crearIdioma(contexto, datos) });
   });
 
 export const ejecutarActualizarIdioma = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ idioma: await actualizarIdioma(contexto, idValido, datos) });
   });
 
 export const ejecutarMarcarIdiomaReportado = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const { reportado } = analizar(esquemaMarca, entradaPlana(entrada));
     return async (contexto) => ({ idioma: await marcarIdiomaReportado(contexto, idValido, reportado) });
   });
 
 export const ejecutarBorrarIdioma = (dependencias: Dependencias, id: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => {
       await borrarIdioma(contexto, idValido);
