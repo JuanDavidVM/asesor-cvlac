@@ -14,7 +14,7 @@ import {
   marcarProyectoReportado,
 } from "@/features/proyectos/casos-de-uso";
 import { esquemaProyecto } from "@/features/proyectos/validaciones";
-import { analizarIdRecurso, entradaPlana, operacionPrivada, type Dependencias } from "@/server/operacion";
+import { analizarIdRecurso, entradaPlana, escrituraPrivada, operacionPrivada, type Dependencias } from "@/server/operacion";
 
 const analizarId = (id: unknown) => analizarIdRecurso(id, PROYECTO_NO_EXISTE);
 const analizarDatos = (entrada: unknown) => analizar(esquemaProyecto, entradaPlana(entrada));
@@ -33,27 +33,27 @@ export const ejecutarConsultarProyecto = (dependencias: Dependencias, id: unknow
   });
 
 export const ejecutarCrearProyecto = (dependencias: Dependencias, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ proyecto: await crearProyecto(contexto, datos) });
   });
 
 export const ejecutarActualizarProyecto = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ proyecto: await actualizarProyecto(contexto, idValido, datos) });
   });
 
 export const ejecutarMarcarProyectoReportado = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const { reportado } = analizar(esquemaMarca, entradaPlana(entrada));
     return async (contexto) => ({ proyecto: await marcarProyectoReportado(contexto, idValido, reportado) });
   });
 
 export const ejecutarBorrarProyecto = (dependencias: Dependencias, id: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => {
       await borrarProyecto(contexto, idValido);

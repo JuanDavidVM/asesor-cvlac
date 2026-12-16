@@ -15,7 +15,7 @@ import {
 } from "@/features/evidencias/casos-de-uso";
 import { esquemaSubida } from "@/features/evidencias/validaciones";
 import type { Almacen } from "@/server/almacen/almacen";
-import { analizarIdRecurso, operacionPrivada, type Dependencias } from "@/server/operacion";
+import { analizarIdRecurso, escrituraPrivada, operacionPrivada, type Dependencias } from "@/server/operacion";
 
 /** Además de sesión y base, el almacenamiento de archivos. */
 export interface DependenciasEvidencias extends Dependencias {
@@ -45,13 +45,13 @@ export const ejecutarConsultarEvidencia = (dependencias: DependenciasEvidencias,
   });
 
 export const ejecutarPrepararSubida = (dependencias: DependenciasEvidencias, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const datos = analizar(esquemaSubida, entrada);
     return (contexto) => prepararSubida(contexto, dependencias.obtenerAlmacen(), datos);
   });
 
 export const ejecutarConfirmarSubida = (dependencias: DependenciasEvidencias, id: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => ({
       evidencia: await confirmarSubida(contexto, dependencias.obtenerAlmacen(), idValido),
@@ -65,7 +65,7 @@ export const ejecutarDescargarEvidencia = (dependencias: DependenciasEvidencias,
   });
 
 export const ejecutarBorrarEvidencia = (dependencias: DependenciasEvidencias, id: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => {
       await borrarEvidencia(contexto, dependencias.obtenerAlmacen(), idValido);

@@ -106,6 +106,13 @@
       "when": 1797395588409,
       "tag": "0014_aviso_recordatorio",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797449361197,
+      "tag": "0015_limite_escritura",
+      "breakpoints": true
     }
   ]
 }

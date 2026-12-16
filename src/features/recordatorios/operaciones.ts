@@ -15,7 +15,7 @@ import {
   listarRecordatorios,
 } from "@/features/recordatorios/casos-de-uso";
 import { esquemaRecordatorio } from "@/features/recordatorios/validaciones";
-import { analizarIdRecurso, entradaPlana, operacionPrivada, type Dependencias } from "@/server/operacion";
+import { analizarIdRecurso, entradaPlana, escrituraPrivada, operacionPrivada, type Dependencias } from "@/server/operacion";
 
 const analizarId = (id: unknown) => analizarIdRecurso(id, RECORDATORIO_NO_EXISTE);
 const analizarDatos = (entrada: unknown) => analizar(esquemaRecordatorio, entradaPlana(entrada));
@@ -49,27 +49,27 @@ export const ejecutarConsultarRecordatorio = (dependencias: Dependencias, id: un
   });
 
 export const ejecutarCrearRecordatorio = (dependencias: Dependencias, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ recordatorio: await crearRecordatorio(contexto, datos) });
   });
 
 export const ejecutarActualizarRecordatorio = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ recordatorio: await actualizarRecordatorio(contexto, idValido, datos) });
   });
 
 export const ejecutarCompletarRecordatorio = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const { completado } = analizar(esquemaMarca, entradaPlana(entrada));
     return async (contexto) => ({ recordatorio: await completarRecordatorio(contexto, idValido, completado) });
   });
 
 export const ejecutarBorrarRecordatorio = (dependencias: Dependencias, id: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => {
       await borrarRecordatorio(contexto, idValido);

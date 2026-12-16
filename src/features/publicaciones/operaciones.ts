@@ -17,7 +17,7 @@ import { esquemaPublicacion } from "@/features/publicaciones/validaciones";
 import {
   analizarIdRecurso,
   entradaPlana,
-  operacionPrivada,
+  escrituraPrivada, operacionPrivada,
   type Dependencias,
 } from "@/server/operacion";
 
@@ -46,13 +46,13 @@ export const ejecutarConsultar = (dependencias: Dependencias, id: unknown) =>
   });
 
 export const ejecutarCrear = (dependencias: Dependencias, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const datos = analizarDatos(entrada);
     return async (contexto) => ({ publicacion: await crearPublicacion(contexto, datos) });
   });
 
 export const ejecutarActualizar = (dependencias: Dependencias, id: unknown, entrada: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const datos = analizarDatos(entrada);
     return async (contexto) => ({
@@ -65,7 +65,7 @@ export const ejecutarMarcarReportada = (
   id: unknown,
   entrada: unknown,
 ) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     const { reportada } = analizar(esquemaMarca, entradaPlana(entrada));
     return async (contexto) => ({
@@ -74,7 +74,7 @@ export const ejecutarMarcarReportada = (
   });
 
 export const ejecutarBorrar = (dependencias: Dependencias, id: unknown) =>
-  operacionPrivada(dependencias, () => {
+  escrituraPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => {
       await borrarPublicacion(contexto, idValido);

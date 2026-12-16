@@ -31,6 +31,7 @@ Ninguna operación redirige: la navegación es decisión del Frontend.
 | `SIN_PERMISO` | 403 | Hay sesión pero el recurso es de otra persona | Mostrar `mensaje` |
 | `NO_ENCONTRADO` | 404 | El registro no existe | Mostrar `mensaje` |
 | `CONFLICTO` | 409 | Choca con el estado actual, p. ej. correo ya registrado | Pintar `errores` |
+| `DEMASIADAS_PETICIONES` | 429 | Demasiadas escrituras seguidas de una cuenta (Entrega 4) | Mostrar `mensaje` |
 | `ERROR_INTERNO` | 500 / 503 | Fallo inesperado o servicio de identidad caído | Mostrar `mensaje`, ofrecer reintentar |
 
 ## Reglas de validación

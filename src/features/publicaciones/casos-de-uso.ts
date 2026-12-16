@@ -13,6 +13,7 @@ import { esViolacionClaveForanea } from "@/server/db/errores";
 import { investigador, publicacion } from "@/server/db/schema";
 import { ErrorNoEncontrado } from "@/server/errors";
 import type { Contexto } from "@/server/operacion";
+import { comprobarCupo } from "@/server/db/cupos";
 
 /** El propietario no sale al navegador. */
 const { propietarioId: _propietario, ...columnas } = getTableColumns(publicacion);
@@ -78,6 +79,7 @@ export async function crearPublicacion(
   try {
     return await db.transaction(async (tx) => {
       await tx.insert(investigador).values({ id: usuarioId }).onConflictDoNothing();
+      await comprobarCupo(tx, usuarioId, "publicacion", publicacion, publicacion.propietarioId);
       const [fila] = await tx
         .insert(publicacion)
         .values({ ...aFila(datos), propietarioId: usuarioId })

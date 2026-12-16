@@ -24,6 +24,7 @@ import {
 } from "@/server/db/schema";
 import { ErrorNoEncontrado, ErrorValidacion } from "@/server/errors";
 import type { Contexto } from "@/server/operacion";
+import { comprobarCupo } from "@/server/db/cupos";
 
 export interface Recordatorio {
   id: string;
@@ -170,6 +171,7 @@ export async function crearRecordatorio(
   try {
     return await db.transaction(async (tx) => {
       await tx.insert(investigador).values({ id: usuarioId }).onConflictDoNothing();
+      await comprobarCupo(tx, usuarioId, "recordatorio", recordatorio, recordatorio.propietarioId);
       await comprobarRegistro(tx, usuarioId, datos);
       const [fila] = await tx
         .insert(recordatorio)
