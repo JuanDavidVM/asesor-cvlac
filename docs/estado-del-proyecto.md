@@ -34,8 +34,9 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 
 ### Entregas
 
-- **Entrega 1:** cuenta, perfil y publicaciones (en curso)
-- **Entrega 2:** formación académica, proyectos, contribuciones, experiencia
+- **Entrega 1:** cuenta, perfil y publicaciones (cerrada)
+- **Entrega 2:** formación académica y complementaria, experiencia, proyectos,
+  aportes e idiomas (backend en Neon; pantallas en revisión)
 - **Entrega 3** (no planificada aún): evidencias, recordatorios
 
 ---
@@ -51,6 +52,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **1.4** | Publicaciones e investigaciones (HU-02) | **Completada** |
 | **1.5** | Checklist de publicaciones (HU-10) | **Completada** |
 | **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Completada** |
+| **2.1–2.4** | Formación, experiencia, proyectos, aportes e idiomas (backend) | **Completadas** |
+| **2.5** | Pantallas de la Entrega 2 | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -553,6 +556,12 @@ es `bigint` en pesos.
 (migración `0011_aportes_idiomas`, aplicada en la rama `main` de Neon el 2026-12-11). La unicidad de un
 idioma usa una clave que calcula la aplicación (sin mayúsculas ni tildes), no
 `lower()` de PostgreSQL, que depende de la configuración regional de la base.
+
+**2.5 Pantallas:** pestaña Trayectoria con resumen y una sección por categoría,
+aportes en Mi perfil y un panel de trayectoria en Inicio. El formulario, la lista
+y los campos se comparten desde `src/components/registros/`. Probadas con sesión
+real el 2026-12-15 y a 375 px; detalle en
+[pantallas-entrega2.md](pantallas-entrega2.md). Sin migraciones.
 
 **Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
 probó con sesión real el registro, la verificación, la recuperación, las

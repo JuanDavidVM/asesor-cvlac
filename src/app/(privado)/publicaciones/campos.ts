@@ -1,8 +1,6 @@
 import type { CampoChecklist } from "@/features/publicaciones/checklist";
-import {
-  MAXIMOS,
-  type TipoPublicacion,
-} from "@/features/publicaciones/tipos";
+import { lista, opciones, texto, type CampoFormulario, type Valores } from "@/components/registros/campos";
+import { MAXIMOS, type TipoPublicacion } from "@/features/publicaciones/tipos";
 
 /**
  * Campos del formulario de publicaciones, en el orden de los formularios de
@@ -10,34 +8,7 @@ import {
  * vivo salen de aquí, y las reglas de servidor siguen en `features/publicaciones`.
  */
 
-export type ClaseCampo = "texto" | "largo" | "numero" | "mes" | "fecha" | "opcion" | "lista" | "roles";
-
-export interface CampoFormulario {
-  clave: string;
-  etiqueta: string;
-  clase: ClaseCampo;
-  maximo?: number;
-  ayuda?: string;
-  opciones?: readonly { valor: string; texto: string }[];
-}
-
-const opciones = (pares: Record<string, string>) =>
-  Object.entries(pares).map(([valor, texto]) => ({ valor, texto }));
-
-const texto = (clave: string, etiqueta: string, maximo: number, ayuda?: string): CampoFormulario => ({
-  clave,
-  etiqueta,
-  clase: "texto",
-  maximo,
-  ...(ayuda ? { ayuda } : {}),
-});
-
-const lista = (clave: string, etiqueta: string, ayuda: string): CampoFormulario => ({
-  clave,
-  etiqueta,
-  clase: "lista",
-  ayuda,
-});
+export type { CampoFormulario, Valores } from "@/components/registros/campos";
 
 export const ROLES = opciones({
   organizador: "Organizador",
@@ -169,9 +140,6 @@ export const EXIGIDO_AL_GUARDAR: Record<TipoPublicacion, string | null> = {
   ponencia: "evento",
   investigacion: null,
 };
-
-/** Valores del formulario: texto, o lista de valores marcados (roles). */
-export type Valores = Record<string, string | string[]>;
 
 /** Convierte lo escrito en lo que espera el servidor: listas por línea. */
 export function aEntrada(tipo: TipoPublicacion, valores: Valores): Record<string, unknown> {

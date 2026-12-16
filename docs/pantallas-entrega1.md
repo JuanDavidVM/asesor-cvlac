@@ -50,6 +50,7 @@ estilos pasan a una columna por debajo de 900 px (`acceso.css`).
 
 ## Fuera de esta entrega
 
-La portada completa de la maqueta, Guía, Copiar a CvLAC, Mi trayectoria,
+La portada completa de la maqueta, Guía, Copiar a CvLAC, Mi trayectoria (la
+línea de tiempo de la maqueta),
 Evidencias, Recordatorios e Importar desde Excel llegan con sus entregas. La
 cabecera solo enlaza Inicio, Publicaciones y Mi perfil.
