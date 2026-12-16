@@ -13,7 +13,7 @@ El valor del producto se valida cuando una persona identifica qué le falta y pr
 | HU-06 Contribuciones | 2 | Redacta el texto de aportes y contribuciones de su carrera (hasta 4000 caracteres), como lo pide CvLAC. |
 | HU-08b Idiomas | 2 | Registra cada idioma con su nivel de lectura, escritura, habla y escucha. |
 | HU-08 Experiencia | 2 | Registra organización, rol y fechas. Admite cargos vigentes. |
-| HU-07 Evidencias | 3 | Adjunta y descarga documentos propios con límites de tamaño y formato. |
-| HU-09 Recordatorios | 3 | Crea, edita y completa recordatorios visibles dentro de la app. |
+| HU-07 Evidencias | 3 | Adjunta a un registro propio (publicación, formación, experiencia, proyecto o idioma) y descarga documentos PDF, JPG o PNG de hasta 5 MB. |
+| HU-09 Recordatorios | 3 | Crea, edita y completa recordatorios con título, fecha, nota y un registro opcional, visibles dentro de la app y con aviso por correo. |
 
 Todo recurso privado debe quedar aislado por propietario. Consultar el [plan de trabajo](docs/plan-de-trabajo.md) para responsables y orden de implementación.

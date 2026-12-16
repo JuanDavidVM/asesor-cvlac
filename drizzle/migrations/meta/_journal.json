@@ -85,6 +85,13 @@
       "when": 1797039740306,
       "tag": "0011_aportes_idiomas",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797387414548,
+      "tag": "0012_recordatorio",
+      "breakpoints": true
     }
   ]
 }
