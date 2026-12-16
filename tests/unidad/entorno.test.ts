@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { obtenerEntorno, obtenerEntornoAuth, reiniciarCacheEntorno } from "@/server/env";
+import { obtenerEntorno, obtenerEntornoAlmacen, obtenerEntornoAuth, reiniciarCacheEntorno } from "@/server/env";
 
 const original = { ...process.env };
 
@@ -11,6 +11,11 @@ function fijarEntorno(valores: Record<string, string | undefined>): void {
     "NEON_AUTH_BASE_URL",
     "NEON_AUTH_COOKIE_SECRET",
     "APP_URL",
+    "AWS_ENDPOINT_URL_S3",
+    "AWS_REGION",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "EVIDENCIAS_BUCKET",
   ]) {
     delete process.env[clave];
   }
@@ -89,5 +94,44 @@ describe("obtenerEntornoAuth", () => {
       baseUrl: "https://auth.ejemplo.test",
       cookieSecret: "x".repeat(32),
     });
+  });
+});
+
+describe("obtenerEntornoAlmacen", () => {
+  const completo = {
+    DATABASE_URL: URL_VALIDA,
+    AWS_ENDPOINT_URL_S3: "https://br-ficticia.storage.test",
+    AWS_REGION: "us-east-1",
+    AWS_ACCESS_KEY_ID: "nak_ficticio",
+    AWS_SECRET_ACCESS_KEY: "nsk_secreto_ficticio",
+    EVIDENCIAS_BUCKET: "evidencias",
+  };
+
+  it("devuelve la configuración completa", () => {
+    fijarEntorno(completo);
+    expect(obtenerEntornoAlmacen()).toEqual({
+      origen: completo.AWS_ENDPOINT_URL_S3,
+      region: "us-east-1",
+      accesoId: "nak_ficticio",
+      secreto: "nsk_secreto_ficticio",
+      bucket: "evidencias",
+    });
+  });
+
+  it("la app arranca sin almacenamiento, pero las evidencias fallan nombrando lo que falta", () => {
+    fijarEntorno({ ...completo, AWS_SECRET_ACCESS_KEY: undefined, EVIDENCIAS_BUCKET: undefined });
+    expect(() => obtenerEntorno()).not.toThrow();
+    expect(() => obtenerEntornoAlmacen()).toThrow(/AWS_SECRET_ACCESS_KEY, EVIDENCIAS_BUCKET/);
+  });
+
+  it("un bucket o un endpoint inválidos fallan sin mostrar los valores", () => {
+    fijarEntorno({ ...completo, EVIDENCIAS_BUCKET: "Mi Bucket", AWS_ENDPOINT_URL_S3: "no-es-url" });
+    expect(() => obtenerEntorno()).toThrow(/EVIDENCIAS_BUCKET[\s\S]*AWS_ENDPOINT_URL_S3|AWS_ENDPOINT_URL_S3[\s\S]*EVIDENCIAS_BUCKET/);
+    try {
+      obtenerEntorno();
+    } catch (error) {
+      expect(String(error)).not.toContain("Mi Bucket");
+      expect(String(error)).not.toContain("nsk_secreto_ficticio");
+    }
   });
 });

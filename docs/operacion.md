@@ -24,6 +24,11 @@ En Neon Free, el cómputo de PostgreSQL se duerme por inactividad y despierta co
 | `NEON_AUTH_BASE_URL` | Desde Etapa 1.2 | URL del servicio Managed Better Auth de la rama. |
 | `NEON_AUTH_COOKIE_SECRET` | Desde Etapa 1.2 | Firma de cookies de sesión. Mínimo 32 caracteres, distinto por entorno: `openssl rand -base64 48`. |
 | `APP_URL` | No | URL pública de la app, para redirecciones. Por defecto `http://localhost:3000`. |
+| `AWS_ENDPOINT_URL_S3` | Para evidencias | Endpoint de Neon Object Storage de la rama. |
+| `AWS_REGION` | Para evidencias | Región del almacenamiento, como `us-east-1`. |
+| `AWS_ACCESS_KEY_ID` | Para evidencias | `token_id` de una credencial con `storage:read` y `storage:write`. |
+| `AWS_SECRET_ACCESS_KEY` | Para evidencias | `s3_secret_access_key` de esa credencial. |
+| `EVIDENCIAS_BUCKET` | Para evidencias | Nombre del bucket privado, `evidencias`. |
 
 El esquema de `src/server/env.ts` valida estas variables al primer acceso y
 falla con el **nombre** de la variable inválida, nunca con su valor.
@@ -123,6 +128,28 @@ su propio entorno de identidad aislado, de modo que tendrá su propia
 El plugin de organizaciones viene activo por defecto y crea las tablas
 `organization`, `member` e `invitation` en `neon_auth`. No está en el alcance de
 las entregas 1 y 2; se deja como está porque no interfiere.
+
+### Almacenamiento de evidencias
+
+Bucket **privado** `evidencias` en Neon Object Storage, en la misma rama que la
+base: los archivos se ramifican con ella. Cada archivo vive en
+`evidencias/<propietario>/<evidencia>`; el nombre original solo está en la base.
+
+- **Credencial:** una por entorno, con `storage:read` y `storage:write`, creada
+  en la consola de Neon (Settings → Credentials) y copiada a `.env.local` o al
+  alojamiento. No se escribe en el repositorio ni la crea un agente.
+- **Verificar:** `npm run evidencias:verificar` sube un PDF ficticio bajo
+  `verificacion/`, comprueba firma, tamaño exigido, lectura, listado y descarga,
+  y lo borra.
+- **Limpiar:** `npm run evidencias:limpiar` retira los archivos sin fila (de
+  registros o cuentas borrados). Cada cuenta se limpia sola al subir; esto
+  cubre las cuentas que ya no existen. Conviene correrlo antes de medir la cuota.
+- **Cuota:** el plan gratuito da 5 GB por proyecto. Con los topes de la app
+  (5 MB por archivo, 10 por registro, 100 por cuenta) una cuenta llega a 500 MB.
+- **CORS:** el bucket creado por Neon admite cualquier origen. Antes del piloto,
+  limitarlo a los dominios de la app con `PutBucketCors`.
+- **Vercel:** las integraciones de Neon no copian estas variables; hay que
+  añadirlas a mano en el proyecto.
 
 ### Correo de verificación
 

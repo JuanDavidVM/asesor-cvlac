@@ -57,3 +57,48 @@ Cada recordatorio trae `estado`, calculado al leer con la fecha de Colombia:
 
 Si se borra el registro ligado, el recordatorio se conserva con
 `registro: null`.
+
+## 3.2 Evidencias · `src/features/evidencias/acciones.ts`
+
+Cada evidencia pertenece a un registro propio (`registroTipo` y `registroId`
+obligatorios). PDF, JPG o PNG, de 1 byte a 5 MB. Topes: 10 por registro y 100
+por cuenta, contando las subidas en curso; pasarse responde `CONFLICTO`.
+
+### Subir, en tres pasos
+
+1. `prepararSubida({ registroTipo, registroId, nombre, tipo, tamano })`, con
+   `nombre`, `tipo` y `tamano` del `File` elegido. Responde
+   `{ id, subida: { url, metodo: "PUT", cabeceras, expiraEn } }`. La URL vale
+   5 minutos y solo admite ese tipo y ese tamaño exactos.
+2. El navegador sube el archivo directamente al almacenamiento:
+   `fetch(subida.url, { method: "PUT", headers: subida.cabeceras, body: archivo })`.
+   El archivo no pasa por el servidor de la app.
+3. `confirmarSubida(id)` → `{ evidencia }`. El servidor compara el archivo
+   guardado con lo declarado (tamaño, tipo y primeros bytes). Si algo no
+   coincide, o si no llegó, o pasó más de una hora, borra la subida y responde
+   `VALIDACION` con `errores.archivo`; hay que empezar de nuevo. Confirmar dos
+   veces devuelve la misma evidencia.
+
+Una subida sin confirmar no se lista, no se consulta ni se descarga, y se retira
+sola pasada una hora.
+
+| Campo de `prepararSubida` | Regla |
+|---|---|
+| `nombre` | Hasta 200, sin `/`, `\` ni caracteres de control. Es el nombre con que se descarga |
+| `tipo` | `application/pdf`, `image/jpeg` o `image/png` (`TIPOS_ARCHIVO`) |
+| `tamano` | Entero en bytes, de 1 a 5 242 880 (`MAXIMO_BYTES`) |
+
+### Leer, descargar y borrar
+
+| Operación | Éxito |
+|---|---|
+| `listarEvidencias(filtro?)` | `{ evidencias, bytes }`, de la más reciente a la más antigua; `bytes` es lo que ocupan. Con `{ registroTipo, registroId }`, solo las de ese registro |
+| `consultarEvidencia(id)` | `{ evidencia }` |
+| `descargarEvidencia(id)` | `{ url }`, válida **un minuto**: pedirla al pulsar «Descargar», no al pintar la lista. Descarga como adjunto con el nombre original |
+| `borrarEvidencia(id)` | `{ borrada: true }`. Si el almacenamiento falla, responde error y la evidencia sigue |
+
+Cada `evidencia` es `{ id, nombre, tipo, tamano, registro: { tipo, id, titulo }, creadoEn }`.
+
+Si se borra el registro, se borran sus evidencias. Lo ajeno responde
+`NO_ENCONTRADO`, igual que lo inexistente, también al descargar.
+

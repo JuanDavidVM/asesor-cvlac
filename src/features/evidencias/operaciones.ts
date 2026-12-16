@@ -1,0 +1,74 @@
+import "@/server/solo-servidor";
+
+import { z } from "zod";
+
+import { analizar } from "@/features/auth/analizar";
+import { TIPOS_REGISTRO } from "@/features/comun/registros";
+import {
+  EVIDENCIA_NO_EXISTE,
+  borrarEvidencia,
+  confirmarSubida,
+  leerEvidencia,
+  listarEvidencias,
+  prepararSubida,
+  urlDescarga,
+} from "@/features/evidencias/casos-de-uso";
+import { esquemaSubida } from "@/features/evidencias/validaciones";
+import type { Almacen } from "@/server/almacen/almacen";
+import { analizarIdRecurso, operacionPrivada, type Dependencias } from "@/server/operacion";
+
+/** Además de sesión y base, el almacenamiento de archivos. */
+export interface DependenciasEvidencias extends Dependencias {
+  obtenerAlmacen: () => Almacen;
+}
+
+const analizarId = (id: unknown) => analizarIdRecurso(id, EVIDENCIA_NO_EXISTE);
+
+const MENSAJE_FILTRO = "El filtro lleva el tipo y el id de un registro.";
+const esquemaFiltro = z
+  .object(
+    { registroTipo: z.enum(TIPOS_REGISTRO, MENSAJE_FILTRO).optional(), registroId: z.uuid(MENSAJE_FILTRO).optional() },
+    MENSAJE_FILTRO,
+  )
+  .refine((f) => !f.registroTipo === !f.registroId, MENSAJE_FILTRO);
+
+export const ejecutarListarEvidencias = (dependencias: DependenciasEvidencias, filtro: unknown = {}) =>
+  operacionPrivada(dependencias, () => {
+    const filtroValido = analizar(esquemaFiltro, filtro ?? {});
+    return (contexto) => listarEvidencias(contexto, filtroValido);
+  });
+
+export const ejecutarConsultarEvidencia = (dependencias: DependenciasEvidencias, id: unknown) =>
+  operacionPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return async (contexto) => ({ evidencia: await leerEvidencia(contexto, idValido) });
+  });
+
+export const ejecutarPrepararSubida = (dependencias: DependenciasEvidencias, entrada: unknown) =>
+  operacionPrivada(dependencias, () => {
+    const datos = analizar(esquemaSubida, entrada);
+    return (contexto) => prepararSubida(contexto, dependencias.obtenerAlmacen(), datos);
+  });
+
+export const ejecutarConfirmarSubida = (dependencias: DependenciasEvidencias, id: unknown) =>
+  operacionPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return async (contexto) => ({
+      evidencia: await confirmarSubida(contexto, dependencias.obtenerAlmacen(), idValido),
+    });
+  });
+
+export const ejecutarDescargarEvidencia = (dependencias: DependenciasEvidencias, id: unknown) =>
+  operacionPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return async (contexto) => ({ url: await urlDescarga(contexto, dependencias.obtenerAlmacen(), idValido) });
+  });
+
+export const ejecutarBorrarEvidencia = (dependencias: DependenciasEvidencias, id: unknown) =>
+  operacionPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return async (contexto) => {
+      await borrarEvidencia(contexto, dependencias.obtenerAlmacen(), idValido);
+      return { borrada: true as const };
+    };
+  });
