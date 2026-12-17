@@ -68,8 +68,8 @@ Redeploy): Vercel no la aplica a lo que ya está publicado.
 Hecho al publicar por primera vez (2026-12-16):
 
 - `https://asesor-cvlac.vercel.app` registrado en los orígenes de confianza de
-  Neon Auth de la rama `main`. `allow_localhost` sigue activo mientras el
-  desarrollo local use esa misma rama.
+  Neon Auth de la rama `main`. `allow_localhost` se desactivó en `main` el
+  mismo día, cuando el desarrollo local pasó a la rama `revision`.
 - Variable `APP_URL` de GitHub Actions con esa dirección, para los avisos.
 - Protección estándar de Vercel: la dirección de producción es pública y las
   vistas previas piden sesión de Vercel.
@@ -249,7 +249,7 @@ datos reales de investigadores.
 | Verificación de correo | Obligatoria, por código OTP | El proveedor compartido de Neon **no admitía enlaces**, solo códigos, y la app se hizo para códigos. Desde el 2026-12-16 se envía por el SMTP de Brevo ([Correo de verificación](#correo-de-verificación)) |
 | Inicio automático tras verificar | Sí | |
 | Revocar sesiones al restablecer contraseña | Sí | Evita que una sesión robada sobreviva al cambio de clave |
-| `allow_localhost` | `true` | En `main`, **desactivar cuando el entorno local use `revision`**; en `revision` se queda activo |
+| `allow_localhost` | `false` en `main`, `true` en `revision` | Desactivado en `main` el 2026-12-16: un inicio de sesión desde `localhost` contra producción responde 403. Para probar en local se usa `revision` |
 | `trusted_origins` | `https://asesor-cvlac.vercel.app` | Registrado el 2026-12-16; `revision` lo heredó al crearse |
 
 El plugin de organizaciones viene activo por defecto y crea las tablas
