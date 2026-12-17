@@ -99,7 +99,7 @@ con su propia `NEON_AUTH_BASE_URL`; ver [operacion.md](operacion.md#rama-de-revi
 | Verificación de correo | **Obligatoria, por código OTP** |
 | Inicio automático tras verificar | Sí |
 | Revocar sesiones al restablecer contraseña | Sí |
-| `allow_localhost` | `true` en `main` — **desactivar cuando el entorno local use `revision`** |
+| `allow_localhost` | `false` en `main` (2026-12-16); `true` en `revision` |
 | `trusted_origins` | `https://asesor-cvlac.vercel.app` (2026-12-16) |
 
 El proveedor de correo compartido de Neon (`auth@mail.myneon.app`) **no admite
@@ -667,8 +667,8 @@ sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
   solo lo suyo, A no puede modificar registros de B, B no puede borrar los de A,
   y las operaciones sin sesión se rechazan. El puerto de sesión existe
   precisamente para que esto sea ejecutable.
-- `trusted_origins` registrado en `main` (2026-12-16). Falta desactivar
-  `allow_localhost` en `main` cuando el entorno local use `revision`.
+- `trusted_origins` registrado y `allow_localhost` desactivado en `main`
+  (2026-12-16). El entorno local usa la rama `revision`.
 - SMTP propio: hecho en la 4.4 (Brevo). Falta un remitente institucional.
 
 ---
@@ -679,6 +679,6 @@ sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
 |---|---|
 | `npm audit` | 4 avisos `moderate` en `esbuild`, transitivo de `drizzle-kit`, solo desarrollo. El arreglo automático baja drizzle-kit a 0.18.1, incompatible. Aceptado y documentado |
 | Proxy de sesión | `src/proxy.ts` renueva la cookie. Si se añade una ruta pública, hay que listarla allí o redirigirá a `/acceso` |
-| Rama de revisión en Neon | Creada el 2026-12-16 (`revision`). Falta desactivar `allow_localhost` en `main` cuando el entorno local ya no la use |
+| Rama de revisión en Neon | Creada el 2026-12-16 (`revision`). Su identidad acepta `localhost`; la de `main` ya no |
 | Plugin de organizaciones | Activo por defecto en Neon, fuera de alcance. Sin efecto por ahora |
 | Tabla de errores | Vive de evidencia observada. Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo detecta |
