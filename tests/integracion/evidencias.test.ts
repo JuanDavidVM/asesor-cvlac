@@ -58,6 +58,14 @@ function almacenEnMemoria() {
     async listar(prefijo) {
       return [...objetos.keys()].filter((k) => k.startsWith(prefijo));
     },
+    async leer(clave) {
+      const o = objetos.get(clave);
+      if (!o) throw new Error("El almacenamiento respondió 404 al leer un archivo.");
+      return { datos: o.bytes, tipo: o.tipo };
+    },
+    async guardar(clave, tipo, datos) {
+      objetos.set(clave, { bytes: datos, tipo });
+    },
   };
   return {
     almacen,

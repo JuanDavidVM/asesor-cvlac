@@ -61,14 +61,74 @@ rama de revisión de Neon, apuntarían a la base real. Abren, pero sin base.
 Al cambiar una variable hay que volver a desplegar (Deployments → ⋯ →
 Redeploy): Vercel no la aplica a lo que ya está publicado.
 
-Pendiente al publicar por primera vez:
+Hecho al publicar por primera vez (2026-12-16):
 
-- Registrar `https://asesor-cvlac.vercel.app` en `trusted_origins` de Neon Auth.
-- Crear en GitHub la variable `APP_URL` (Actions → Variables) con esa misma
-  dirección, para que los enlaces de los avisos lleven a la app publicada.
-- Revisar la protección de despliegues: el proyecto nace con la protección
-  estándar de Vercel, que deja abierta la dirección de producción y pide sesión
-  de Vercel en las vistas previas.
+- `https://asesor-cvlac.vercel.app` registrado en los orígenes de confianza de
+  Neon Auth de la rama `main`. `allow_localhost` sigue activo mientras el
+  desarrollo local use esa misma rama.
+- Variable `APP_URL` de GitHub Actions con esa dirección, para los avisos.
+- Protección estándar de Vercel: la dirección de producción es pública y las
+  vistas previas piden sesión de Vercel.
+- Probado con sesión real: inicio de sesión, las seis pantallas, guardar y
+  borrar un proyecto ficticio y subir y borrar una evidencia desde el dominio
+  publicado.
+
+## Respaldos y recuperación
+
+Tres capas (Entrega 4, decisión de Juan del 2026-12-16):
+
+| Capa | Cubre | Cómo |
+|---|---|---|
+| Restauración a un momento (Neon) | Las últimas **6 horas** (ventana del plan gratuito) | Consola de Neon → Backup & restore, o `restore_branch` a un instante. Crea una rama de respaldo con el estado anterior |
+| Instantánea manual (Neon) | Un punto concreto; el plan gratuito admite **una** | Antes de cada migración en producción: borrar la anterior y crear otra (Backup & restore → Create snapshot) |
+| Respaldo propio cifrado | Días o semanas atrás, base **y** archivos, fuera de Neon | `npm run respaldo`: a diario en GitHub Actions (`.github/workflows/respaldo.yml`, 3:00 de Colombia, se guarda 30 días) y cuando Juan quiera en su equipo |
+
+El respaldo propio lleva la base completa (`pg_dump`, incluido `neon_auth`: correos
+y hashes de contraseñas) y todos los objetos del bucket, con un manifiesto de
+filas por tabla y huellas SHA-256. Se cifra con AES-256-GCM y una clave derivada
+de `RESPALDO_CLAVE`. **Sin esa clave no se puede abrir, tampoco por nosotros**:
+guardarla en un gestor de contraseñas. El repositorio es público y cualquiera con
+cuenta de GitHub puede descargar el artefacto, pero no descifrarlo. Las filas se
+cuentan dentro de la misma instantánea de PostgreSQL que exporta `pg_dump`.
+
+Configuración:
+
+| Dónde | Nombre | Valor |
+|---|---|---|
+| `.env.local` y secreto de GitHub | `RESPALDO_CLAVE` | La misma en los dos. Al menos 32 caracteres: `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` |
+| Secretos de GitHub | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | La credencial de almacenamiento (solo lectura bastaría) |
+| Variable de GitHub | `AWS_ENDPOINT_URL_S3` | El endpoint de almacenamiento de la rama `main` |
+| `.env.local`, opcional | `PG_BIN` | Carpeta `bin` de PostgreSQL 17 si `pg_dump` no está en el PATH; en Windows se busca sola en `C:\Program Files\PostgreSQL\17\bin` |
+
+`DATABASE_URL` ya es secreto de GitHub por los avisos. Si cambia la clave, los
+respaldos anteriores siguen necesitando la vieja.
+
+### Cómo restaurar
+
+1. Descargar el artefacto (Actions → Respaldo diario → la ejecución → Artifacts)
+   o tomar el archivo `.trayecta` del equipo.
+2. `npm run respaldo:restaurar -- <archivo>`: descifra y comprueba cada huella.
+3. Crear una base **vacía** (una rama nueva de Neon con una base nueva, o un
+   proyecto nuevo) y restaurar ahí:
+   `RESTAURAR_DATABASE_URL=… npm run respaldo:restaurar -- <archivo> --base`.
+   Se niega a restaurar encima de una base con tablas y sobre la de
+   `DATABASE_URL`, y compara las filas restauradas con el manifiesto.
+4. Archivos: `npm run respaldo:restaurar -- <archivo> --objetos` sube al bucket
+   de `AWS_*` los que falten, sin sobrescribir los que ya estén.
+5. Cambiar `DATABASE_URL` (Vercel, GitHub y `.env.local`) a la base restaurada y
+   volver a desplegar.
+
+Si se restaura en otro proyecto de Neon, las cuentas vuelven como filas de
+`neon_auth`, pero el servicio de identidad de ese proyecto es otro: habría que
+comprobar el inicio de sesión antes de anunciarlo.
+
+**Prueba de restauración (2026-12-16):** con un archivo ficticio en el bucket,
+respaldo contra Neon (21 tablas, 34 filas, 1 archivo, 78,6 KB cifrados);
+comprobación con la clave correcta y rechazo con otra; restauración en una base
+vacía de una rama temporal (`prueba-restauracion`): las 21 tablas con las mismas
+filas; el archivo, borrado antes, volvió al bucket. Restaurar encima de una base
+con datos o sobre la de la app se rechazó. El archivo de prueba se borró al
+terminar.
 
 ## Comandos de base de datos
 
@@ -80,6 +140,8 @@ Pendiente al publicar por primera vez:
 | `npm run db:migrate` | Aplica las migraciones pendientes. Idempotente. |
 | `npm run db:studio` | Abre Drizzle Studio contra `DATABASE_URL`. |
 | `npm run db:auth-local` | Solo local: emula `neon_auth.user`. `-- --test` para la base de pruebas. |
+| `npm run respaldo` | Respaldo cifrado de la base y del bucket en `respaldos/`. Ver [Respaldos y recuperación](#respaldos-y-recuperación). |
+| `npm run respaldo:restaurar -- <archivo>` | Comprueba un respaldo; con `--base` o `--objetos`, lo restaura. |
 
 ## Procedimiento de migración
 
@@ -92,7 +154,9 @@ Pendiente al publicar por primera vez:
 4. `npm run db:migrate` en la rama de revisión de Neon.
 5. `npm run db:verify` para comprobar integridad.
 6. Documentar el cambio y abrir el PR con el SQL incluido.
-7. Aplicar en producción como paso explícito de despliegue, nunca automático.
+7. Antes de aplicarla en producción, crear la instantánea manual de Neon (ver
+   [Respaldos y recuperación](#respaldos-y-recuperación)).
+8. Aplicar en producción como paso explícito de despliegue, nunca automático.
 
 Ninguna migración destructiva se aplica sin autorización previa.
 

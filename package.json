@@ -21,7 +21,9 @@
     "auth:verificar": "tsx scripts/verificar-auth.ts",
     "evidencias:verificar": "tsx scripts/verificar-almacen.ts",
     "evidencias:limpiar": "tsx scripts/limpiar-evidencias.ts",
-    "recordatorios:avisar": "tsx scripts/enviar-avisos.ts"
+    "recordatorios:avisar": "tsx scripts/enviar-avisos.ts",
+    "respaldo": "tsx scripts/respaldo.ts",
+    "respaldo:restaurar": "tsx scripts/restaurar-respaldo.ts"
   },
   "dependencies": {
     "@neon/auth": "^0.8.2",
