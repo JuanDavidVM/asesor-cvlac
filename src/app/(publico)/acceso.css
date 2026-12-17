@@ -441,3 +441,16 @@
     color: #ffffff;
   }
 }
+
+/* Autorización de datos: borrar la cuenta sin autorizar */
+.autorizacion-borrar {
+  margin-top: 18px;
+  font-size: 13.5px;
+}
+.autorizacion-borrar summary {
+  cursor: pointer;
+  color: var(--rojo);
+}
+.autorizacion-borrar[open] summary {
+  margin-bottom: 12px;
+}

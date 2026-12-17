@@ -7,6 +7,8 @@ import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import { sesionDeInicio, type Sesion } from "@/server/auth/sesion";
 import { aRespuestaError, exito, type Respuesta } from "@/server/errors";
 import { analizar } from "@/features/auth/analizar";
+import { registrarAutorizacion } from "@/features/cuenta/casos-de-uso";
+import { obtenerDb } from "@/server/db/client";
 import {
   esquemaComprobarCodigoRestablecimiento,
   esquemaInicioSesion,
@@ -50,18 +52,34 @@ export async function registrar(
   try {
     const datos = analizar(esquemaRegistro, entrada);
 
-    const { error } = await obtenerAuth().signUp.email({
+    const { data, error } = await obtenerAuth().signUp.email({
       email: datos.correo,
       password: datos.contrasena,
       name: datos.nombre,
     });
     fallarSi(error, "registro");
+    await guardarAutorizacionDelRegistro(data);
 
     // El proyecto tiene verificación obligatoria y envío automático al
     // registrarse, así que en este punto ya salió un código al correo.
     return exito({ requiereVerificacion: true as const, correo: datos.correo });
   } catch (error) {
     return aRespuestaError(error);
+  }
+}
+
+/**
+ * Guarda la autorización que se dio con la casilla del registro. Si no se puede
+ * (el servicio no devolvió la cuenta, o la base falló), no rompe el registro:
+ * la pantalla de autorización la pedirá al entrar.
+ */
+async function guardarAutorizacionDelRegistro(data: unknown): Promise<void> {
+  const id = (data as { user?: { id?: unknown } } | null | undefined)?.user?.id;
+  if (typeof id !== "string" || id === "") return;
+  try {
+    await registrarAutorizacion(obtenerDb(), id, "registro");
+  } catch (error) {
+    console.error(`[auth] no se guardó la autorización del registro: ${error instanceof Error ? error.name : "error"}`);
   }
 }
 

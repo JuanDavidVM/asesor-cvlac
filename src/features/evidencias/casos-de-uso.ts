@@ -48,7 +48,8 @@ export const SEGUNDOS_DESCARGA = 60;
 export const MINUTOS_SUBIDA_ABANDONADA = 60;
 
 const PREFIJO = "evidencias";
-const prefijoDe = (usuarioId: string) => `${PREFIJO}/${usuarioId}/`;
+/** Donde viven los archivos de una cuenta, también los de subidas sin confirmar. */
+export const prefijoDe = (usuarioId: string) => `${PREFIJO}/${usuarioId}/`;
 
 const ENLACE = {
   publicacion: evidencia.publicacionId,

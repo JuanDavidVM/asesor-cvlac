@@ -62,7 +62,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **4.2** | Despliegue en Vercel | **Completada** |
 | **4.3** | Respaldos y recuperación | **Completada** |
 | **4.4** | Correo de identidad por SMTP de Brevo | **Completada** |
-| **4.5** | CORS del bucket de evidencias | **En revisión** |
+| **4.5** | CORS del bucket de evidencias | **Completada** |
+| **4.6** | Tratamiento de datos personales (Ley 1581) | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -609,6 +610,13 @@ origen. Desde el 2026-12-16 la regla de la rama `main` admite solo producción y
 la hereda. `npm run evidencias:cors` la muestra, la cambia y la comprueba como
 lo haría un navegador. Probado con un navegador en local y en producción;
 detalle en [operacion.md](operacion.md#almacenamiento-de-evidencias).
+
+**4.6 Datos personales:** decisiones de Juan: responsable el equipo del
+proyecto, autorización con casilla al registrarse más una pantalla para quien
+no la tenga, y copia de los datos y borrado de la cuenta desde la app. Tabla
+`autorizacion_datos` (migración `0016_autorizacion_datos`), política en
+`/privacidad` y «Mi cuenta y datos». Probado en la rama `revision` con una
+cuenta de prueba; detalle en [operacion.md](operacion.md#datos-personales-ley-1581).
 
 **Entrega 3 (desde 2026-12-15).** Decisiones de Juan: las evidencias pertenecen
 a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan

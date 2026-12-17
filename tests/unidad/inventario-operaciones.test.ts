@@ -128,8 +128,9 @@ describe("acciones del servidor", () => {
 });
 
 describe("cupos por cuenta", () => {
-  // El perfil es uno por cuenta y las evidencias tienen sus propios topes.
-  const SIN_CUPO = new Set(["perfil", "evidencias"]);
+  // El perfil es uno por cuenta, las evidencias tienen sus propios topes y la
+  // cuenta solo guarda una autorización por versión de la política.
+  const SIN_CUPO = new Set(["perfil", "evidencias", "cuenta"]);
   const CASOS = MODULOS.filter((m) => !SIN_CUPO.has(m)).map((m) => ({
     modulo: m,
     texto: readFileSync(join(RAIZ, m, "casos-de-uso.ts"), "utf8"),

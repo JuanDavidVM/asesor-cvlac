@@ -12,6 +12,7 @@ import { CampoAcceso, CampoContrasena, Privacidad, Sello } from "../piezas";
 const AVISOS: Record<string, string> = {
   restablecida: "Listo, tu contraseña cambió. Ingresa con la nueva.",
   salida: "Cerraste sesión. Hasta pronto.",
+  borrada: "Tu cuenta y tus datos se borraron.",
 };
 
 export function FormularioIngreso({ correoInicial, aviso }: { correoInicial: string; aviso?: string | undefined }) {

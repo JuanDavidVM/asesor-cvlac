@@ -466,3 +466,24 @@ table.tabla {
   font-weight: 400;
   color: var(--azul);
 }
+
+/* Autorización de tratamiento de datos (Entrega 4) */
+.casilla-datos label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+.casilla-datos input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--azul);
+}
+.casilla-datos .error-campo {
+  margin: 6px 0 0 28px;
+}

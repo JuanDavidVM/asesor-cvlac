@@ -14,6 +14,9 @@ import { z } from "zod";
  * en el navegador.
  */
 
+/** Una variable copiada vacía de `.env.example` cuenta como ausente. */
+const vacioAIndefinido = (valor: unknown) => (valor === "" ? undefined : valor);
+
 const esquemaEntorno = z.object({
   /** Cadena de conexión a PostgreSQL. En Neon, usar el endpoint con `-pooler`. */
   DATABASE_URL: z
@@ -69,6 +72,14 @@ const esquemaEntorno = z.object({
   /** Dirección remitente verificada en Brevo. */
   CORREO_REMITENTE: z.string().email("debe ser un correo válido").optional(),
   CORREO_REMITENTE_NOMBRE: z.string().min(1).max(70).default("Trayecta"),
+
+  /**
+   * Política de tratamiento de datos (Ley 1581). Quién responde y a qué correo
+   * se escriben las consultas y reclamos. Fuera del repositorio porque son
+   * datos de personas; sin ellos, la página de la política lo dice.
+   */
+  RESPONSABLE_DATOS: z.preprocess(vacioAIndefinido, z.string().trim().min(3, "debe nombrar al responsable").max(300).optional()),
+  CONTACTO_DATOS: z.preprocess(vacioAIndefinido, z.string().email("debe ser un correo válido").optional()),
 });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;

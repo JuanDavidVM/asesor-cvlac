@@ -32,6 +32,8 @@ En Neon Free, el cómputo de PostgreSQL se duerme por inactividad y despierta co
 | `BREVO_API_KEY` | Para avisos | Clave de API de Brevo para correo transaccional. |
 | `CORREO_REMITENTE` | Para avisos | Dirección remitente verificada en Brevo. |
 | `CORREO_REMITENTE_NOMBRE` | No | Nombre del remitente. Por defecto `Trayecta`. |
+| `RESPONSABLE_DATOS` | Antes del piloto | Quién es el responsable del tratamiento, como aparece en `/privacidad`. Va en el entorno y no en el repositorio porque nombra personas. |
+| `CONTACTO_DATOS` | Antes del piloto | Correo para consultas y reclamos de datos personales. Sin él, `/privacidad` dice «pendiente de publicar». |
 
 El esquema de `src/server/env.ts` valida estas variables al primer acceso y
 falla con el **nombre** de la variable inválida, nunca con su valor.
@@ -168,7 +170,42 @@ terminar.
    `main` (consola de Neon → Connect). La variable del comando manda sobre la de
    `.env.local`.
 
+Si el código nuevo lee una tabla nueva en todas las pantallas (como
+`autorizacion_datos`, que consulta el layout privado), la migración de `main`
+va **antes de fusionar el PR**: fusionar publica en producción, y sin la tabla
+las pantallas privadas fallan.
+
 Ninguna migración destructiva se aplica sin autorización previa.
+
+## Datos personales (Ley 1581)
+
+Decisiones de Juan (2026-12-16): el responsable es el equipo del proyecto (se
+puede cambiar después), la autorización se pide con una casilla al crear la
+cuenta y con una pantalla para las cuentas que no la tengan, y la app resuelve
+por sí misma la copia de los datos y el borrado de la cuenta.
+
+- **Política:** `/privacidad`, pública. Su versión es `VERSION_POLITICA` en
+  `src/features/cuenta/politica.ts`. Si cambia lo que se autoriza (finalidades,
+  responsable, datos o proveedores), subir la versión: todas las cuentas verán
+  de nuevo la pantalla de autorización.
+- **Autorización:** tabla `autorizacion_datos` (migración `0016`), una fila por
+  cuenta y versión, con el medio (`registro` o `pantalla`) y la fecha. El layout
+  privado manda a `/autorizacion` a quien no tenga la de la versión vigente.
+- **Copia de los datos:** «Mi cuenta y datos» descarga un JSON con la cuenta, el
+  perfil, todos los registros, la lista de evidencias y las autorizaciones, sin
+  claves internas del almacenamiento.
+- **Borrado:** pide la contraseña y escribir «BORRAR MI CUENTA». Borra la fila
+  de `neon_auth.user` (en cascada: sesiones, perfil y registros), después los
+  archivos de la cuenta, y cierra la sesión. Si el almacenamiento falla, lo que
+  quede lo retira `npm run evidencias:limpiar`. Las copias cifradas lo conservan
+  hasta 30 días.
+- **Antes del piloto:** cargar `RESPONSABLE_DATOS` y `CONTACTO_DATOS` en Vercel
+  (Production) y volver a desplegar. Conviene que la universidad o un abogado
+  revise el texto de la política.
+- **Prueba (2026-12-16, rama `revision`):** la puerta redirige a una cuenta sin
+  autorización y rechaza el envío sin casilla; una cuenta de prueba creada con
+  la casilla subió una evidencia, descargó sus datos y se borró: no quedaron
+  filas, sesiones ni archivos.
 
 ## Desarrollo sin credenciales de Neon
 
