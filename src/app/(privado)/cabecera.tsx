@@ -123,6 +123,9 @@ export function Cabecera({ nombre, correo }: { nombre: string; correo: string })
                 <Link role="menuitem" href="/perfil">
                   Mi perfil
                 </Link>
+                <Link role="menuitem" href="/cuenta">
+                  Mi cuenta y datos
+                </Link>
                 <Link role="menuitem" href="/publicaciones/nueva">
                   Nueva publicación
                 </Link>

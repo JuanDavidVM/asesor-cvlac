@@ -19,7 +19,7 @@ import { obtenerAuth } from "@/server/auth/instancia";
  * Las rutas públicas se listan una a una: `"/"` solo cubre la portada, no sus
  * subrutas. `/api/auth` ya la omite el propio middleware.
  */
-const RUTAS_PUBLICAS = ["/", "/acceso", "/crear-cuenta", "/verificar-correo", "/recuperar"];
+const RUTAS_PUBLICAS = ["/", "/acceso", "/crear-cuenta", "/verificar-correo", "/recuperar", "/privacidad"];
 
 let middleware: ReturnType<ReturnType<typeof obtenerAuth>["middleware"]> | undefined;
 

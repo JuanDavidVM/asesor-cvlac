@@ -8,6 +8,8 @@ import { Aviso } from "@/components/ui";
 import { LONGITUD_MINIMA_CONTRASENA } from "@/features/auth/validaciones";
 import { registrar } from "@/features/auth/acciones";
 
+import { CasillaAutorizacion } from "@/components/cuenta/casilla-autorizacion";
+
 import { CampoAcceso, CampoContrasena, Privacidad, Sello } from "../piezas";
 
 export function FormularioRegistro() {
@@ -18,7 +20,12 @@ export function FormularioRegistro() {
   function enviar(f: FormData) {
     setError(null);
     iniciar(async () => {
-      const r = await registrar({ nombre: f.get("nombre"), correo: f.get("correo"), contrasena: f.get("contrasena") });
+      const r = await registrar({
+        nombre: f.get("nombre"),
+        correo: f.get("correo"),
+        contrasena: f.get("contrasena"),
+        autoriza: f.get("autoriza"),
+      });
       if (r.ok) {
         router.push(`/verificar-correo?correo=${encodeURIComponent(r.datos.correo)}&nuevo=1`);
         return;
@@ -46,6 +53,7 @@ export function FormularioRegistro() {
           errores={error?.errores.correo}
         />
         <CampoContrasena autoComplete="new-password" errores={error?.errores.contrasena} ayuda={`Mínimo ${LONGITUD_MINIMA_CONTRASENA} caracteres.`} />
+        <CasillaAutorizacion errores={error?.errores.autoriza} />
         {error && !Object.keys(error.errores).length ? <Aviso tipo="error">{error.mensaje}</Aviso> : null}
         <button type="submit" className="btn btn-primario btn-bloque acceso-boton" disabled={pendiente}>
           {pendiente ? "Creando tu cuenta…" : "Crear mi cuenta"}

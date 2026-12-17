@@ -19,6 +19,7 @@ describe("esquemaRegistro", () => {
       nombre: "  Juan David  ",
       correo: "  JUAN@Ejemplo.TEST  ",
       contrasena: CONTRASENA_VALIDA,
+      autoriza: "on",
     });
     expect(datos.correo).toBe("juan@ejemplo.test");
     expect(datos.nombre).toBe("Juan David");
@@ -38,7 +39,7 @@ describe("esquemaRegistro", () => {
   it("acepta exactamente el mínimo", () => {
     const justa = "a".repeat(LONGITUD_MINIMA_CONTRASENA);
     expect(() =>
-      analizar(esquemaRegistro, { nombre: "Ana", correo: "a@b.test", contrasena: justa }),
+      analizar(esquemaRegistro, { nombre: "Ana", correo: "a@b.test", contrasena: justa, autoriza: true }),
     ).not.toThrow();
   });
 
@@ -58,7 +59,16 @@ describe("esquemaRegistro", () => {
       expect.unreachable("debió lanzar");
     } catch (error) {
       const errores = (error as ErrorValidacion).errores;
-      expect(Object.keys(errores).sort()).toEqual(["contrasena", "correo", "nombre"]);
+      expect(Object.keys(errores).sort()).toEqual(["autoriza", "contrasena", "correo", "nombre"]);
+    }
+  });
+
+  it.each([[undefined], [false], ["off"], [""], ["false"]])("exige la autorización de datos (%j)", (autoriza) => {
+    try {
+      analizar(esquemaRegistro, { nombre: "Ana", correo: "a@b.test", contrasena: "a".repeat(LONGITUD_MINIMA_CONTRASENA), autoriza });
+      expect.unreachable("debió lanzar");
+    } catch (error) {
+      expect((error as ErrorValidacion).errores.autoriza?.[0]).toMatch(/autorizar el tratamiento/);
     }
   });
 

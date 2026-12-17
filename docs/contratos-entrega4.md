@@ -48,3 +48,35 @@ al máximo de 300 proyectos. Borra alguno para crear otro.»
 
 Están muy por encima de una hoja de vida real: frenan que alguien llene la base a
 punta de scripts.
+
+## 4.6 Datos personales (Ley 1581)
+
+Decisiones de Juan (2026-12-16): responsable el equipo del proyecto;
+autorización con casilla al crear la cuenta y pantalla para quien no la tenga;
+copia de los datos y borrado de la cuenta desde la app.
+
+### Registro
+
+`registrar` exige ahora la casilla `autoriza` (`true`, `"on"` o `"true"`). Sin
+ella responde `VALIDACION` con `errores.autoriza`. El componente
+`CasillaAutorizacion` (`src/components/cuenta/`) la pinta con el enlace a la
+política.
+
+### Acciones de `src/features/cuenta/acciones.ts`
+
+Ninguna recibe identificadores: todas actúan sobre la cuenta de la sesión.
+
+| Acción | Entrada | Respuesta |
+|---|---|---|
+| `consultarAutorizacion()` | — | `{ autorizacion: { version, medio, aceptadaEn } \| null }` |
+| `confirmarAutorizacion(entrada)` | `{ autoriza }` o el formulario | `{ autorizacion }`; sin casilla, `VALIDACION` en `autoriza` |
+| `descargarDatos()` | — | `{ datos }`: el JSON completo, sin claves internas |
+| `borrarCuenta(entrada)` | `{ contrasena, confirmacion }` | `{ borrada: true, archivosPendientes }`; contraseña errónea o frase distinta de «BORRAR MI CUENTA», `VALIDACION` en ese campo. Cierra la sesión |
+
+### Rutas
+
+- `/privacidad`: pública.
+- `/autorizacion`: exige sesión; el layout privado manda aquí a quien no tenga
+  la autorización vigente. Permite autorizar, cerrar sesión o borrar la cuenta.
+- `/cuenta`: «Mi cuenta y datos», en el menú del avatar.
+- Tras borrar, `/acceso?aviso=borrada`.

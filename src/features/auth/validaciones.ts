@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { casillaAutorizacion } from "@/features/cuenta/validaciones";
+
 /**
  * Validaciones de servidor para las operaciones de identidad.
  *
@@ -68,7 +70,8 @@ const codigo = z
       ),
   );
 
-export const esquemaRegistro = z.object({ nombre, correo, contrasena });
+/** Crear la cuenta exige autorizar el tratamiento de datos (Ley 1581): la casilla `autoriza`. */
+export const esquemaRegistro = z.object({ nombre, correo, contrasena, autoriza: casillaAutorizacion });
 
 export const esquemaInicioSesion = z.object({
   correo,

@@ -35,10 +35,15 @@ correspondiente falla.
 | Registro de acciones | `next.config.ts` desactiva el registro de argumentos de Server Actions: incluía contraseñas y códigos en claro |
 | Archivos | Bucket privado con CORS solo para los orígenes de la app, solo `PUT` y solo `content-type`; una consulta previa desde otro origen recibe 403 (`npm run evidencias:cors`). El navegador solo recibe URLs firmadas de 5 minutos (subida, con tamaño y tipo firmados) o de 1 minuto (descarga, forzada como adjunto), emitidas tras comprobar sesión y propiedad. Al confirmar, el servidor compara tamaño, tipo y primeros bytes con lo declarado y borra lo que no coincide. Las claves no contienen el nombre original ni salen al navegador. Topes de 5 MB, 10 por registro y 100 por cuenta |
 | Avisos por correo | Solo a correos verificados y solo de recordatorios propios. Lo que escribió la persona se escapa en el HTML y el asunto va en una línea. El registro de GitHub Actions solo muestra cuentas, nunca correos ni títulos. `DATABASE_URL` y la clave de Brevo viven como secretos del repositorio |
+| Datos personales (Ley 1581) | Autorización obligatoria al crear la cuenta y pantalla para quien no la tenga en la versión vigente de la política; guardada con fecha, versión y medio. La persona descarga todos sus datos y borra su cuenta desde la app; el borrado pide la contraseña. La exportación filtra por la cuenta de la sesión y no incluye claves del almacenamiento; una prueba obliga a que toda tabla nueva se exporte o se excluya con motivo |
+| Escritura en `neon_auth` | La única: borrar la fila de `neon_auth.user` de la propia cuenta al borrarla, que arrastra sesiones y datos en cascada. Son datos, no estructura: las migraciones siguen sin tocar ese esquema |
 | Proxy de sesión | `src/proxy.ts` renueva la cookie y redirige sin sesión, pero es una capa adicional: el layout y cada operación comprueban por su cuenta |
 
 ## Pendiente antes del piloto
 
+- Cargar `RESPONSABLE_DATOS` y `CONTACTO_DATOS` en Vercel: sin ellos la
+  política no dice a quién escribir. Pedir que la universidad o un abogado
+  revise el texto de `/privacidad`.
 - Remitente institucional para los correos de identidad y de avisos: hoy es una
   dirección personal de Gmail ([operacion.md](operacion.md#correo-de-verificación)).
 - Los secretos de GitHub Actions dan acceso a la base de producción: revisar
