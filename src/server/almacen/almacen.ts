@@ -20,6 +20,10 @@ export interface Almacen {
   borrar(clave: string): Promise<void>;
   /** Claves bajo un prefijo. */
   listar(prefijo: string): Promise<string[]>;
+  /** El objeto completo, para los respaldos. */
+  leer(clave: string): Promise<{ datos: Uint8Array; tipo: string }>;
+  /** Guarda un objeto, para restaurar un respaldo. */
+  guardar(clave: string, tipo: string, datos: Uint8Array): Promise<void>;
 }
 
 export interface ConfiguracionS3 {
@@ -101,6 +105,23 @@ export function crearAlmacenS3(config: ConfiguracionS3): Almacen {
           : undefined;
       } while (continuacion);
       return claves;
+    },
+
+    async leer(clave) {
+      const r = await fetch(firmar("GET", clave), { cache: "no-store" });
+      if (!r.ok) throw fallo("leer un archivo", r);
+      return { datos: new Uint8Array(await r.arrayBuffer()), tipo: r.headers.get("content-type") ?? "" };
+    },
+
+    async guardar(clave, tipo, datos) {
+      const cabeceras = { "Content-Type": tipo, "Content-Length": String(datos.byteLength) };
+      const r = await fetch(firmar("PUT", clave, { cabeceras }), {
+        method: "PUT",
+        headers: { "Content-Type": tipo },
+        body: new Blob([datos as Uint8Array<ArrayBuffer>]),
+        cache: "no-store",
+      });
+      if (!r.ok) throw fallo("guardar un archivo", r);
     },
   };
 }

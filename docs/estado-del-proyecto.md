@@ -59,7 +59,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **3.3** | Aviso por correo de recordatorios | **Completada** |
 | **3.4** | Pantallas de la Entrega 3 | **Completada** |
 | **4.1** | Aislamiento y cuotas | **Completada** |
-| **4.2** | Despliegue en Vercel | **En curso** |
+| **4.2** | Despliegue en Vercel | **Completada** |
+| **4.3** | Respaldos y recuperación | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -584,8 +585,15 @@ en 14 puntos: las pruebas fallan en todos.
 
 **4.2 Despliegue:** proyecto `asesor-cvlac` en Vercel, conectado al repositorio
 el 2026-12-16; producción en `https://asesor-cvlac.vercel.app`. Variables no
-secretas cargadas; las credenciales las carga Juan. Detalle y pendientes en
-[operacion.md](operacion.md#despliegue-en-vercel).
+secretas cargadas; las credenciales las cargó Juan. Origen registrado en Neon
+Auth y `APP_URL` en GitHub. Probado con sesión real en producción el
+2026-12-16; detalle en [operacion.md](operacion.md#despliegue-en-vercel).
+
+**4.3 Respaldos:** decisión de Juan: copias cifradas a diario en GitHub Actions
+y, cuando quiera, en su equipo (`npm run respaldo`), además de la restauración a
+un momento de Neon (6 horas) y su instantánea manual antes de cada migración.
+Restauración probada contra Neon en una rama temporal el 2026-12-16; ver
+[operacion.md](operacion.md#respaldos-y-recuperación).
 
 **Entrega 3 (desde 2026-12-15).** Decisiones de Juan: las evidencias pertenecen
 a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan

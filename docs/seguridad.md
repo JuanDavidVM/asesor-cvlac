@@ -29,6 +29,7 @@ correspondiente falla.
 | Errores | Al navegador, solo el mensaje en español. Al registro del servidor, código, restricción y tabla de PostgreSQL, sin los valores que escribió la persona (`resumenParaRegistro`) |
 | Límite de escrituras | 60 por minuto y cuenta, contadas en PostgreSQL (`limite_escritura`) porque la app corre en varias instancias. Va antes de validar, así que también frena envíos inválidos. Prueba: `tests/integracion/limites.test.ts` |
 | Cupos por cuenta | Tope de registros por clase al crear, con la fila del investigador bloqueada para que dos creaciones a la vez no se cuelen ([contratos-entrega4.md](contratos-entrega4.md)) |
+| Respaldos | Diarios y bajo pedido, cifrados con AES-256-GCM y una clave que solo tiene Juan: llevan correos y hashes de contraseñas. Se comprueban al crearlos y se restauran solo en una base vacía. Prueba de restauración en [operacion.md](operacion.md#respaldos-y-recuperación) |
 | Enumeración de cuentas | Mismo mensaje para cuenta inexistente y contraseña errónea; el restablecimiento siempre responde éxito |
 | Secretos | Solo en `.env.local`; el entorno falla con el nombre de la variable, nunca con su valor |
 | Registro de acciones | `next.config.ts` desactiva el registro de argumentos de Server Actions: incluía contraseñas y códigos en claro |
