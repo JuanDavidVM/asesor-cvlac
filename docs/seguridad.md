@@ -33,7 +33,7 @@ correspondiente falla.
 | Enumeración de cuentas | Mismo mensaje para cuenta inexistente y contraseña errónea; el restablecimiento siempre responde éxito |
 | Secretos | Solo en `.env.local`; el entorno falla con el nombre de la variable, nunca con su valor |
 | Registro de acciones | `next.config.ts` desactiva el registro de argumentos de Server Actions: incluía contraseñas y códigos en claro |
-| Archivos | Bucket privado; el navegador solo recibe URLs firmadas de 5 minutos (subida, con tamaño y tipo firmados) o de 1 minuto (descarga, forzada como adjunto), emitidas tras comprobar sesión y propiedad. Al confirmar, el servidor compara tamaño, tipo y primeros bytes con lo declarado y borra lo que no coincide. Las claves no contienen el nombre original ni salen al navegador. Topes de 5 MB, 10 por registro y 100 por cuenta |
+| Archivos | Bucket privado con CORS solo para los orígenes de la app, solo `PUT` y solo `content-type`; una consulta previa desde otro origen recibe 403 (`npm run evidencias:cors`). El navegador solo recibe URLs firmadas de 5 minutos (subida, con tamaño y tipo firmados) o de 1 minuto (descarga, forzada como adjunto), emitidas tras comprobar sesión y propiedad. Al confirmar, el servidor compara tamaño, tipo y primeros bytes con lo declarado y borra lo que no coincide. Las claves no contienen el nombre original ni salen al navegador. Topes de 5 MB, 10 por registro y 100 por cuenta |
 | Avisos por correo | Solo a correos verificados y solo de recordatorios propios. Lo que escribió la persona se escapa en el HTML y el asunto va en una línea. El registro de GitHub Actions solo muestra cuentas, nunca correos ni títulos. `DATABASE_URL` y la clave de Brevo viven como secretos del repositorio |
 | Proxy de sesión | `src/proxy.ts` renueva la cookie y redirige sin sesión, pero es una capa adicional: el layout y cada operación comprueban por su cuenta |
 
@@ -41,7 +41,6 @@ correspondiente falla.
 
 - Remitente institucional para los correos de identidad y de avisos: hoy es una
   dirección personal de Gmail ([operacion.md](operacion.md#correo-de-verificación)).
-- Limitar el CORS del bucket `evidencias` a los dominios de la app.
 - Los secretos de GitHub Actions dan acceso a la base de producción: revisar
   quién administra el repositorio y rotarlos si cambia el equipo.
 - Las evidencias no se analizan con antivirus: se comprueba el formato, no el

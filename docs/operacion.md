@@ -273,8 +273,30 @@ base: los archivos se ramifican con ella. Cada archivo vive en
   cubre las cuentas que ya no existen. Conviene correrlo antes de medir la cuota.
 - **Cuota:** el plan gratuito da 5 GB por proyecto. Con los topes de la app
   (5 MB por archivo, 10 por registro, 100 por cuenta) una cuenta llega a 500 MB.
-- **CORS:** el bucket creado por Neon admite cualquier origen. Antes del piloto,
-  limitarlo a los dominios de la app con `PutBucketCors`.
+- **CORS:** el navegador solo habla con el bucket para subir: un `PUT` con
+  `Content-Type` a la URL firmada. La descarga es una navegación y no pasa por
+  CORS. Neon crea los buckets con una regla que admite cualquier origen, método
+  y cabecera. Desde el 2026-12-16 la regla del bucket de `main` admite solo
+  `https://asesor-cvlac.vercel.app` y `http://localhost:3000`, solo `PUT` y solo
+  `content-type`, con 10 minutos de caché en el navegador.
+  - **Ver y comprobar:** `npm run evidencias:cors` muestra la regla y hace la
+    consulta previa del navegador desde cada origen permitido (debe dar 200) y
+    desde uno ajeno (debe dar 403). Sale con error si la regla admite `*`.
+  - **Cambiar:** la regla se sustituye entera, así que hay que pasar todos los
+    orígenes, también los que ya estaban:
+    `AWS_ENDPOINT_URL_S3=<almacenamiento de main> npm run evidencias:cors -- --aplicar --origen https://asesor-cvlac.vercel.app --origen http://localhost:3000`.
+    Solo `https`, salvo `http` en el propio equipo, y sin comodines. Al añadir
+    un dominio propio a Vercel hay que añadirlo aquí, o las subidas fallarán
+    desde él.
+  - **Ramas:** la rama `revision` hereda el bucket de `main` y usa su regla; no
+    puede cambiarla (Neon responde `NoSuchBucket`). Por eso la regla de `main`
+    incluye `localhost`: sin él no se podría subir en local. No abre nada más,
+    porque subir exige una URL firmada que el servidor emite tras comprobar
+    sesión, y la identidad de `main` rechaza `localhost`.
+  - **Prueba (2026-12-16):** con un navegador, la subida firmada respondió 200
+    desde la app local (bucket de `revision`) y desde producción (bucket de
+    `main`); desde un origen fuera de la regla el navegador la bloqueó. Los
+    archivos de prueba se borraron y ambos buckets quedaron vacíos.
 - **Vercel:** las integraciones de Neon no copian estas variables; hay que
   añadirlas a mano en el proyecto.
 
