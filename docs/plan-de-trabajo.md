@@ -13,7 +13,7 @@
 | 1 | Cuenta, perfil y publicaciones | Acceso, perfil, CRUD y primera vista del checklist | Sesiones, esquema y operaciones con permisos | Una persona guarda una publicación, identifica lo pendiente y la marca como reportada |
 | 2 | Trayectoria académica | Formularios y listados por categoría | Formación, proyectos, contribuciones y experiencia | El checklist explica los requisitos por categoría |
 | 3 | Evidencias y agenda | Subida y descarga, calendario o lista de pendientes | Permisos de archivos, metadatos y recordatorios | Cada persona solo puede consultar sus documentos y pendientes |
-| 4 | Piloto | Revisión de teclado, móvil y recorridos con investigadores | Revisión de aislamiento, cuotas y recuperación | Se valida si el flujo ahorra trabajo antes de ampliar el alcance |
+| 4 | Piloto | Revisión de teclado, móvil y recorridos con investigadores | Revisión de aislamiento, cuotas y recuperación | Se valida si el flujo ahorra trabajo antes de ampliar el alcance ([guía del piloto](guia-piloto.md)) |
 
 ```mermaid
 flowchart LR
