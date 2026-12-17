@@ -130,6 +130,9 @@ filas; el archivo, borrado antes, volvió al bucket. Restaurar encima de una bas
 con datos o sobre la de la app se rechazó. El archivo de prueba se borró al
 terminar.
 
+**Primer respaldo en GitHub Actions (2026-12-16):** ejecución manual #1 del flujo
+«Respaldo diario», en verde en 51 segundos, con los secretos configurados.
+
 ## Comandos de base de datos
 
 | Comando | Qué hace |
@@ -220,7 +223,7 @@ su propio entorno de identidad aislado, de modo que tendrá su propia
 |---|---|---|
 | Email y contraseña | Habilitado, con registro abierto | HU-01 y HU-03 |
 | Proveedores OAuth | Ninguno | Google venía activo por defecto y se retiró: el backlog no lo pide |
-| Verificación de correo | Obligatoria, por código OTP | El proveedor de correo compartido de Neon **no admite enlaces de verificación**, solo códigos. Para enlaces con dominio propio hay que configurar SMTP propio |
+| Verificación de correo | Obligatoria, por código OTP | El proveedor compartido de Neon **no admitía enlaces**, solo códigos, y la app se hizo para códigos. Desde el 2026-12-16 se envía por el SMTP de Brevo ([Correo de verificación](#correo-de-verificación)) |
 | Inicio automático tras verificar | Sí | |
 | Revocar sesiones al restablecer contraseña | Sí | Evita que una sesión robada sobreviva al cambio de clave |
 | `allow_localhost` | `true` | **Desactivar antes de producción** |
@@ -292,9 +295,30 @@ prefiere un aviso doble a uno perdido.
 
 ### Correo de verificación
 
-El remitente compartido es `auth@mail.myneon.app`. Para el piloto conviene
-configurar un proveedor SMTP propio: mejora la entregabilidad y permite usar
-enlaces en vez de códigos.
+Desde el 2026-12-16 los correos de identidad (código de verificación y de
+recuperación) salen por el **SMTP de Brevo**, no por el remitente compartido de
+Neon. Se configura en la consola de Neon (Auth → Email, rama `main`):
+
+| Campo | Valor |
+|---|---|
+| Host y puerto | `smtp-relay.brevo.com`, `587` |
+| Username | El **Login** SMTP de Brevo (SMTP & API → SMTP), con forma `…@smtp-brevo.com`. No es el host: con el host Brevo responde `535 Authentication failed` |
+| Password | Una clave SMTP de Brevo (`xsmtpsib-…`), distinta de la clave de API de los avisos (`xkeysib-…`) |
+| Sender | El remitente verificado en Brevo, con el nombre `Trayecta` |
+
+Correo de prueba enviado el 2026-12-16: llegó a la bandeja de entrada de Gmail,
+no a spam. Se siguen usando
+códigos y no enlaces: la app está hecha para ese flujo.
+
+**Pendiente: remitente institucional.** Hoy el remitente es una dirección
+personal de Gmail, que puede caer en spam porque Gmail publica DMARC y el correo
+sale por servidores de Brevo. Juan quiere pasarlo a una cuenta institucional
+(Microsoft 365). El camino más directo es verificar el dominio de la universidad
+en Brevo (registros SPF y DKIM en su DNS, que debe agregar TI) y seguir enviando
+por Brevo con esa dirección. Enviar directamente por el SMTP de Microsoft 365
+depende de que el inquilino permita autenticación SMTP con usuario y clave, que
+Microsoft está retirando: Neon solo admite ese tipo de acceso. El mismo
+remitente sirve para los avisos (`CORREO_REMITENTE`).
 
 ### Vocabulario de errores del servicio de identidad
 

@@ -60,7 +60,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **3.4** | Pantallas de la Entrega 3 | **Completada** |
 | **4.1** | Aislamiento y cuotas | **Completada** |
 | **4.2** | Despliegue en Vercel | **Completada** |
-| **4.3** | Respaldos y recuperación | **En revisión** |
+| **4.3** | Respaldos y recuperación | **Completada** |
+| **4.4** | Correo de identidad por SMTP de Brevo | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -104,8 +105,8 @@ propio entorno de identidad aislado**, con su propia `NEON_AUTH_BASE_URL`.
 El proveedor de correo compartido de Neon (`auth@mail.myneon.app`) **no admite
 enlaces de verificación, solo códigos**. Esto condicionó el diseño: hay que usar
 los endpoints de OTP, no los del flujo por enlace. Para enlaces con dominio
-propio hace falta configurar SMTP propio, que conviene antes del piloto por
-entregabilidad.
+propio hacía falta SMTP propio: desde el 2026-12-16 se envía por el SMTP de
+Brevo (etapa 4.4), aunque se siguen usando códigos.
 
 El plugin de organizaciones viene activo por defecto y crea `organization`,
 `member` e `invitation` en `neon_auth`. No está en el alcance de las entregas 1
@@ -592,8 +593,14 @@ Auth y `APP_URL` en GitHub. Probado con sesión real en producción el
 **4.3 Respaldos:** decisión de Juan: copias cifradas a diario en GitHub Actions
 y, cuando quiera, en su equipo (`npm run respaldo`), además de la restauración a
 un momento de Neon (6 horas) y su instantánea manual antes de cada migración.
-Restauración probada contra Neon en una rama temporal el 2026-12-16; ver
+Restauración probada contra Neon en una rama temporal el 2026-12-16 y primer
+respaldo diario de GitHub Actions en verde; ver
 [operacion.md](operacion.md#respaldos-y-recuperación).
+
+**4.4 Correo de identidad:** los códigos de verificación y de recuperación salen
+por el SMTP de Brevo desde el 2026-12-16, con el nombre «Trayecta»; correo de
+prueba recibido en la bandeja de entrada. Pendiente: remitente institucional en lugar de la dirección
+personal de Gmail ([operacion.md](operacion.md#correo-de-verificación)).
 
 **Entrega 3 (desde 2026-12-15).** Decisiones de Juan: las evidencias pertenecen
 a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan
@@ -661,7 +668,7 @@ sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
   y las operaciones sin sesión se rechazan. El puerto de sesión existe
   precisamente para que esto sea ejecutable.
 - Desactivar `allow_localhost` y registrar `trusted_origins` antes del piloto.
-- Considerar SMTP propio, para enlaces de verificación y mejor entregabilidad.
+- SMTP propio: hecho en la 4.4 (Brevo). Falta un remitente institucional.
 
 ---
 

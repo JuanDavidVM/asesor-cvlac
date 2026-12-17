@@ -41,7 +41,8 @@ correspondiente falla.
 
 - Desactivar `allow_localhost` y registrar `trusted_origins` en Neon.
 - Crear la rama de revisión de Neon, con su propia `NEON_AUTH_BASE_URL`.
-- SMTP propio para el correo de verificación.
+- Remitente institucional para los correos de identidad y de avisos: hoy es una
+  dirección personal de Gmail ([operacion.md](operacion.md#correo-de-verificación)).
 - Limitar el CORS del bucket `evidencias` a los dominios de la app.
 - Los secretos de GitHub Actions dan acceso a la base de producción: revisar
   quién administra el repositorio y rotarlos si cambia el equipo.
