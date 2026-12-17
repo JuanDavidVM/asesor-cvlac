@@ -61,7 +61,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **4.1** | Aislamiento y cuotas | **Completada** |
 | **4.2** | Despliegue en Vercel | **Completada** |
 | **4.3** | Respaldos y recuperación | **Completada** |
-| **4.4** | Correo de identidad por SMTP de Brevo | **En revisión** |
+| **4.4** | Correo de identidad por SMTP de Brevo | **Completada** |
+| **4.5** | CORS del bucket de evidencias | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -601,6 +602,13 @@ respaldo diario de GitHub Actions en verde; ver
 por el SMTP de Brevo desde el 2026-12-16, con el nombre «Trayecta»; correo de
 prueba recibido en la bandeja de entrada. Pendiente: remitente institucional en lugar de la dirección
 personal de Gmail ([operacion.md](operacion.md#correo-de-verificación)).
+
+**4.5 CORS del bucket:** el bucket `evidencias` admitía subidas desde cualquier
+origen. Desde el 2026-12-16 la regla de la rama `main` admite solo producción y
+`http://localhost:3000`, solo `PUT` y solo `content-type`; la rama `revision`
+la hereda. `npm run evidencias:cors` la muestra, la cambia y la comprueba como
+lo haría un navegador. Probado con un navegador en local y en producción;
+detalle en [operacion.md](operacion.md#almacenamiento-de-evidencias).
 
 **Entrega 3 (desde 2026-12-15).** Decisiones de Juan: las evidencias pertenecen
 a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan
