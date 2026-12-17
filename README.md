@@ -66,7 +66,8 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | [Pantallas de la Entrega 3](docs/pantallas-entrega3.md) | Evidencias, recordatorios y su panel en cada registro |
 | [Contratos de la Entrega 2](docs/contratos-entrega2.md) | Formación, experiencia, proyectos, aportes e idiomas |
 | [Contratos de la Entrega 3](docs/contratos-entrega3.md) | Recordatorios y evidencias |
-| [Contratos de la Entrega 4](docs/contratos-entrega4.md) | Límite de escrituras y cupos por cuenta del piloto |
+| [Contratos de la Entrega 4](docs/contratos-entrega4.md) | Límite de escrituras, cupos por cuenta y datos personales del piloto |
+| [Guía del piloto](docs/guia-piloto.md) | Sesiones con investigadores, tareas, cuestionario y cómo se decide |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |
 | [Operación](docs/operacion.md) | Entornos, Neon, despliegue y recuperación |
