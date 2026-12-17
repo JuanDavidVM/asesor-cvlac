@@ -6,7 +6,7 @@
 | Revisión | Rama o proyecto Neon con datos ficticios | Aceptación y revisión cruzada |
 | Producción | Proyecto y credenciales dedicados | Datos reales |
 
-El alojamiento web debe soportar Next.js con ejecución en servidor. Elegir el proveedor antes del piloto y colocar la app cerca de la región de Neon. Configurar credenciales solo en el entorno de servidor. Antes de habilitar auth, registrar las URLs válidas de cada entorno en Neon. Antes de habilitar archivos, crear un bucket privado con límites y probar el acceso entre dos cuentas.
+La app se publica en Vercel (decisión de Juan, 2026-12-16), cerca de la región de Neon; ver [Despliegue en Vercel](#despliegue-en-vercel). Configurar credenciales solo en el entorno de servidor. Antes de habilitar auth, registrar las URLs válidas de cada entorno en Neon. Antes de habilitar archivos, crear un bucket privado con límites y probar el acceso entre dos cuentas.
 
 Al incorporar Drizzle, versionar el SQL de cada migración. Aplicarla primero en revisión y después en producción como paso explícito de despliegue. Mantener un plan de exportación de PostgreSQL y otro para archivos. Probar cómo recuperar ambos antes del piloto.
 
@@ -35,6 +35,40 @@ En Neon Free, el cómputo de PostgreSQL se duerme por inactividad y despierta co
 
 El esquema de `src/server/env.ts` valida estas variables al primer acceso y
 falla con el **nombre** de la variable inválida, nunca con su valor.
+
+## Despliegue en Vercel
+
+Proyecto `asesor-cvlac` del equipo «juandavidvm's projects», conectado a
+`JuanDavidVM/asesor-cvlac` (creado el 2026-12-16). Cada push a `main` despliega
+producción en `https://asesor-cvlac.vercel.app`; cada PR genera una vista previa.
+Las funciones corren en `iad1` (Washington), la región por defecto, junto a Neon
+`us-east-1`. Node lo fija `engines` en `package.json` (`>=22 <25`): sin el tope,
+Vercel tomaría la versión más nueva, que no se ha probado.
+
+Variables de **Producción** (Settings → Environment Variables):
+
+| Variable | Quién la carga | Valor |
+|---|---|---|
+| `NEON_AUTH_BASE_URL`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `EVIDENCIAS_BUCKET` | Cargadas con el proyecto | Las mismas de `.env.local`: no son secretas |
+| `APP_URL` | Cargada con el proyecto | `https://asesor-cvlac.vercel.app`, sin `/` al final |
+| `DATABASE_URL` | Juan, como *Sensitive* | La de `.env.local` (rama `main`, con `-pooler`) |
+| `NEON_AUTH_COOKIE_SECRET` | Juan, como *Sensitive* | Uno **nuevo**, distinto del local: `openssl rand -base64 48` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Juan, como *Sensitive* | Los de `.env.local`, o mejor una credencial nueva solo para producción |
+
+Las vistas previas **no** tienen variables a propósito: mientras no exista la
+rama de revisión de Neon, apuntarían a la base real. Abren, pero sin base.
+
+Al cambiar una variable hay que volver a desplegar (Deployments → ⋯ →
+Redeploy): Vercel no la aplica a lo que ya está publicado.
+
+Pendiente al publicar por primera vez:
+
+- Registrar `https://asesor-cvlac.vercel.app` en `trusted_origins` de Neon Auth.
+- Crear en GitHub la variable `APP_URL` (Actions → Variables) con esa misma
+  dirección, para que los enlaces de los avisos lleven a la app publicada.
+- Revisar la protección de despliegues: el proyecto nace con la protección
+  estándar de Vercel, que deja abierta la dirección de producción y pide sesión
+  de Vercel en las vistas previas.
 
 ## Comandos de base de datos
 

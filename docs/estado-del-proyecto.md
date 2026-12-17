@@ -58,7 +58,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **3.2** | Evidencias (backend) | **Completada** |
 | **3.3** | Aviso por correo de recordatorios | **Completada** |
 | **3.4** | Pantallas de la Entrega 3 | **Completada** |
-| **4.1** | Aislamiento y cuotas | **En revisión** |
+| **4.1** | Aislamiento y cuotas | **Completada** |
+| **4.2** | Despliegue en Vercel | **En curso** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -580,6 +581,11 @@ ni el límite. Límite de 60 escrituras por minuto y cuenta, contado en la tabla
 de Neon el 2026-12-16 y probada allí con una escritura real), y cupos por cuenta
 al crear. Comprobado rompiendo el código a propósito
 en 14 puntos: las pruebas fallan en todos.
+
+**4.2 Despliegue:** proyecto `asesor-cvlac` en Vercel, conectado al repositorio
+el 2026-12-16; producción en `https://asesor-cvlac.vercel.app`. Variables no
+secretas cargadas; las credenciales las carga Juan. Detalle y pendientes en
+[operacion.md](operacion.md#despliegue-en-vercel).
 
 **Entrega 3 (desde 2026-12-15).** Decisiones de Juan: las evidencias pertenecen
 a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan
