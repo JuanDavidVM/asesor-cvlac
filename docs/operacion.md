@@ -2,9 +2,9 @@
 
 | Entorno | Datos | Uso |
 |---|---|---|
-| Local | Ficticios y credenciales de desarrollo | Implementación |
-| Revisión | Rama o proyecto Neon con datos ficticios | Aceptación y revisión cruzada |
-| Producción | Proyecto y credenciales dedicados | Datos reales |
+| Local | Ficticios; `.env.local` apunta a la rama `revision` de Neon | Implementación |
+| Revisión | Rama `revision` de Neon (`br-fragrant-darkness-bbofxej5`), datos ficticios | Desarrollo local, aceptación y primera aplicación de cada migración |
+| Producción | Rama `main` de Neon y `https://asesor-cvlac.vercel.app` | Datos reales |
 
 La app se publica en Vercel (decisión de Juan, 2026-12-16), cerca de la región de Neon; ver [Despliegue en Vercel](#despliegue-en-vercel). Configurar credenciales solo en el entorno de servidor. Antes de habilitar auth, registrar las URLs válidas de cada entorno en Neon. Antes de habilitar archivos, crear un bucket privado con límites y probar el acceso entre dos cuentas.
 
@@ -55,8 +55,12 @@ Variables de **Producción** (Settings → Environment Variables):
 | `NEON_AUTH_COOKIE_SECRET` | Juan, como *Sensitive* | Uno **nuevo**, distinto del local: `openssl rand -base64 48` |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Juan, como *Sensitive* | Los de `.env.local`, o mejor una credencial nueva solo para producción |
 
-Las vistas previas **no** tienen variables a propósito: mientras no exista la
-rama de revisión de Neon, apuntarían a la base real. Abren, pero sin base.
+Las vistas previas (**Preview**) apuntan a la rama `revision`: tienen cargadas
+`NEON_AUTH_BASE_URL`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` y `EVIDENCIAS_BUCKET`
+de esa rama, pero no sus credenciales, y en ellas **no se puede iniciar sesión**:
+su dirección cambia en cada despliegue y Neon Auth solo admite el comodín como
+primera etiqueta (`*.vercel.app`), que confiaría en cualquier app de Vercel. Para
+revisar con sesión se usa el entorno local contra `revision`.
 
 Al cambiar una variable hay que volver a desplegar (Deployments → ⋯ →
 Redeploy): Vercel no la aplica a lo que ya está publicado.
@@ -154,12 +158,15 @@ terminar.
    la clave foránea de `investigador`. Si hay `CREATE`, `ALTER` o `DROP` sobre
    `neon_auth`, no aplicarlo: ese esquema lo gestiona Managed Better Auth. Ver
    [ADR-0002](adr/0002-driver-postgresql-y-frontera-neon-auth.md).
-4. `npm run db:migrate` en la rama de revisión de Neon.
+4. `npm run db:migrate` con `.env.local`, que apunta a la rama `revision`.
 5. `npm run db:verify` para comprobar integridad.
 6. Documentar el cambio y abrir el PR con el SQL incluido.
 7. Antes de aplicarla en producción, crear la instantánea manual de Neon (ver
    [Respaldos y recuperación](#respaldos-y-recuperación)).
-8. Aplicar en producción como paso explícito de despliegue, nunca automático.
+8. Aplicar en producción como paso explícito de despliegue, nunca automático:
+   `DATABASE_URL=<cadena de main> npm run db:migrate`, con la cadena de la rama
+   `main` (consola de Neon → Connect). La variable del comando manda sobre la de
+   `.env.local`.
 
 Ninguna migración destructiva se aplica sin autorización previa.
 
@@ -211,11 +218,27 @@ guardan en `.env.local`. No se versionan.
 La región se eligió por ruta de red desde Colombia y por coincidir con la región
 por defecto de Vercel, para que la aplicación quede cerca de la base de datos.
 
-Mientras no haya datos reales, la rama `main` hace de entorno de desarrollo.
-Antes del piloto hay que crear una rama de revisión aparte, con datos ficticios,
-tal como define la tabla de entornos de este documento. Cada rama de Neon recibe
-su propio entorno de identidad aislado, de modo que tendrá su propia
-`NEON_AUTH_BASE_URL`.
+### Rama de revisión
+
+`revision` (`br-fragrant-darkness-bbofxej5`) se creó el 2026-12-16 como hija de
+`main`, cuando `main` aún no tenía datos de investigadores: solo la cuenta de
+Juan, que por eso existe en las dos. Trabajar ahí siempre con datos ficticios.
+Hereda de `main` el esquema, la configuración SMTP de Brevo y el bucket privado
+`evidencias`, y tiene su propio servicio de identidad:
+
+| Variable de `.env.local` | Valor en `revision` |
+|---|---|
+| `DATABASE_URL` | Consola de Neon → rama `revision` → Connect → Pooled connection |
+| `NEON_AUTH_BASE_URL` | `https://ep-little-pond-bbithc5x.neonauth.c-15.us-east-1.aws.neon.tech/neondb/auth` |
+| `AWS_ENDPOINT_URL_S3` | `https://br-fragrant-darkness-bbofxej5.storage.c-15.us-east-1.aws.neon.tech` |
+
+La credencial de almacenamiento de `main` también sirve en `revision`. Una
+sesión iniciada contra `main` no vale en `revision`: hay que volver a entrar.
+Los flujos de GitHub Actions (avisos y respaldos) siguen apuntando a `main`.
+
+Para empezar de nuevo desde producción: Neon → rama `revision` → Reset from
+parent. Eso copia los datos de `main`: hacerlo solo mientras `main` no tenga
+datos reales de investigadores.
 
 ### Configuración de identidad
 
@@ -226,8 +249,8 @@ su propio entorno de identidad aislado, de modo que tendrá su propia
 | Verificación de correo | Obligatoria, por código OTP | El proveedor compartido de Neon **no admitía enlaces**, solo códigos, y la app se hizo para códigos. Desde el 2026-12-16 se envía por el SMTP de Brevo ([Correo de verificación](#correo-de-verificación)) |
 | Inicio automático tras verificar | Sí | |
 | Revocar sesiones al restablecer contraseña | Sí | Evita que una sesión robada sobreviva al cambio de clave |
-| `allow_localhost` | `true` | **Desactivar antes de producción** |
-| `trusted_origins` | Vacío | **Registrar la URL real de cada entorno antes del piloto** |
+| `allow_localhost` | `true` | En `main`, **desactivar cuando el entorno local use `revision`**; en `revision` se queda activo |
+| `trusted_origins` | `https://asesor-cvlac.vercel.app` | Registrado el 2026-12-16; `revision` lo heredó al crearse |
 
 El plugin de organizaciones viene activo por defecto y crea las tablas
 `organization`, `member` e `invitation` en `neon_auth`. No está en el alcance de

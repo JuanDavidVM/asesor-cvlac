@@ -40,7 +40,8 @@ correspondiente falla.
 ## Pendiente antes del piloto
 
 - Desactivar `allow_localhost` y registrar `trusted_origins` en Neon.
-- Crear la rama de revisión de Neon, con su propia `NEON_AUTH_BASE_URL`.
+- Desactivar `allow_localhost` en la rama `main`: el desarrollo local ya usa la
+  rama `revision` (creada el 2026-12-16).
 - Remitente institucional para los correos de identidad y de avisos: hoy es una
   dirección personal de Gmail ([operacion.md](operacion.md#correo-de-verificación)).
 - Limitar el CORS del bucket `evidencias` a los dominios de la app.

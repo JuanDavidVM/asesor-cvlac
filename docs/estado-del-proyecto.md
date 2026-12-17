@@ -86,9 +86,9 @@ contraseña y el perfil con una sesión real.
 Región elegida por ruta de red desde Colombia y por coincidir con la región por
 defecto de Vercel, para que la aplicación quede cerca de la base de datos.
 
-Mientras no haya datos reales, `main` hace de entorno de desarrollo. Antes del
-piloto hay que crear una rama de revisión aparte. **Cada rama de Neon recibe su
-propio entorno de identidad aislado**, con su propia `NEON_AUTH_BASE_URL`.
+Desde el 2026-12-16 el desarrollo usa la rama `revision` y `main` es
+producción. **Cada rama de Neon recibe su propio entorno de identidad aislado**,
+con su propia `NEON_AUTH_BASE_URL`; ver [operacion.md](operacion.md#rama-de-revisión).
 
 ### Identidad: configuración aplicada
 
@@ -99,8 +99,8 @@ propio entorno de identidad aislado**, con su propia `NEON_AUTH_BASE_URL`.
 | Verificación de correo | **Obligatoria, por código OTP** |
 | Inicio automático tras verificar | Sí |
 | Revocar sesiones al restablecer contraseña | Sí |
-| `allow_localhost` | `true` — **desactivar antes de producción** |
-| `trusted_origins` | Vacío — **registrar la URL real antes del piloto** |
+| `allow_localhost` | `true` en `main` — **desactivar cuando el entorno local use `revision`** |
+| `trusted_origins` | `https://asesor-cvlac.vercel.app` (2026-12-16) |
 
 El proveedor de correo compartido de Neon (`auth@mail.myneon.app`) **no admite
 enlaces de verificación, solo códigos**. Esto condicionó el diseño: hay que usar
@@ -667,7 +667,8 @@ sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
   solo lo suyo, A no puede modificar registros de B, B no puede borrar los de A,
   y las operaciones sin sesión se rechazan. El puerto de sesión existe
   precisamente para que esto sea ejecutable.
-- Desactivar `allow_localhost` y registrar `trusted_origins` antes del piloto.
+- `trusted_origins` registrado en `main` (2026-12-16). Falta desactivar
+  `allow_localhost` en `main` cuando el entorno local use `revision`.
 - SMTP propio: hecho en la 4.4 (Brevo). Falta un remitente institucional.
 
 ---
@@ -678,6 +679,6 @@ sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
 |---|---|
 | `npm audit` | 4 avisos `moderate` en `esbuild`, transitivo de `drizzle-kit`, solo desarrollo. El arreglo automático baja drizzle-kit a 0.18.1, incompatible. Aceptado y documentado |
 | Proxy de sesión | `src/proxy.ts` renueva la cookie. Si se añade una ruta pública, hay que listarla allí o redirigirá a `/acceso` |
-| Rama de revisión en Neon | Crear antes del piloto, con su propia `NEON_AUTH_BASE_URL` |
+| Rama de revisión en Neon | Creada el 2026-12-16 (`revision`). Falta desactivar `allow_localhost` en `main` cuando el entorno local ya no la use |
 | Plugin de organizaciones | Activo por defecto en Neon, fuera de alcance. Sin efecto por ahora |
 | Tabla de errores | Vive de evidencia observada. Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo detecta |
