@@ -10,6 +10,9 @@ import { FormularioProducto } from "../formulario";
 export const metadata: Metadata = { title: "Nuevo producto" };
 export const dynamic = "force-dynamic";
 
+/** La ruta de CvLAC sin la familia, que ya es el título de la sección. */
+const sinFamilia = (ruta: string, familia: string) => (ruta.startsWith(`${familia} › `) ? ruta.slice(familia.length + 3) : ruta);
+
 /**
  * Sin `?tipo`, se elige el tipo por familia. Un tipo que va dentro de otro
  * (como el póster de un evento) llega con `?padre=` y solo se acepta si ese
@@ -39,15 +42,18 @@ export default async function NuevoProductoPage({ searchParams }: { searchParams
                 {f.tipos.map((t) => (
                   <Link key={t.clave} className="tipo-boton" href={`/produccion/nuevo?tipo=${t.clave}`}>
                     <b>{t.nombre}</b>
-                    <small>{t.hijos?.length ? "Con sus productos dentro, como en CvLAC" : t.ruta}</small>
+                    <small>{t.hijos?.length ? "Con sus productos dentro, como en CvLAC" : sinFamilia(t.ruta, f.nombre)}</small>
                   </Link>
                 ))}
               </div>
+              {f.familia === "bibliografica" ? (
+                <p className="sutil" style={{ marginTop: 12 }}>
+                  Artículos, libros y capítulos resultado de investigación, e informes de investigación, siguen en{" "}
+                  <Link href="/publicaciones/nueva">Publicaciones</Link>. «Otro libro publicado» no está: CvLAC ya no deja crearlo.
+                </p>
+              ) : null}
             </section>
           ))}
-          <p className="sutil">
-            Artículos, libros, capítulos e informes de investigación siguen en <Link href="/publicaciones/nueva">Publicaciones</Link>.
-          </p>
         </div>
       </div>
     );
@@ -61,7 +67,7 @@ export default async function NuevoProductoPage({ searchParams }: { searchParams
       return (
         <div className="contenedor pila" style={{ maxWidth: 640 }}>
           <Aviso tipo="error">
-            Un {tipo.nombre.toLowerCase()} se registra dentro de su {tipoProducto(tipo.dentroDe)?.nombre.toLowerCase()}. Ábrelo y
+            «{tipo.nombre}» se registra dentro de su {tipoProducto(tipo.dentroDe)?.nombre.toLowerCase()}. Ábrelo y
             añádelo desde allí.
           </Aviso>
           <Link href="/produccion">Volver a producción</Link>

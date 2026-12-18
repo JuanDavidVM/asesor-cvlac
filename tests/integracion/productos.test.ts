@@ -98,7 +98,22 @@ describirConBase("productos del catálogo", () => {
     }
     expect(await db.$count(producto, eq(producto.propietarioId, ana.usuarioId))).toBe(2);
     const dentro = await ejecutarCrearProducto(con(ana), { ...evento, padreId: ev.id });
-    expect(dentro).toMatchObject({ errores: { padreId: ["Un evento científico no va dentro de otro producto."] } });
+    expect(dentro).toMatchObject({ errores: { padreId: ["«Evento científico» no va dentro de otro producto."] } });
+  });
+
+  it("los tipos bibliográficos se guardan sueltos, con su checklist y sin cambiar de tipo", async () => {
+    const libro = await crear(ana, {
+      tipo: "libro_formacion",
+      titulo: "Libro de Formación Ficticio",
+      campos: { publicacion: "2024-02", isbn: "978-958-15481-8-8", tipoLibro: "Texto", editorial: "Editorial Ficticia", disciplinas: ["Educación"] },
+    });
+    expect(libro).toMatchObject({ tipo: "libro_formacion", padreId: null, anio: 2024, mes: 2, checklist: { estado: "preparado" } });
+    const ev = await crear(ana);
+    const dentro = await ejecutarCrearProducto(con(ana), { tipo: "boletin_divulgativo", padreId: ev.id, titulo: "Boletín Ficticio", campos: {} });
+    expect(dentro).toMatchObject({ errores: { padreId: ["«Boletín divulgativo» no va dentro de otro producto."] } });
+    const cambio = await ejecutarActualizarProducto(con(ana), libro.id, { tipo: "manual_guia", titulo: "Otro", campos: {} });
+    expect(cambio).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { tipo: [expect.any(String)] } });
+    expect(await ejecutarConsultarProducto(con(beto), libro.id)).toMatchObject(NO_ENCONTRADO);
   });
 
   it("lo ajeno no se lee, no se cambia, no se marca ni se borra", async () => {

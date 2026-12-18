@@ -123,3 +123,82 @@ describe("checklist de productos", () => {
     expect(evaluarProducto({ tipo: "retirado", campos: {}, reportadoEn: null })).toEqual({ estado: "pendiente", faltantes: [] });
   });
 });
+
+describe("producción bibliográfica (5.2)", () => {
+  const BIBLIOGRAFICOS = [
+    "boletin_divulgativo",
+    "libro_creacion",
+    "libro_divulgacion",
+    "libro_formacion",
+    "manual_guia",
+    "otra_publicacion_divulgativa",
+    "otro_articulo",
+    "otro_capitulo",
+    "traduccion",
+    "nota_cientifica",
+    "traduccion_filologica",
+  ];
+  const obligatorios = (tipo: string) =>
+    evaluarProducto({ tipo, campos: {}, reportadoEn: null })
+      .faltantes.filter((f) => f.obligatorio)
+      .map((f) => f.campo);
+
+  it("están todos, sueltos y en su familia; los de investigación siguen en Publicaciones", () => {
+    const familia = tiposPorFamilia().find((f) => f.familia === "bibliografica");
+    expect(familia?.tipos.map((t) => t.clave)).toEqual(BIBLIOGRAFICOS);
+    for (const clave of BIBLIOGRAFICOS) expect(tipoProducto(clave)?.dentroDe, clave).toBeUndefined();
+    expect(tipoProducto("articulo")).toBeUndefined();
+    expect(tipoProducto("otro_libro")).toBeUndefined();
+  });
+
+  it("el checklist pide lo que cada formulario marca con asterisco", () => {
+    expect(obligatorios("boletin_divulgativo")).toEqual(["fechaPublicacion", "institucion"]);
+    expect(obligatorios("libro_creacion")).toEqual(["publicacion", "editorial", "disciplinas"]);
+    expect(obligatorios("libro_divulgacion")).toEqual(["publicacion", "isbn", "editorial", "disciplinas"]);
+    expect(obligatorios("libro_formacion")).toEqual(["publicacion", "isbn", "tipoLibro", "editorial", "disciplinas"]);
+    expect(obligatorios("manual_guia")).toEqual(["publicacion", "isbn", "editorial", "disciplinas", "proyecto"]);
+    expect(obligatorios("otra_publicacion_divulgativa")).toEqual(["publicacion"]);
+    expect(obligatorios("otro_articulo")).toEqual(["clase", "paginaInicial", "paginaFinal", "publicacion", "revista", "volumen"]);
+    expect(obligatorios("otro_capitulo")).toEqual(["paginaInicial", "numeroPaginas", "publicacion", "libro"]);
+    expect(obligatorios("traduccion")).toEqual(["clase", "publicacion"]);
+    expect(obligatorios("nota_cientifica")).toEqual(["paginaInicial", "paginaFinal", "publicacion", "revista", "volumen"]);
+    expect(obligatorios("traduccion_filologica")).toEqual(["publicacion", "isbn", "editorial", "disciplinas"]);
+  });
+
+  it("los libros que adjuntan soportes los declaran", () => {
+    expect(tipoProducto("libro_creacion")?.soportes).toHaveLength(2);
+    expect(tipoProducto("traduccion_filologica")?.soportes).toHaveLength(2);
+    for (const clave of ["libro_divulgacion", "libro_formacion", "manual_guia"]) expect(tipoProducto(clave)?.soportes, clave).toHaveLength(1);
+    expect(tipoProducto("otro_articulo")?.soportes).toBeUndefined();
+  });
+
+  it("toma año y mes del campo de publicación y valida sus formatos", () => {
+    const libro = (campos: Record<string, unknown>) => ({ tipo: "libro_formacion", titulo: "Libro Ficticio", campos });
+    expect(validar(libro({ publicacion: "2023-05" }))).toMatchObject({ anio: 2023, mes: 5 });
+    expect(validar(libro({ publicacion: "2023" }))).toMatchObject({ anio: 2023, mes: null });
+    expect(validar({ tipo: "boletin_divulgativo", titulo: "Boletín", campos: { fechaPublicacion: "2022-11-30" } })).toMatchObject({ anio: 2022, mes: 11 });
+    const e = erroresDe(libro({ publicacion: "2023-13", isbn: "123", medioPublicacion: "indexado_bci_scopus", disciplinas: "x".repeat(201) }));
+    expect(Object.keys(e).sort()).toEqual(["disciplinas", "isbn", "medioPublicacion", "publicacion"]);
+    const filologica = { tipo: "traduccion_filologica", titulo: "Edición Ficticia", campos: { medioPublicacion: "indexado_bci_scopus" } };
+    expect(validar(filologica).campos).toEqual({ medioPublicacion: "indexado_bci_scopus" });
+  });
+
+  it("las clases son las de CvLAC y la revista lleva su ISSN como texto", () => {
+    const articulo = (campos: Record<string, unknown>) => ({ tipo: "otro_articulo", titulo: "Columna Ficticia", campos });
+    expect(validar(articulo({ clase: "columna_opinion", fasciculo: "N/A", doi: "doi: 10.1145/1067268" })).campos).toEqual({
+      clase: "columna_opinion",
+      fasciculo: "N/A",
+      doi: "10.1145/1067268",
+    });
+    expect(erroresDe(articulo({ clase: "blog" })).clase).toHaveLength(1);
+    expect(validar({ tipo: "libro_creacion", titulo: "Poemario", campos: { issn: "1234-567x" } }).campos).toEqual({ issn: "1234-567X" });
+    const completo = {
+      publicacion: "2024-02",
+      isbn: "978-958-15481-8-8",
+      tipoLibro: "Texto universitario",
+      editorial: "Editorial Ficticia",
+      disciplinas: ["Educación"],
+    };
+    expect(evaluarProducto({ tipo: "libro_formacion", campos: completo, reportadoEn: null }).estado).toBe("preparado");
+  });
+});

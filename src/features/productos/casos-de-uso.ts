@@ -66,10 +66,10 @@ const errorPadre = () => new ErrorValidacion("Revisa el producto.", { padreId: [
 export async function crearProducto({ db, usuarioId }: Contexto, datos: DatosProducto): Promise<Producto> {
   const tipo = tipoProducto(datos.tipo)!;
   if (!tipo.dentroDe && datos.padreId) {
-    throw new ErrorValidacion("Revisa el producto.", { padreId: [`Un ${tipo.nombre.toLowerCase()} no va dentro de otro producto.`] });
+    throw new ErrorValidacion("Revisa el producto.", { padreId: [`«${tipo.nombre}» no va dentro de otro producto.`] });
   }
   if (tipo.dentroDe && !datos.padreId) {
-    throw new ErrorValidacion("Revisa el producto.", { padreId: [`Elige el producto al que pertenece este ${tipo.nombre.toLowerCase()}.`] });
+    throw new ErrorValidacion("Revisa el producto.", { padreId: [`«${tipo.nombre}» va dentro de otro producto: elige a cuál pertenece.`] });
   }
   try {
     return await db.transaction(async (tx) => {
