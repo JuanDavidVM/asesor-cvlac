@@ -24,6 +24,7 @@ const ACCIONES = [
   ...SECCIONES_TRAYECTORIA.map((s) => ({ href: `${s.href}/nueva`, nombre: s.nuevo, pista: "Crear" })),
   ...SECCIONES_TRAYECTORIA.map((s) => ({ href: s.href, nombre: s.nombre, pista: "Trayectoria" })),
   { href: "/recordatorios/nuevo", nombre: "Nuevo recordatorio", pista: "Crear" },
+  { href: "/recordatorios/calendario", nombre: "Calendario de recordatorios", pista: "Recordatorios" },
   { href: "/evidencias#subir", nombre: "Subir evidencia", pista: "Crear" },
   { href: "/perfil#lineas", nombre: "Líneas de investigación", pista: "Perfil" },
   { href: "/perfil#aportes", nombre: "Aportes y contribuciones", pista: "Perfil" },

@@ -51,9 +51,14 @@ export default async function RecordatoriosPage({
           <h1>Recordatorios</h1>
           <p>Plazos para reportar, adjuntar soportes o revisar antes de la medición. Si quieres, te avisamos por correo.</p>
         </div>
-        <Link className="btn btn-primario" href="/recordatorios/nuevo">
-          Nuevo recordatorio
-        </Link>
+        <div className="fila">
+          <Link className="btn btn-secundario" href="/recordatorios/calendario">
+            Ver calendario
+          </Link>
+          <Link className="btn btn-primario" href="/recordatorios/nuevo">
+            Nuevo recordatorio
+          </Link>
+        </div>
       </div>
 
       <div className="kpis-4">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { rutaRegistro, valorOpcion } from "@/components/registros/ligados";
+import { esFechaReal } from "@/features/comun/fechas";
 
 import { opcionesRegistro } from "../../opciones-registro";
 import { FormularioRecordatorio } from "../formulario";
@@ -11,15 +12,17 @@ export const dynamic = "force-dynamic";
 /**
  * Con `?tipo=…&id=…`, llega desde un registro: lo trae elegido y vuelve a él al
  * guardar. Solo se acepta si está entre los registros propios; si no, se ignora.
+ * Con `?fecha=AAAA-MM-DD`, llega desde el calendario con ese día puesto.
  */
 export default async function NuevoRecordatorioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tipo?: string; id?: string }>;
+  searchParams: Promise<{ tipo?: string; id?: string; fecha?: string }>;
 }) {
-  const { tipo, id } = await searchParams;
+  const { tipo, id, fecha } = await searchParams;
   const opciones = await opcionesRegistro();
   const desde = opciones.find((o) => o.tipo === tipo && o.id === id);
+  const dia = fecha && esFechaReal(fecha) ? fecha : "";
 
   return (
     <div className="contenedor">
@@ -32,7 +35,8 @@ export default async function NuevoRecordatorioPage({
       <FormularioRecordatorio
         opciones={opciones}
         registroInicial={desde ? valorOpcion(desde) : ""}
-        volver={desde ? rutaRegistro(desde.tipo, desde.id) : "/recordatorios"}
+        fechaInicial={dia}
+        volver={desde ? rutaRegistro(desde.tipo, desde.id) : dia ? `/recordatorios/calendario?mes=${dia.slice(0, 7)}` : "/recordatorios"}
       />
     </div>
   );

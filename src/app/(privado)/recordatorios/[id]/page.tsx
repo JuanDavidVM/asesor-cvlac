@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AnadirCalendario } from "@/components/recordatorios/anadir-calendario";
 import { Aviso } from "@/components/ui";
 import { consultarRecordatorio } from "@/features/recordatorios/acciones";
 
@@ -33,7 +34,10 @@ export default async function EditarRecordatorioPage({ params }: { params: Promi
           <p>Al guardar se reemplaza todo el contenido con lo que ves aquí.</p>
         </div>
       </div>
-      <FormularioRecordatorio recordatorio={r.datos.recordatorio} opciones={opciones} volver="/recordatorios" />
+      <div className="pila" style={{ maxWidth: 680 }}>
+        <FormularioRecordatorio recordatorio={r.datos.recordatorio} opciones={opciones} volver="/recordatorios" />
+        <AnadirCalendario recordatorio={r.datos.recordatorio} />
+      </div>
     </div>
   );
 }

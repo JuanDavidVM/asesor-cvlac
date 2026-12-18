@@ -37,6 +37,7 @@ correspondiente falla.
 | Avisos por correo | Solo a correos verificados y solo de recordatorios propios. Lo que escribió la persona se escapa en el HTML y el asunto va en una línea. El registro de GitHub Actions solo muestra cuentas, nunca correos ni títulos. `DATABASE_URL` y la clave de Brevo viven como secretos del repositorio |
 | Datos personales (Ley 1581) | Autorización obligatoria al crear la cuenta y pantalla para quien no la tenga en la versión vigente de la política; guardada con fecha, versión y medio. La persona descarga todos sus datos y borra su cuenta desde la app; el borrado pide la contraseña. La exportación filtra por la cuenta de la sesión y no incluye claves del almacenamiento; una prueba obliga a que toda tabla nueva se exporte o se excluya con motivo |
 | Escritura en `neon_auth` | La única: borrar la fila de `neon_auth.user` de la propia cuenta al borrarla, que arrastra sesiones y datos en cascada. Son datos, no estructura: las migraciones siguen sin tocar ese esquema |
+| Calendario | «Añadir a mi calendario» se genera en el navegador con los datos de la ficha. El enlace de Google lleva solo título, fecha y enlace al recordatorio, nunca la nota; una prueba lo comprueba. Sin suscripción iCal: no hay URL secreta que filtre recordatorios |
 | Proxy de sesión | `src/proxy.ts` renueva la cookie y redirige sin sesión, pero es una capa adicional: el layout y cada operación comprueban por su cuenta |
 
 ## Pendiente antes del piloto

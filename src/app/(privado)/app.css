@@ -1224,3 +1224,160 @@ a.chip {
   border-radius: 16px;
   overflow: hidden;
 }
+
+/* Calendario de recordatorios */
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.cal-titulo {
+  min-width: 190px;
+  text-align: center;
+  font-size: 18px;
+}
+.cal-titulo::first-letter {
+  text-transform: uppercase;
+}
+.cal-leyenda {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--gris);
+}
+.cal-leyenda i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-left: 6px;
+  background: var(--azul);
+}
+.cal-leyenda i[data-estado="vencido"] {
+  background: var(--rojo);
+}
+.cal-leyenda i[data-estado="completado"] {
+  background: var(--gris-2);
+}
+.cal-mes {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+.cal-mes th {
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gris);
+  border-bottom: 1px solid var(--linea);
+}
+.cal-mes abbr {
+  text-decoration: none;
+}
+.cal-mes td {
+  height: 104px;
+  padding: 6px;
+  vertical-align: top;
+  border: 1px solid var(--linea);
+}
+.cal-mes td[data-fuera] {
+  background: var(--fondo);
+  color: var(--gris-2);
+}
+.cal-dia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--tinta-2);
+  text-decoration: none !important;
+}
+a.cal-dia:hover {
+  background: var(--azul-suave);
+}
+td[data-hoy] .cal-dia {
+  background: var(--azul);
+  color: var(--blanco);
+  font-weight: 600;
+}
+.cal-lista {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cal-chip {
+  display: block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border-left: 3px solid var(--azul);
+  background: var(--azul-suave);
+  color: var(--tinta);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none !important;
+}
+.cal-chip[data-estado="vencido"] {
+  border-left-color: var(--rojo);
+  background: var(--rojo-suave);
+}
+.cal-chip[data-estado="completado"] {
+  border-left-color: var(--gris-2);
+  background: var(--fondo);
+  color: var(--gris);
+  text-decoration: line-through !important;
+}
+.cal-chip[data-resaltada] {
+  outline: 2px solid var(--azul);
+  outline-offset: 1px;
+}
+.cal-chip:hover {
+  filter: brightness(0.96);
+}
+.cal-agenda {
+  display: none;
+}
+.cal-agenda-dia + .cal-agenda-dia {
+  margin-top: 14px;
+}
+.cal-agenda-dia h3 {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.cal-agenda-dia[data-hoy] h3 {
+  color: var(--azul);
+}
+.cal-agenda .cal-chip {
+  font-size: 14px;
+  padding: 8px 10px;
+  white-space: normal;
+}
+@media (max-width: 720px) {
+  .cal-mes {
+    display: none;
+  }
+  .cal-agenda {
+    display: block;
+  }
+  .cal-leyenda {
+    margin-left: 0;
+    width: 100%;
+  }
+}

@@ -20,18 +20,21 @@ export function FormularioRecordatorio({
   recordatorio,
   opciones,
   registroInicial = "",
+  fechaInicial = "",
   volver,
 }: {
   recordatorio?: Recordatorio;
   opciones: OpcionRegistro[];
   /** `tipo:id` del registro desde el que se pidió el recordatorio. */
   registroInicial?: string;
+  /** `AAAA-MM-DD` del día elegido en el calendario. */
+  fechaInicial?: string;
   /** A dónde se vuelve al guardar o cancelar. */
   volver: string;
 }) {
   const router = useRouter();
   const [titulo, setTitulo] = useState(recordatorio?.titulo ?? "");
-  const [fecha, setFecha] = useState(recordatorio?.fecha ?? "");
+  const [fecha, setFecha] = useState(recordatorio?.fecha ?? fechaInicial);
   const [nota, setNota] = useState(recordatorio?.nota ?? "");
   const [registro, setRegistro] = useState(recordatorio?.registro ? valorOpcion(recordatorio.registro) : registroInicial);
   const [aviso, setAvisoDias] = useState(recordatorio?.avisoDias == null ? "" : String(recordatorio.avisoDias));
@@ -57,7 +60,8 @@ export function FormularioRecordatorio({
     iniciar(async () => {
       const r = recordatorio ? await actualizarRecordatorio(recordatorio.id, entrada) : await crearRecordatorio(entrada);
       if (r.ok) {
-        router.push(`${volver}?guardado=${r.datos.recordatorio.id}`);
+        // `volver` puede traer ya parámetros, como el mes del calendario.
+        router.push(`${volver}${volver.includes("?") ? "&" : "?"}guardado=${r.datos.recordatorio.id}`);
         router.refresh();
         return;
       }

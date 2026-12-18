@@ -71,6 +71,10 @@ export default function PrivacidadPage() {
         <li>Brevo: envío de los correos de verificación y de recordatorios.</li>
         <li>GitHub: copias de seguridad diarias, cifradas antes de salir.</li>
       </ul>
+      <p>
+        Si en un recordatorio usas «Abrir en Google Calendar», el título y la fecha se envían a Google porque tú lo
+        decides; Trayecta no le envía nada más.
+      </p>
 
       <h2>Tus derechos</h2>
       <p>

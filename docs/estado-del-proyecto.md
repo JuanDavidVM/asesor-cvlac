@@ -65,6 +65,7 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **4.5** | CORS del bucket de evidencias | **Completada** |
 | **4.6** | Tratamiento de datos personales (Ley 1581) | **Completada** |
 | **4.7** | Guía del piloto | **Completada** |
+| **Mejora** | Calendario de recordatorios y «Añadir a mi calendario» | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -706,3 +707,8 @@ sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
 | Rama de revisión en Neon | Creada el 2026-12-16 (`revision`). Su identidad acepta `localhost`; la de `main` ya no |
 | Plugin de organizaciones | Activo por defecto en Neon, fuera de alcance. Sin efecto por ahora |
 | Tabla de errores | Vive de evidencia observada. Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo detecta |
+
+**Calendario (2026-12-18):** decisión de Juan: vista de mes de los recordatorios
+en la app y botón «Añadir a mi calendario» (`.ics` o Google Calendar), sin
+suscripción iCal. Sin migraciones; detalle en
+[pantallas-entrega3.md](pantallas-entrega3.md#calendario-y-añadir-a-mi-calendario-2026-12-18).
