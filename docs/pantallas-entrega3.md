@@ -66,3 +66,38 @@ El bucket quedó vacío.
 
 No se probó con un clic «Descargar», para no bajar archivos en el equipo; la
 descarga firmada se probó en la etapa 3.2 con `npm run evidencias:verificar`.
+
+## Calendario y «Añadir a mi calendario» (2026-12-18)
+
+Decisión de Juan: ver los recordatorios en un calendario dentro de la app y poder
+copiarlos a su propio calendario. Sin suscripción iCal: no hay token ni datos
+nuevos, y no hace falta migración.
+
+| Ruta | Para qué |
+|---|---|
+| `/recordatorios/calendario` | El mes en cuadrícula, de lunes a domingo, con los recordatorios en su día por estado (vencido, próximo, hecho). `?mes=AAAA-MM` cambia de mes; uno inválido abre el actual. Cada recordatorio abre su ficha y cada día, un recordatorio nuevo con esa fecha. A 720 px o menos, la cuadrícula se cambia por la agenda de los días con algo |
+| `/recordatorios/nuevo?fecha=AAAA-MM-DD` | Llega desde el calendario con el día puesto y vuelve a ese mes al guardar. Una fecha que no existe se ignora |
+| `/recordatorios/[id]` | Bajo el formulario, «Añadir a mi calendario» |
+
+Se entra desde «Ver calendario» en `/recordatorios` y desde Ctrl K.
+
+- **«Descargar .ics»:** evento de día completo (RFC 5545) que sirve en Outlook,
+  Apple y Google. Lleva la nota y el enlace al recordatorio y, si tiene aviso
+  por correo, una alarma a las 8:00 del mismo día de aviso. Se genera en el
+  navegador con los datos que ya tiene la ficha.
+- **«Abrir en Google Calendar»:** abre Google con el evento listo para guardar.
+  Por la URL viajan solo el título, la fecha y el enlace al recordatorio, nunca
+  la nota.
+- **Es una copia:** si el recordatorio cambia en Trayecta, hay que volver a
+  añadirlo. Lo dice la propia pantalla.
+
+Piezas puras con pruebas en `tests/unidad/calendario-recordatorios.test.ts`:
+`src/components/recordatorios/calendario.ts` (cuadrícula, meses, nombres) e
+`ics.ts` (escapado, plegado a 75 octetos, alarma y enlace de Google).
+
+**Prueba (2026-12-18, rama `revision`):** tres recordatorios ficticios (vencido,
+próximo con aviso y hecho) se vieron en su día con su color, con el de hoy
+marcado y el recién guardado resaltado. La agenda se vio a 375 px y un mes vacío
+lo dice. Se leyeron el `.ics` y el enlace de Google que genera la ficha, sin
+descargar ni abrir Google. Se encontró y corrigió la vuelta tras guardar desde el
+calendario, que añadía un segundo `?`. Los recordatorios se borraron al terminar.

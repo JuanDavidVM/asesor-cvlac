@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 
@@ -96,6 +96,10 @@ describirConBase("cuenta y datos personales", () => {
     return { proyectoId: p.datos.proyecto.id, clave };
   }
 
+  /** Solo las de Ana y Beto: otras pruebas pueden haber dejado filas en la base. */
+  const autorizacionesDeAmbos = () =>
+    db.$count(autorizacionDatos, inArray(autorizacionDatos.propietarioId, [ana.usuarioId, beto.usuarioId]));
+
   async function filasDe(usuarioId: string) {
     const cuentas: Record<string, number> = {};
     for (const [nombre, { tabla, propietario }] of Object.entries(TABLAS_EXPORTADAS)) {
@@ -126,7 +130,7 @@ describirConBase("cuenta y datos personales", () => {
 
     const sinCasilla = await ejecutarConfirmarAutorizacion(con(ana), { autoriza: false });
     expect(sinCasilla).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { autoriza: [expect.any(String)] } });
-    expect(await db.$count(autorizacionDatos)).toBe(0);
+    expect(await autorizacionesDeAmbos()).toBe(0);
 
     const r = await ejecutarConfirmarAutorizacion(con(ana), { autoriza: "on" });
     expect(r).toMatchObject({ ok: true, datos: { autorizacion: { version: VERSION_POLITICA, medio: "pantalla" } } });
@@ -148,7 +152,7 @@ describirConBase("cuenta y datos personales", () => {
     expect(r).toMatchObject({ ok: true, datos: { autorizacion: { medio: "registro" } } });
 
     await expect(registrarAutorizacion(db, randomUUID(), "registro")).rejects.toMatchObject({ codigo: "NO_ENCONTRADO" });
-    expect(await db.$count(autorizacionDatos)).toBe(1);
+    expect(await autorizacionesDeAmbos()).toBe(1);
     await borrarCuenta(pool, ana.usuarioId);
     await borrarCuenta(pool, beto.usuarioId);
   });
