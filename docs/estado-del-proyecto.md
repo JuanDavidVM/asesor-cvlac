@@ -64,7 +64,7 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **4.4** | Correo de identidad por SMTP de Brevo | **Completada** |
 | **4.5** | CORS del bucket de evidencias | **Completada** |
 | **4.6** | Tratamiento de datos personales (Ley 1581) | **Completada** |
-| **4.7** | Guía del piloto | **En revisión** |
+| **4.7** | Guía del piloto | **Completada** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -623,7 +623,8 @@ previa, y publicada en producción ese día.
 
 **4.7 Guía del piloto:** participantes, tareas cronometradas, cuestionario,
 registro de fallos y criterios para decidir si se amplía el alcance, en
-[guia-piloto.md](guia-piloto.md).
+[guia-piloto.md](guia-piloto.md). El 2026-12-17 se borraron de producción las tres
+cuentas de prueba de la Entrega 1: solo queda la de Juan.
 
 **Entrega 3 (desde 2026-12-15).** Decisiones de Juan: las evidencias pertenecen
 a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan
