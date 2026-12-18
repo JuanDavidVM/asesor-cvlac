@@ -17,6 +17,7 @@ import {
   experiencia,
   formacion,
   idioma,
+  producto,
   investigador,
   proyecto,
   publicacion,
@@ -51,6 +52,7 @@ const ENLACE = {
   experiencia: recordatorio.experienciaId,
   proyecto: recordatorio.proyectoId,
   idioma: recordatorio.idiomaId,
+  producto: recordatorio.productoId,
 } as const;
 
 /** Lo ajeno es indistinguible de lo inexistente. */
@@ -79,6 +81,7 @@ function seleccionar(ejecutor: Ejecutor, donde: SQL | undefined) {
     .leftJoin(experiencia, unir("experiencia"))
     .leftJoin(proyecto, unir("proyecto"))
     .leftJoin(idioma, unir("idioma"))
+    .leftJoin(producto, unir("producto"))
     .where(donde);
   return consulta;
 }
@@ -261,5 +264,6 @@ function aFila(datos: DatosRecordatorio) {
     experienciaId: enlace("experiencia"),
     proyectoId: enlace("proyecto"),
     idiomaId: enlace("idioma"),
+    productoId: enlace("producto"),
   };
 }

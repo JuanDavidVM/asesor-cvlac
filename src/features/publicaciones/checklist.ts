@@ -23,10 +23,13 @@ export { ESTADOS_CHECKLIST, resumirChecklist, type EstadoChecklist, type Resumen
  * recomendados no bloquean CvLAC pero completan el registro. Al ajustarla,
  * subir `VERSION_CHECKLIST`.
  *
+ * Versión 4: el evento científico deja de ser una publicación y pasa al
+ * catálogo de productos (Entrega 5).
+ *
  * Versión 3: los coautores son una lista, como en CvLAC, y el ISSN se recomienda
  * en el artículo porque CvLAC identifica la revista por él.
  */
-export const VERSION_CHECKLIST = 3;
+export const VERSION_CHECKLIST = 4;
 
 
 /** Campos que el checklist puede pedir, con su etiqueta para pantalla. */
@@ -46,12 +49,6 @@ export const ETIQUETAS = {
   libro: "Libro",
   disciplinas: "Disciplina",
   medioPublicacion: "Medio de publicación",
-  evento: "Nombre del evento",
-  modalidad: "Producto del evento",
-  ciudad: "Ciudad",
-  fechaInicio: "Fecha de inicio",
-  roles: "Rol en el evento",
-  institucion: "Institución",
   proyecto: "Proyecto de investigación",
 } as const;
 
@@ -74,10 +71,6 @@ export const REGLAS: Record<TipoPublicacion, Regla> = {
   capitulo_libro: {
     obligatorios: ["libro", "paginaInicial", "numeroPaginas", "mes", "disciplinas"],
     recomendados: ["coautores", "paginaFinal", "editorial", "isbn"],
-  },
-  ponencia: {
-    obligatorios: ["evento", "ciudad", "fechaInicio", "roles", "institucion"],
-    recomendados: ["coautores", "modalidad"],
   },
   investigacion: {
     obligatorios: [],

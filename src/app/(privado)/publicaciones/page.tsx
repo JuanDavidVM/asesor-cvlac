@@ -26,7 +26,10 @@ export default async function PublicacionesPage({
       <div className="encabezado">
         <div>
           <h1>Publicaciones</h1>
-          <p>Artículos, libros, capítulos, trabajos en eventos e informes de investigación, con lo que les falta para CvLAC.</p>
+          <p>
+            Artículos, libros, capítulos e informes de investigación, con lo que les falta para CvLAC. Los eventos científicos están
+            en <Link href="/produccion">Producción</Link>.
+          </p>
         </div>
         <Link className="btn btn-primario" href="/publicaciones/nueva">
           Nueva publicación

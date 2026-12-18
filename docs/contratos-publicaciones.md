@@ -20,8 +20,11 @@ obligatorio lo señala el [checklist](#checklist).
 | `articulo` | Artículo publicado en revista especializada | `revista` |
 | `libro` | Libro completo resultado de investigación | `editorial` |
 | `capitulo_libro` | Capítulo en libro resultado de investigación | `libro` (título del libro) |
-| `ponencia` | Trabajo presentado en evento científico | `evento` (nombre del evento) |
 | `investigacion` | Informe de investigación | Nada más |
+
+Desde la Entrega 5 el evento científico ya no es una publicación: vive en el
+catálogo de productos ([contratos-entrega5.md](contratos-entrega5.md)), y
+`ponencia` responde `VALIDACION` en `tipo`.
 
 Todo lo que llega se valida en su forma aunque sea opcional.
 
@@ -46,7 +49,6 @@ Por tipo:
 | `articulo` | `tipoArticulo` (`completo` por defecto, `corto`, `revision`, `caso_clinico`), `revista`, `issn`, `volumen`, `fasciculo`, `serie`, `paginaInicial`, `paginaFinal`, `idioma`, `ciudad`, `medioDivulgacion` |
 | `libro` | `editorial`, `isbn`, `medioPublicacion` (`editorial_nacional`, `indexado_bci_scopus`, `editorial_internacional`), `disciplinas`, `ciudad` (lugar de publicación), `medioDivulgacion` |
 | `capitulo_libro` | `libro`, `editorial`, `isbn`, `paginaInicial`, `paginaFinal`, `numeroPaginas`, `serie`, `edicion`, `disciplinas`, `ciudad`, `medioDivulgacion` |
-| `ponencia` | `evento`, `modalidad` (`presentacion`, `poster`, `capitulo_memoria`), `tipoEvento`, `ambito` (`nacional`, `internacional`), `ciudad`, `fechaInicio`, `fechaFin`, `roles`, `institucion` |
 | `investigacion` | `proyecto` |
 
 Detalle que CvLAC pide después de guardar, como listas ordenadas por
@@ -56,7 +58,7 @@ importancia:
 |---|---|---|
 | `palabrasClave` | Todos menos `investigacion` | 20, de hasta 100 caracteres |
 | `areasConocimiento` | Todos menos `investigacion` | 10, de hasta 200 caracteres |
-| `reconocimientos` | `articulo`, `libro`, `ponencia` | 10, de hasta 300 caracteres |
+| `reconocimientos` | `articulo`, `libro` | 10, de hasta 300 caracteres |
 
 Reglas de forma:
 
@@ -102,7 +104,6 @@ obligatorio impide cargar el registro en CvLAC, lo recomendado no.
 | `articulo` | `revista`, `paginaInicial`, `paginaFinal`, `volumen` | `coautores`, `mes`, `issn`, `doi`, `fasciculo` |
 | `libro` | `editorial`, `isbn`, `mes`, `disciplinas` | `coautores`, `medioPublicacion` |
 | `capitulo_libro` | `libro`, `paginaInicial`, `numeroPaginas`, `mes`, `disciplinas` | `coautores`, `paginaFinal`, `editorial`, `isbn` |
-| `ponencia` | `evento`, `ciudad`, `fechaInicio`, `roles`, `institucion` | `coautores`, `modalidad` |
 | `investigacion` | — | `coautores`, `mes`, `proyecto` |
 
 Las reglas están en `src/features/publicaciones/checklist.ts`, versión 3.

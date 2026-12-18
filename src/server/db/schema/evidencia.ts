@@ -8,6 +8,7 @@ import { experiencia } from "@/server/db/schema/experiencia";
 import { formacion } from "@/server/db/schema/formacion";
 import { idioma } from "@/server/db/schema/idioma";
 import { investigador } from "@/server/db/schema/investigador";
+import { producto } from "@/server/db/schema/producto";
 import { proyecto } from "@/server/db/schema/proyecto";
 import { publicacion } from "@/server/db/schema/publicacion";
 
@@ -31,6 +32,7 @@ export const evidencia = pgTable(
     experienciaId: uuid().references(() => experiencia.id, { onDelete: "cascade" }),
     proyectoId: uuid().references(() => proyecto.id, { onDelete: "cascade" }),
     idiomaId: uuid().references(() => idioma.id, { onDelete: "cascade" }),
+    productoId: uuid().references(() => producto.id, { onDelete: "cascade" }),
     nombre: varchar({ length: MAXIMO_NOMBRE }).notNull(),
     tipo: varchar({ length: 30, enum: TIPOS_ARCHIVO }).notNull(),
     tamano: integer().notNull(),
@@ -42,7 +44,7 @@ export const evidencia = pgTable(
     index("evidencia_propietario_idx").on(t.propietarioId),
     check(
       "evidencia_un_registro",
-      sql`num_nonnulls(${t.publicacionId}, ${t.formacionId}, ${t.experienciaId}, ${t.proyectoId}, ${t.idiomaId}) = 1`,
+      sql`num_nonnulls(${t.publicacionId}, ${t.formacionId}, ${t.experienciaId}, ${t.proyectoId}, ${t.idiomaId}, ${t.productoId}) = 1`,
     ),
     check("evidencia_tipo_valido", sql`${t.tipo} in (${sql.raw(TIPOS_ARCHIVO.map((v) => `'${v}'`).join(", "))})`),
     check("evidencia_tamano_valido", sql`${t.tamano} between 1 and ${sql.raw(String(MAXIMO_BYTES))}`),

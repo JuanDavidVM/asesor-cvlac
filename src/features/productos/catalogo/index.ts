@@ -1,0 +1,35 @@
+import { FAMILIAS, type Familia, type TipoProducto } from "./definiciones";
+import { TIPOS_EVENTO } from "./evento";
+
+export * from "./definiciones";
+export { ROLES_EVENTO } from "./evento";
+
+/**
+ * El catálogo completo. Para añadir un tipo: describirlo en un archivo de su
+ * familia y sumarlo aquí. No hace falta migración; las pruebas del catálogo
+ * comprueban que esté bien formado.
+ */
+export const TIPOS_PRODUCTO: readonly TipoProducto[] = [...TIPOS_EVENTO];
+
+const PORCLAVE = new Map(TIPOS_PRODUCTO.map((t) => [t.clave, t]));
+
+/** El tipo con esa clave, o `undefined` si no existe. */
+export function tipoProducto(clave: string): TipoProducto | undefined {
+  return PORCLAVE.get(clave);
+}
+
+/** Los tipos que se crean sueltos (no dentro de otro), por familia y en orden. */
+export function tiposPorFamilia(): { familia: Familia; nombre: string; tipos: TipoProducto[] }[] {
+  return (Object.keys(FAMILIAS) as Familia[])
+    .map((familia) => ({
+      familia,
+      nombre: FAMILIAS[familia],
+      tipos: TIPOS_PRODUCTO.filter((t) => t.familia === familia && !t.dentroDe),
+    }))
+    .filter((f) => f.tipos.length > 0);
+}
+
+/** Los tipos que se pueden registrar dentro de un producto de este tipo. */
+export function tiposHijos(clave: string): TipoProducto[] {
+  return (tipoProducto(clave)?.hijos ?? []).map((h) => tipoProducto(h)).filter((t): t is TipoProducto => Boolean(t));
+}

@@ -93,7 +93,6 @@ export const publicacion = pgTable(
         when 'articulo' then ${t.revista} is not null
         when 'libro' then ${t.editorial} is not null
         when 'capitulo_libro' then ${t.libro} is not null
-        when 'ponencia' then ${t.evento} is not null
         when 'investigacion' then true
         else false
       end`,

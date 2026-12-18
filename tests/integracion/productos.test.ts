@@ -1,0 +1,162 @@
+import { randomUUID } from "node:crypto";
+
+import { eq } from "drizzle-orm";
+import type { Pool } from "pg";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
+
+import {
+  ejecutarActualizarProducto,
+  ejecutarBorrarProducto,
+  ejecutarConsultarProducto,
+  ejecutarCrearProducto,
+  ejecutarListarProductos,
+  ejecutarMarcarProductoReportado,
+} from "@/features/productos/operaciones";
+import { ejecutarCrearRecordatorio, ejecutarListarRecordatorios } from "@/features/recordatorios/operaciones";
+import { fuenteDeSesionFija, type Sesion } from "@/server/auth/sesion";
+import { crearDb, type BaseDeDatos } from "@/server/db/connection";
+import { producto } from "@/server/db/schema";
+import { borrarCuenta, crearCuenta, describirConBase, prepararBase } from "./apoyo";
+
+/** Productos del catálogo: evento con sus productos, aislamiento entre dos cuentas y enlaces, contra una base real. */
+
+const NO_ENCONTRADO = { ok: false, codigo: "NO_ENCONTRADO" };
+const evento = {
+  tipo: "evento_cientifico",
+  titulo: "Congreso Ficticio de Educación",
+  campos: { ciudad: "Cali", fechaInicio: "2024-10-15", roles: ["ponente"], institucion: "Universidad Ficticia" },
+};
+const presentacion = (padreId: string | null, titulo = "Trabajo ficticio") => ({
+  tipo: "evento_presentacion",
+  padreId,
+  titulo,
+  campos: { coautores: ["Ficticia, Ana"] },
+});
+
+describirConBase("productos del catálogo", () => {
+  let pool: Pool;
+  let db: BaseDeDatos;
+  let ana: Sesion;
+  let beto: Sesion;
+
+  const con = (sesion: Sesion | null) => ({ fuente: fuenteDeSesionFija(sesion), obtenerDb: () => db });
+
+  async function crear(sesion: Sesion, entrada: unknown = evento) {
+    const r = await ejecutarCrearProducto(con(sesion), entrada);
+    if (!r.ok) throw new Error(JSON.stringify(r));
+    return r.datos.producto;
+  }
+
+  beforeAll(async () => {
+    pool = await prepararBase();
+    db = crearDb(pool);
+  });
+
+  beforeEach(async () => {
+    ana = await crearCuenta(pool, "Ana Ficticia");
+    beto = await crearCuenta(pool, "Beto Ficticio");
+  });
+
+  afterEach(async () => {
+    await borrarCuenta(pool, ana.usuarioId);
+    await borrarCuenta(pool, beto.usuarioId);
+  });
+
+  afterAll(async () => {
+    await pool.end();
+  });
+
+  it("crea el evento y sus productos dentro, con checklist, año y mes", async () => {
+    const ev = await crear(ana);
+    expect(ev).toMatchObject({ tipo: "evento_cientifico", padreId: null, anio: 2024, mes: 10, checklist: { estado: "preparado" } });
+    expect(ev).not.toHaveProperty("propietarioId");
+    const p = await crear(ana, presentacion(ev.id));
+    expect(p).toMatchObject({ padreId: ev.id, campos: { coautores: ["Ficticia, Ana"] } });
+
+    const leido = await ejecutarConsultarProducto(con(ana), ev.id);
+    expect(leido).toMatchObject({ ok: true, datos: { producto: { id: ev.id }, hijos: [{ id: p.id }] } });
+
+    const lista = await ejecutarListarProductos(con(ana));
+    expect(lista).toMatchObject({ ok: true, datos: { resumen: { total: 1, preparado: 1 } } });
+    expect(lista.ok && lista.datos.productos).toHaveLength(2);
+    expect(await ejecutarListarProductos(con(beto))).toMatchObject({ ok: true, datos: { productos: [], resumen: { total: 0 } } });
+  });
+
+  it("un producto del evento exige un evento propio, y un evento no va dentro de nada", async () => {
+    const ev = await crear(ana);
+    const deBeto = await crear(beto);
+    const p = await crear(ana, presentacion(ev.id));
+    for (const [entrada, campo] of [
+      [presentacion(null), "padreId"],
+      [presentacion(deBeto.id), "padreId"],
+      [presentacion(randomUUID()), "padreId"],
+      [presentacion(p.id), "padreId"],
+      [{ ...evento, padreId: ev.id }, "padreId"],
+    ] as const) {
+      const r = await ejecutarCrearProducto(con(ana), entrada);
+      expect(r, JSON.stringify(entrada)).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { [campo]: [expect.any(String)] } });
+    }
+    expect(await db.$count(producto, eq(producto.propietarioId, ana.usuarioId))).toBe(2);
+    const dentro = await ejecutarCrearProducto(con(ana), { ...evento, padreId: ev.id });
+    expect(dentro).toMatchObject({ errores: { padreId: ["Un evento científico no va dentro de otro producto."] } });
+  });
+
+  it("lo ajeno no se lee, no se cambia, no se marca ni se borra", async () => {
+    const ev = await crear(ana);
+    expect(await ejecutarConsultarProducto(con(beto), ev.id)).toMatchObject(NO_ENCONTRADO);
+    expect(await ejecutarActualizarProducto(con(beto), ev.id, { ...evento, titulo: "Cambio" })).toMatchObject(NO_ENCONTRADO);
+    expect(await ejecutarMarcarProductoReportado(con(beto), ev.id, { reportado: true })).toMatchObject(NO_ENCONTRADO);
+    expect(await ejecutarBorrarProducto(con(beto), ev.id)).toMatchObject(NO_ENCONTRADO);
+    expect(await ejecutarConsultarProducto(con(ana), "no-es-un-id")).toMatchObject(NO_ENCONTRADO);
+    const sigue = await ejecutarConsultarProducto(con(ana), ev.id);
+    expect(sigue).toMatchObject({ ok: true, datos: { producto: { titulo: evento.titulo, reportadoEn: null } } });
+  });
+
+  it("actualizar reemplaza el contenido pero no el tipo; reportado conserva la fecha", async () => {
+    const ev = await crear(ana);
+    const r = await ejecutarActualizarProducto(con(ana), ev.id, { ...evento, campos: { fechaInicio: "2023-03-01" } });
+    expect(r).toMatchObject({ ok: true, datos: { producto: { anio: 2023, mes: 3, campos: { fechaInicio: "2023-03-01" }, checklist: { estado: "pendiente" } } } });
+    const otroTipo = await ejecutarActualizarProducto(con(ana), ev.id, presentacion(null));
+    expect(otroTipo).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { tipo: [expect.any(String)] } });
+
+    const m1 = await ejecutarMarcarProductoReportado(con(ana), ev.id, { reportado: true });
+    const m2 = await ejecutarMarcarProductoReportado(con(ana), ev.id, { reportado: "true" });
+    expect(m1.ok && m2.ok && m2.datos.producto.reportadoEn?.getTime()).toBe(m1.ok && m1.datos.producto.reportadoEn?.getTime());
+    expect(m2).toMatchObject({ ok: true, datos: { producto: { checklist: { estado: "reportado" } } } });
+  });
+
+  it("borrar el evento borra sus productos; un recordatorio ligado queda sin enlace", async () => {
+    const ev = await crear(ana);
+    const p = await crear(ana, presentacion(ev.id));
+    const rec = await ejecutarCrearRecordatorio(con(ana), {
+      titulo: "Cargar la ponencia",
+      fecha: "2099-01-01",
+      registroTipo: "producto",
+      registroId: p.id,
+    });
+    expect(rec).toMatchObject({ ok: true, datos: { recordatorio: { registro: { tipo: "producto", id: p.id, titulo: "Trabajo ficticio" } } } });
+    const ajeno = await ejecutarCrearRecordatorio(con(beto), { titulo: "x", fecha: "2099-01-01", registroTipo: "producto", registroId: p.id });
+    expect(ajeno).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { registroId: [expect.any(String)] } });
+
+    expect(await ejecutarBorrarProducto(con(ana), ev.id)).toEqual({ ok: true, datos: { borrado: true } });
+    expect(await db.$count(producto, eq(producto.propietarioId, ana.usuarioId))).toBe(0);
+    const recordatorios = await ejecutarListarRecordatorios(con(ana));
+    expect(recordatorios).toMatchObject({ ok: true, datos: { recordatorios: [{ titulo: "Cargar la ponencia", registro: null }] } });
+  });
+
+  it("la base impide un padre de otra cuenta, campos que no son objeto y tipos mal escritos", async () => {
+    const deBeto = await crear(beto);
+    const insertar = (columnas: string, valores: string) =>
+      pool.query(`insert into producto (propietario_id, ${columnas}) values ($1, ${valores})`, [ana.usuarioId]);
+    await pool.query(`insert into investigador (id) values ($1) on conflict do nothing`, [ana.usuarioId]);
+    for (const [columnas, valores, restriccion] of [
+      ["tipo, titulo, padre_id", `'evento_poster', 'x', '${deBeto.id}'`, "producto_padre_misma_cuenta_fk"],
+      ["tipo, titulo, campos", `'evento_cientifico', 'x', '[]'::jsonb`, "producto_campos_objeto"],
+      ["tipo, titulo", `'Evento Científico', 'x'`, "producto_tipo_valido"],
+      ["tipo, titulo", `'evento_cientifico', '  '`, "producto_titulo_no_vacio"],
+      ["tipo, titulo, mes", `'evento_cientifico', 'x', 13`, "producto_mes_valido"],
+    ] as const) {
+      await expect(insertar(columnas, valores)).rejects.toMatchObject({ constraint: restriccion });
+    }
+  });
+});

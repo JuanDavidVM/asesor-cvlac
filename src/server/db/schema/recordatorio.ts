@@ -8,6 +8,7 @@ import { experiencia } from "@/server/db/schema/experiencia";
 import { formacion } from "@/server/db/schema/formacion";
 import { idioma } from "@/server/db/schema/idioma";
 import { investigador } from "@/server/db/schema/investigador";
+import { producto } from "@/server/db/schema/producto";
 import { proyecto } from "@/server/db/schema/proyecto";
 import { publicacion } from "@/server/db/schema/publicacion";
 
@@ -32,6 +33,7 @@ export const recordatorio = pgTable(
     experienciaId: uuid().references(() => experiencia.id, { onDelete: "set null" }),
     proyectoId: uuid().references(() => proyecto.id, { onDelete: "set null" }),
     idiomaId: uuid().references(() => idioma.id, { onDelete: "set null" }),
+    productoId: uuid().references(() => producto.id, { onDelete: "set null" }),
     completadoEn: timestamp({ withTimezone: true }),
     /** Días de antelación del aviso por correo; `null` es sin aviso (etapa 3.3). */
     avisoDias: smallint(),
@@ -46,7 +48,7 @@ export const recordatorio = pgTable(
     check("recordatorio_aviso_valido", sql`${t.avisoDias} in (${sql.raw(ANTELACIONES_AVISO.join(", "))})`),
     check(
       "recordatorio_un_solo_registro",
-      sql`num_nonnulls(${t.publicacionId}, ${t.formacionId}, ${t.experienciaId}, ${t.proyectoId}, ${t.idiomaId}) <= 1`,
+      sql`num_nonnulls(${t.publicacionId}, ${t.formacionId}, ${t.experienciaId}, ${t.proyectoId}, ${t.idiomaId}, ${t.productoId}) <= 1`,
     ),
   ],
 );

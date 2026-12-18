@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 
 import type { TipoRegistro } from "@/features/comun/registros";
 import type { BaseDeDatos } from "@/server/db/connection";
-import { experiencia, formacion, idioma, proyecto, publicacion } from "@/server/db/schema";
+import { experiencia, formacion, idioma, producto, proyecto, publicacion } from "@/server/db/schema";
 
 export type Transaccion = Parameters<Parameters<BaseDeDatos["transaction"]>[0]>[0];
 export type Ejecutor = BaseDeDatos | Transaccion;
@@ -19,6 +19,7 @@ export const REGISTROS = {
   experiencia: { tabla: experiencia, id: experiencia.id, propietario: experiencia.propietarioId, titulo: experiencia.institucion },
   proyecto: { tabla: proyecto, id: proyecto.id, propietario: proyecto.propietarioId, titulo: proyecto.titulo },
   idioma: { tabla: idioma, id: idioma.id, propietario: idioma.propietarioId, titulo: idioma.idioma },
+  producto: { tabla: producto, id: producto.id, propietario: producto.propietarioId, titulo: producto.titulo },
 } as const;
 
 export const TIPOS = Object.keys(REGISTROS) as TipoRegistro[];

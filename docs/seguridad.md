@@ -38,6 +38,7 @@ correspondiente falla.
 | Datos personales (Ley 1581) | Autorización obligatoria al crear la cuenta y pantalla para quien no la tenga en la versión vigente de la política; guardada con fecha, versión y medio. La persona descarga todos sus datos y borra su cuenta desde la app; el borrado pide la contraseña. La exportación filtra por la cuenta de la sesión y no incluye claves del almacenamiento; una prueba obliga a que toda tabla nueva se exporte o se excluya con motivo |
 | Escritura en `neon_auth` | La única: borrar la fila de `neon_auth.user` de la propia cuenta al borrarla, que arrastra sesiones y datos en cascada. Son datos, no estructura: las migraciones siguen sin tocar ese esquema |
 | Calendario | «Añadir a mi calendario» se genera en el navegador con los datos de la ficha. El enlace de Google lleva solo título, fecha y enlace al recordatorio, nunca la nota; una prueba lo comprueba. Sin suscripción iCal: no hay URL secreta que filtre recordatorios |
+| Productos del catálogo | Los campos propios van en JSON y solo se guarda lo que su tipo declara, validado en el servidor con el catálogo; la base exige un objeto y un tope de tamaño. Un producto dentro de otro solo admite un padre de la misma cuenta: lo comprueba la operación y lo repite la base con una clave foránea compuesta. Prueba: `tests/integracion/productos.test.ts` |
 | Proxy de sesión | `src/proxy.ts` renueva la cookie y redirige sin sesión, pero es una capa adicional: el layout y cada operación comprueban por su cuenta |
 
 ## Pendiente antes del piloto

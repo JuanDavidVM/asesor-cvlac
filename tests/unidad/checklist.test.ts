@@ -51,9 +51,9 @@ describe("evaluarChecklist", () => {
   });
 
   it("una lista vacía cuenta como faltante", () => {
-    const sinRoles = { ...publicacion("ponencia", true), roles: [] };
-    expect(evaluarChecklist(sinRoles).faltantes).toEqual([
-      { campo: "roles", etiqueta: "Rol en el evento", obligatorio: true },
+    const sinDisciplinas = { ...publicacion("libro", true), disciplinas: [] };
+    expect(evaluarChecklist(sinDisciplinas).faltantes).toEqual([
+      { campo: "disciplinas", etiqueta: "Disciplina", obligatorio: true },
     ]);
   });
 
