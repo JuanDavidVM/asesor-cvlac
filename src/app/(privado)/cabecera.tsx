@@ -13,6 +13,7 @@ import { SECCIONES_TRAYECTORIA } from "./trayectoria/secciones";
 const SECCIONES = [
   { href: "/inicio", nombre: "Inicio" },
   { href: "/publicaciones", nombre: "Publicaciones" },
+  { href: "/produccion", nombre: "Producción" },
   { href: "/trayectoria", nombre: "Trayectoria" },
   { href: "/evidencias", nombre: "Evidencias" },
   { href: "/recordatorios", nombre: "Recordatorios" },
@@ -21,6 +22,8 @@ const SECCIONES = [
 
 const ACCIONES = [
   { href: "/publicaciones/nueva", nombre: "Nueva publicación", pista: "Crear" },
+  { href: "/produccion/nuevo", nombre: "Nuevo producto", pista: "Crear" },
+  { href: "/produccion/nuevo?tipo=evento_cientifico", nombre: "Nuevo evento científico", pista: "Crear" },
   ...SECCIONES_TRAYECTORIA.map((s) => ({ href: `${s.href}/nueva`, nombre: s.nuevo, pista: "Crear" })),
   ...SECCIONES_TRAYECTORIA.map((s) => ({ href: s.href, nombre: s.nombre, pista: "Trayectoria" })),
   { href: "/recordatorios/nuevo", nombre: "Nuevo recordatorio", pista: "Crear" },

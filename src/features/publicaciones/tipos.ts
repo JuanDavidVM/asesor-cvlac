@@ -11,7 +11,6 @@ export const TIPOS_PUBLICACION = [
   "articulo",
   "libro",
   "capitulo_libro",
-  "ponencia",
   "investigacion",
 ] as const;
 
@@ -22,7 +21,6 @@ export const NOMBRES_TIPO: Record<TipoPublicacion, string> = {
   articulo: "Artículo publicado en revista especializada",
   libro: "Libro completo resultado de investigación",
   capitulo_libro: "Capítulo en libro resultado de investigación",
-  ponencia: "Trabajo presentado en evento científico",
   investigacion: "Informe de investigación",
 };
 
@@ -36,6 +34,11 @@ export const MEDIOS_PUBLICACION_LIBRO = [
   "editorial_internacional",
 ] as const;
 
+/**
+ * Vocabularios del evento que fue tipo de publicación hasta la Entrega 5. Solo
+ * los usan las columnas que quedaron sin uso en la tabla; el evento científico
+ * vive ahora en el catálogo de productos.
+ */
 /** Producto realizado en un evento científico. */
 export const MODALIDADES_EVENTO = ["presentacion", "poster", "capitulo_memoria"] as const;
 

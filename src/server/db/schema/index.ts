@@ -22,10 +22,12 @@ import "@/server/solo-servidor";
  *  - Entrega 2: formación, proyectos, contribuciones y experiencia
  *  - Entrega 3: recordatorios y evidencias
  *  - Entrega 4: límite de escrituras por cuenta y autorizaciones de tratamiento de datos
+ *  - Entrega 5: productos del catálogo genérico
  */
 
 export * from "./investigador";
 export * from "./publicacion";
+export * from "./producto";
 export * from "./formacion";
 export * from "./experiencia";
 export * from "./proyecto";

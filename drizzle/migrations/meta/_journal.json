@@ -120,6 +120,13 @@
       "when": 1797482696984,
       "tag": "0016_autorizacion_datos",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797632744898,
+      "tag": "0017_producto_catalogo",
+      "breakpoints": true
     }
   ]
 }

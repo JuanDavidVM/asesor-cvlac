@@ -5,7 +5,6 @@ import { esUrlWeb, lista, textoObligatorio, textoOpcional } from "@/features/com
 
 export { fechaActualColombia };
 import {
-  AMBITOS_EVENTO,
   ANIO_MINIMO,
   MAXIMO_AREAS_CONOCIMIENTO,
   MAXIMO_COAUTORES,
@@ -14,8 +13,6 @@ import {
   MAXIMO_RECONOCIMIENTOS,
   MAXIMOS,
   MEDIOS_PUBLICACION_LIBRO,
-  MODALIDADES_EVENTO,
-  ROLES_EVENTO,
   TIPOS_ARTICULO,
 } from "@/features/publicaciones/tipos";
 
@@ -62,12 +59,6 @@ function conFormato(
 }
 
 
-function esFechaReal(valor: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
-  const fecha = new Date(`${valor}T00:00:00Z`);
-  return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(valor);
-}
-
 const opcional = (etiqueta: string, campo: keyof typeof MAXIMOS) =>
   textoOpcional(etiqueta, MAXIMOS[campo]);
 
@@ -80,8 +71,6 @@ const pagina = (etiqueta: string) =>
   conFormato(etiqueta, MAXIMOS.pagina, (valor) => /^[A-Za-z]{0,3}\d{1,6}$/.test(valor),
     `${etiqueta} es un número, como 15 o e1023.`);
 
-const fecha = (etiqueta: string) =>
-  conFormato(etiqueta, 10, esFechaReal, `${etiqueta} va como AAAA-MM-DD.`);
 
 const issn = conFormato(
   "El ISSN",
@@ -119,8 +108,6 @@ const detalleCvlac = {
 
 const reconocimientos = listaDeTextos("reconocimientos", MAXIMO_RECONOCIMIENTOS, MAXIMOS.reconocimiento);
 
-const esRolEvento = (valor: string): valor is (typeof ROLES_EVENTO)[number] =>
-  (ROLES_EVENTO as readonly string[]).includes(valor);
 
 const comunes = {
   titulo: textoObligatorio("El título", MAXIMOS.titulo),
@@ -190,25 +177,6 @@ export const esquemaPublicacion = z
         medioDivulgacion: opcional("El medio de divulgación", "medioDivulgacion"),
       }),
       z.object({
-        tipo: z.literal("ponencia"),
-        ...comunes,
-        ...detalleCvlac,
-        reconocimientos,
-        modalidad: opcion(MODALIDADES_EVENTO, "Elige si fue presentación, póster o capítulo de memoria."),
-        evento: textoObligatorio("El nombre del evento", MAXIMOS.evento),
-        tipoEvento: opcional("El tipo de evento", "tipoEvento"),
-        ambito: opcion(AMBITOS_EVENTO, "El ámbito es nacional o internacional."),
-        ciudad: opcional("La ciudad", "ciudad"),
-        fechaInicio: fecha("La fecha de inicio"),
-        fechaFin: fecha("La fecha de fin"),
-        roles: lista<(typeof ROLES_EVENTO)[number]>(
-          esRolEvento,
-          ROLES_EVENTO.length,
-          "Elige tus roles de la lista.",
-        ),
-        institucion: opcional("La institución", "institucion"),
-      }),
-      z.object({
         tipo: z.literal("investigacion"),
         ...comunes,
         proyecto: opcional("El proyecto", "proyecto"),
@@ -233,19 +201,6 @@ export const esquemaPublicacion = z
       if (final < inicial) problema("paginaFinal", "La página final no puede ser anterior a la inicial.");
     }
 
-    if (datos.tipo === "ponencia" && datos.fechaInicio) {
-      const [anioInicio, mesInicio] = datos.fechaInicio.split("-").map(Number);
-      if (datos.fechaInicio > actual.iso) {
-        problema("fechaInicio", "La fecha de inicio no puede ser futura.");
-      } else if (anioInicio !== datos.anio || (datos.mes !== null && mesInicio !== datos.mes)) {
-        problema("fechaInicio", "La fecha de inicio debe coincidir con el año y el mes.");
-      }
-      if (datos.fechaFin && datos.fechaFin < datos.fechaInicio) {
-        problema("fechaFin", "La fecha de fin no puede ser anterior a la de inicio.");
-      }
-    } else if (datos.tipo === "ponencia" && datos.fechaFin) {
-      problema("fechaInicio", "Escribe la fecha de inicio si escribes la de fin.");
-    }
   });
 
 export type DatosPublicacion = z.infer<typeof esquemaPublicacion>;

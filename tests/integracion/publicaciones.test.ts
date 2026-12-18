@@ -95,19 +95,17 @@ describirConBase("publicaciones", () => {
     expect(perfil?.resumen).toBe("Mi perfil");
   });
 
-  it("guarda los cinco tipos, también desde FormData", async () => {
+  it("guarda los cuatro tipos, también desde FormData", async () => {
     const formulario = new FormData();
     for (const [clave, valor] of Object.entries(articulo)) formulario.set(clave, String(valor));
     await crear(ana, formulario);
     await crear(ana, { tipo: "libro", titulo: "L", anio: 2019, editorial: "E" });
     await crear(ana, { tipo: "capitulo_libro", titulo: "C", anio: 2018, libro: "L" });
-    await crear(ana, { tipo: "ponencia", titulo: "P", anio: 2017, evento: "Ev" });
     await crear(ana, { tipo: "investigacion", titulo: "I", anio: 2016, institucion: "U" });
     expect((await listar(ana)).map((fila) => fila.tipo)).toEqual([
       "articulo",
       "libro",
       "capitulo_libro",
-      "ponencia",
       "investigacion",
     ]);
   });
@@ -228,27 +226,6 @@ describirConBase("publicaciones", () => {
   });
 
   it("guarda y devuelve los campos de CvLAC de cada tipo", async () => {
-    const evento = await crear(ana, {
-      tipo: "ponencia",
-      titulo: "Trabajo",
-      anio: 2020,
-      mes: 5,
-      evento: "Congreso Ficticio",
-      modalidad: "poster",
-      ambito: "internacional",
-      fechaInicio: "2020-05-12",
-      fechaFin: "2020-05-14",
-      roles: ["ponente", "organizador"],
-      ciudad: "Cali",
-      institucion: "Universidad Ficticia",
-    });
-    expect(evento).toMatchObject({
-      fechaInicio: "2020-05-12",
-      fechaFin: "2020-05-14",
-      roles: ["ponente", "organizador"],
-      checklist: { estado: "preparado" },
-    });
-
     const capitulo = await crear(ana, {
       tipo: "capitulo_libro",
       titulo: "Capítulo",
@@ -405,10 +382,12 @@ describirConBase("publicaciones", () => {
       ["tipo, titulo, anio, mes, revista", "'articulo', 'x', 2020, 13, 'r'", "publicacion_mes_valido"],
       ["tipo, titulo, anio, libro, numero_paginas", "'capitulo_libro', 'x', 2020, 'l', 0", "publicacion_paginas_validas"],
       [
-        "tipo, titulo, anio, evento, fecha_inicio, fecha_fin",
-        "'ponencia', 'x', 2020, 'e', '2020-05-12', '2020-05-10'",
+        "tipo, titulo, anio, fecha_inicio, fecha_fin",
+        "'investigacion', 'x', 2020, '2020-05-12', '2020-05-10'",
         "publicacion_fechas_validas",
       ],
+      // Desde la Entrega 5 el evento vive en el catálogo de productos.
+      ["tipo, titulo, anio, evento", "'ponencia', 'x', 2020, 'e'", "publicacion_requeridos_por_tipo"],
     ] as const) {
       await expect(insertar(columnas, valores)).rejects.toMatchObject({ constraint: restriccion });
     }

@@ -10,15 +10,6 @@ import { MAXIMOS, type TipoPublicacion } from "@/features/publicaciones/tipos";
 
 export type { CampoFormulario, Valores } from "@/components/registros/campos";
 
-export const ROLES = opciones({
-  organizador: "Organizador",
-  ponente_magistral: "Ponente magistral",
-  ponente: "Ponente",
-  asistente: "Asistente",
-  compilador_memorias: "Compilador de memorias",
-  traductor_simultaneo: "Traductor simultáneo",
-});
-
 const MESES = opciones(
   Object.fromEntries(
     ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"].map(
@@ -82,22 +73,6 @@ const POR_TIPO: Record<TipoPublicacion, CampoFormulario[]> = {
     texto("ciudad", "Lugar de publicación", MAXIMOS.ciudad),
     medioDivulgacion,
   ],
-  ponencia: [
-    texto("evento", "Nombre del evento", MAXIMOS.evento),
-    {
-      clave: "modalidad",
-      etiqueta: "Producto del evento",
-      clase: "opcion",
-      opciones: opciones({ presentacion: "Presentación de trabajo", poster: "Póster", capitulo_memoria: "Capítulo de memoria" }),
-    },
-    texto("tipoEvento", "Tipo de evento", MAXIMOS.tipoEvento),
-    { clave: "ambito", etiqueta: "Ámbito", clase: "opcion", opciones: opciones({ nacional: "Nacional", internacional: "Internacional" }) },
-    texto("ciudad", "Ciudad o municipio", MAXIMOS.ciudad),
-    { clave: "fechaInicio", etiqueta: "Fecha de inicio", clase: "fecha", ayuda: "Debe caer en el año y el mes de arriba." },
-    { clave: "fechaFin", etiqueta: "Fecha de fin", clase: "fecha" },
-    { clave: "roles", etiqueta: "Tu rol en el evento", clase: "roles", opciones: ROLES },
-    texto("institucion", "Institución", MAXIMOS.institucion),
-  ],
   investigacion: [texto("proyecto", "Proyecto de investigación", MAXIMOS.proyecto)],
 };
 
@@ -117,7 +92,7 @@ function final(tipo: TipoPublicacion): CampoFormulario[] {
       lista("areasConocimiento", "Áreas de conocimiento", "Una por línea, en orden de relevancia."),
     );
   }
-  if (tipo === "articulo" || tipo === "libro" || tipo === "ponencia") {
+  if (tipo === "articulo" || tipo === "libro") {
     campos.push(lista("reconocimientos", "Reconocimientos", "Premios o menciones, uno por línea."));
   }
   campos.push(
@@ -137,7 +112,6 @@ export const EXIGIDO_AL_GUARDAR: Record<TipoPublicacion, string | null> = {
   articulo: "revista",
   libro: "editorial",
   capitulo_libro: "libro",
-  ponencia: "evento",
   investigacion: null,
 };
 
@@ -159,8 +133,7 @@ export function desdePublicacion(publicacion: Record<string, unknown>): Valores 
   const valores: Valores = {};
   for (const [clave, valor] of Object.entries(publicacion)) {
     if (valor === null || valor === undefined) continue;
-    if (clave === "roles" && Array.isArray(valor)) valores[clave] = valor.map(String);
-    else if (Array.isArray(valor)) valores[clave] = valor.join("\n");
+    if (Array.isArray(valor)) valores[clave] = valor.join("\n");
     else if (typeof valor === "string" || typeof valor === "number") valores[clave] = String(valor);
   }
   return valores;

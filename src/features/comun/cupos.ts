@@ -6,6 +6,7 @@
  */
 export const CUPOS = {
   publicacion: { maximo: 1000, nombre: "publicaciones" },
+  producto: { maximo: 2000, nombre: "productos" },
   formacion: { maximo: 100, nombre: "registros de formación" },
   experiencia: { maximo: 100, nombre: "registros de experiencia" },
   proyecto: { maximo: 300, nombre: "proyectos" },

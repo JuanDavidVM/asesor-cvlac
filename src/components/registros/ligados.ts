@@ -12,6 +12,7 @@ const RUTAS: Record<TipoRegistro, string> = {
   experiencia: "/trayectoria/experiencia",
   proyecto: "/trayectoria/proyectos",
   idioma: "/trayectoria/idiomas",
+  producto: "/produccion",
 };
 
 /** Pantalla de edición del registro. */

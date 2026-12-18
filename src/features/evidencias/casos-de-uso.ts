@@ -17,7 +17,7 @@ import type { DatosSubida } from "@/features/evidencias/validaciones";
 import type { Almacen } from "@/server/almacen/almacen";
 import { esViolacionClaveForanea } from "@/server/db/errores";
 import { REGISTROS, TIPOS, existeRegistroPropio, type Ejecutor } from "@/server/db/registros";
-import { evidencia, experiencia, formacion, idioma, investigador, proyecto, publicacion } from "@/server/db/schema";
+import { evidencia, experiencia, formacion, idioma, investigador, producto, proyecto, publicacion } from "@/server/db/schema";
 import { ErrorConflicto, ErrorNoEncontrado, ErrorValidacion } from "@/server/errors";
 import type { Contexto } from "@/server/operacion";
 
@@ -57,6 +57,7 @@ const ENLACE = {
   experiencia: evidencia.experienciaId,
   proyecto: evidencia.proyectoId,
   idioma: evidencia.idiomaId,
+  producto: evidencia.productoId,
 } as const;
 
 /** Lo ajeno es indistinguible de lo inexistente. */
@@ -85,6 +86,7 @@ function seleccionar(ejecutor: Ejecutor, donde: SQL | undefined) {
     .leftJoin(experiencia, unir("experiencia"))
     .leftJoin(proyecto, unir("proyecto"))
     .leftJoin(idioma, unir("idioma"))
+    .leftJoin(producto, unir("producto"))
     .where(donde);
 }
 
@@ -312,5 +314,6 @@ function enlaces(tipo: TipoRegistro, id: string) {
     experienciaId: tipo === "experiencia" ? id : null,
     proyectoId: tipo === "proyecto" ? id : null,
     idiomaId: tipo === "idioma" ? id : null,
+    productoId: tipo === "producto" ? id : null,
   };
 }

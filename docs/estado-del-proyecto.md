@@ -66,7 +66,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **4.6** | Tratamiento de datos personales (Ley 1581) | **Completada** |
 | **4.7** | Guía del piloto | **Completada** |
 | **Mejora** | Calendario de recordatorios y «Añadir a mi calendario» | **Completada** |
-| **5.0** | Referencia de los formularios de CvLAC que faltan | **En revisión** |
+| **5.0** | Referencia de los formularios de CvLAC que faltan | **Completada** |
+| **5.1** | Catálogo de productos y evento científico | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -723,6 +724,14 @@ investigación-creación y reconocimientos.
 2026-12-10, copiando solo su estructura. Faltan las opciones de casi todas las
 listas y los subformularios que CvLAC abre al guardar (entre ellos, los productos
 del evento): quedan en «Lo que las capturas no muestran».
+
+**5.1 Catálogo y evento:** tabla `producto` (migración `0017_producto_catalogo`,
+aplicada en la rama `revision` el 2026-12-18) y catálogo en código con el
+evento científico y sus tres productos; el evento deja de ser publicación.
+Pestaña Producción con lista por familia, formulario y checklist generados del
+catálogo, productos dentro del evento, evidencias y recordatorios ligados. 681
+pruebas en verde y 11 de 11 mutaciones detectadas. Contratos en
+[contratos-entrega5.md](contratos-entrega5.md).
 
 **Calendario (2026-12-18):** decisión de Juan: vista de mes de los recordatorios
 en la app y botón «Añadir a mi calendario» (`.ics` o Google Calendar), sin

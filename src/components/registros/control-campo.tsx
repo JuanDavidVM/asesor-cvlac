@@ -125,10 +125,14 @@ export function ControlCampo({
                   ) : null}
                 </>
               );
-            default:
+            default: {
+              // Listas de CvLAC cuyas opciones no se conocen completas: texto con sugerencias.
+              const conSugerencias = campo.clase === "texto" && Boolean(sugerencias?.length);
               return (
+                <>
                 <input
                   {...comunes}
+                  list={conSugerencias ? `${idCampo}-sugerencias` : undefined}
                   className="entrada"
                   type={campo.clase === "fecha" ? "date" : campo.clase === "mes-anio" ? "month" : "text"}
                   inputMode={campo.clase === "numero" || campo.clase === "pesos" ? "numeric" : undefined}
@@ -138,7 +142,16 @@ export function ControlCampo({
                   value={texto}
                   onChange={(e) => poner(campo.clave, e.target.value)}
                 />
+                {conSugerencias ? (
+                  <datalist id={`${idCampo}-sugerencias`}>
+                    {sugerencias!.map((s) => (
+                      <option key={s} value={s} />
+                    ))}
+                  </datalist>
+                ) : null}
+                </>
               );
+            }
           }
         }}
       </CajaCampo>
