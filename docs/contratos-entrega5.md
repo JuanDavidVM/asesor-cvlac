@@ -76,3 +76,37 @@ borrarán en una migración aparte, con autorización.
 | `/produccion` | Productos sueltos por familia, con filtro por estado, búsqueda, «Ya lo reporté», abrir y borrar |
 | `/produccion/nuevo` | Elegir el tipo por familia; `?tipo=…` abre su formulario; `?tipo=…&padre=…` crea uno dentro de otro, solo si el padre es propio y del tipo correcto |
 | `/produccion/[id]` | Formulario con checklist en vivo, productos de dentro con «Añadir…», evidencias y recordatorios |
+
+## 5.2 Resto de la producción bibliográfica
+
+Solo catálogo, sin migración ni acciones nuevas: se crean con `crearProducto` y
+se listan en la familia «Producción bibliográfica». Todos van sueltos (no admiten
+`padreId`). Campos de [referencia-cvlac.md](referencia-cvlac.md#producción-bibliográfica-demás-tipos).
+
+| `tipo` | Fecha del producto | Obligatorios en CvLAC (checklist) | Soportes |
+|---|---|---|---|
+| `boletin_divulgativo` | `fechaPublicacion` (fecha completa) | `fechaPublicacion`, `institucion` | — |
+| `libro_creacion` | `publicacion` | `publicacion`, `editorial`, `disciplinas` | 2 |
+| `libro_divulgacion` | `publicacion` | `publicacion`, `isbn`, `editorial`, `disciplinas` | 1 |
+| `libro_formacion` | `publicacion` | `publicacion`, `isbn`, `tipoLibro`, `editorial`, `disciplinas` | 1 |
+| `manual_guia` | `publicacion` | `publicacion`, `isbn`, `editorial`, `disciplinas`, `proyecto` | 1 |
+| `otra_publicacion_divulgativa` | `publicacion` | `publicacion` | — |
+| `otro_articulo` | `publicacion` | `clase`, `paginaInicial`, `paginaFinal`, `publicacion`, `revista`, `volumen` | — |
+| `otro_capitulo` | `publicacion` | `paginaInicial`, `numeroPaginas`, `publicacion`, `libro` | — |
+| `traduccion` | `publicacion` | `clase`, `publicacion` | — |
+| `nota_cientifica` | `publicacion` | `paginaInicial`, `paginaFinal`, `publicacion`, `revista`, `volumen` | — |
+| `traduccion_filologica` | `publicacion` | `publicacion`, `isbn`, `editorial`, `disciplinas` | 2 |
+
+- `publicacion` es `anio_mes` (`AAAA` o `AAAA-MM`) y da el año y el mes del
+  producto.
+- `clase` es una `lista` con las opciones que muestran las capturas (tipo de
+  otro artículo, de traducción y de otra publicación divulgativa).
+  `medioPublicacion` admite editorial nacional o internacional; solo la
+  traducción filológica admite además `indexado_bci_scopus`.
+- Lugar, medio de divulgación, idioma, ámbito, medio de circulación y tipo de
+  libro son `lista_abierta`: las capturas no muestran sus opciones.
+- Artículo, capítulo, libro e informe de investigación siguen en Publicaciones.
+  «Otro libro publicado» no está: CvLAC ya no deja crearlo y pide reclasificar
+  lo antiguo.
+- Las referencias en revistas y en libros que CvLAC abre tras guardar algunos
+  libros no se modelan todavía: no hay captura.

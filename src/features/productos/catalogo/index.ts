@@ -1,4 +1,5 @@
 import { FAMILIAS, type Familia, type TipoProducto } from "./definiciones";
+import { TIPOS_BIBLIOGRAFICA } from "./bibliografica";
 import { TIPOS_EVENTO } from "./evento";
 
 export * from "./definiciones";
@@ -9,7 +10,7 @@ export { ROLES_EVENTO } from "./evento";
  * familia y sumarlo aquí. No hace falta migración; las pruebas del catálogo
  * comprueban que esté bien formado.
  */
-export const TIPOS_PRODUCTO: readonly TipoProducto[] = [...TIPOS_EVENTO];
+export const TIPOS_PRODUCTO: readonly TipoProducto[] = [...TIPOS_BIBLIOGRAFICA, ...TIPOS_EVENTO];
 
 const PORCLAVE = new Map(TIPOS_PRODUCTO.map((t) => [t.clave, t]));
 

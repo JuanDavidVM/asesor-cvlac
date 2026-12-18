@@ -67,7 +67,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **4.7** | Guía del piloto | **Completada** |
 | **Mejora** | Calendario de recordatorios y «Añadir a mi calendario» | **Completada** |
 | **5.0** | Referencia de los formularios de CvLAC que faltan | **Completada** |
-| **5.1** | Catálogo de productos y evento científico | **En revisión** |
+| **5.1** | Catálogo de productos y evento científico | **Completada** |
+| **5.2** | Resto de la producción bibliográfica | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -726,12 +727,20 @@ listas y los subformularios que CvLAC abre al guardar (entre ellos, los producto
 del evento): quedan en «Lo que las capturas no muestran».
 
 **5.1 Catálogo y evento:** tabla `producto` (migración `0017_producto_catalogo`,
-aplicada en la rama `revision` el 2026-12-18) y catálogo en código con el
+aplicada en `revision` y en `main` el 2026-12-18) y catálogo en código con el
 evento científico y sus tres productos; el evento deja de ser publicación.
 Pestaña Producción con lista por familia, formulario y checklist generados del
 catálogo, productos dentro del evento, evidencias y recordatorios ligados. 681
 pruebas en verde y 11 de 11 mutaciones detectadas. Contratos en
 [contratos-entrega5.md](contratos-entrega5.md).
+
+**5.2 Resto de bibliográfica:** once tipos más en el catálogo, sin migración:
+boletín, libro de creación, libro de divulgación, libro de formación, manual o
+guía, otra publicación divulgativa, otro artículo, otro capítulo, traducción,
+nota científica y traducción filológica. Artículo, capítulo, libro e informe de
+investigación siguen en Publicaciones; «Otro libro publicado» no se incluye
+porque CvLAC ya no deja crearlo. 687 pruebas en verde y 11 de 11 mutaciones
+detectadas.
 
 **Calendario (2026-12-18):** decisión de Juan: vista de mes de los recordatorios
 en la app y botón «Añadir a mi calendario» (`.ics` o Google Calendar), sin

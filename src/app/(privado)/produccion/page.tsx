@@ -18,7 +18,7 @@ export default async function ProduccionPage({ searchParams }: { searchParams: P
       <div className="encabezado">
         <div>
           <h1>Producción</h1>
-          <p>Eventos científicos y el resto de productos de CvLAC, con lo que les falta para cargarlos.</p>
+          <p>Eventos científicos, boletines, libros de divulgación y el resto de productos de CvLAC, con lo que les falta para cargarlos.</p>
         </div>
         <Link className="btn btn-primario" href="/produccion/nuevo">
           Nuevo producto
