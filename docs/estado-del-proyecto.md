@@ -65,7 +65,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **4.5** | CORS del bucket de evidencias | **Completada** |
 | **4.6** | Tratamiento de datos personales (Ley 1581) | **Completada** |
 | **4.7** | Guía del piloto | **Completada** |
-| **Mejora** | Calendario de recordatorios y «Añadir a mi calendario» | **En revisión** |
+| **Mejora** | Calendario de recordatorios y «Añadir a mi calendario» | **Completada** |
+| **5.0** | Referencia de los formularios de CvLAC que faltan | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -707,6 +708,21 @@ sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
 | Rama de revisión en Neon | Creada el 2026-12-16 (`revision`). Su identidad acepta `localhost`; la de `main` ya no |
 | Plugin de organizaciones | Activo por defecto en Neon, fuera de alcance. Sin efecto por ahora |
 | Tabla de errores | Vive de evidencia observada. Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo detecta |
+
+**Entrega 5, ampliación a todo CvLAC (desde 2026-12-18).** Decisiones de Juan:
+incorporar todas las categorías de CvLAC que faltan, incluido el evento
+científico como en CvLAC (el evento con sus productos dentro); modelarlas con un
+catálogo genérico (una tabla de productos y un catálogo en código con los campos
+de cada tipo) y seguir el orden de uso en la universidad: 1) motor del catálogo
+y evento científico; 2) resto de bibliográfica; 3) formación y evaluación; 4)
+circulación y divulgación; 5) técnica; 6) apropiación social; 7)
+investigación-creación y reconocimientos.
+
+**5.0 Referencia:** 66 formularios más documentados en
+[referencia-cvlac.md](referencia-cvlac.md) a partir de las capturas del
+2026-12-10, copiando solo su estructura. Faltan las opciones de casi todas las
+listas y los subformularios que CvLAC abre al guardar (entre ellos, los productos
+del evento): quedan en «Lo que las capturas no muestran».
 
 **Calendario (2026-12-18):** decisión de Juan: vista de mes de los recordatorios
 en la app y botón «Añadir a mi calendario» (`.ics` o Google Calendar), sin
