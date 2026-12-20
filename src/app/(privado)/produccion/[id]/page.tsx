@@ -7,6 +7,7 @@ import { consultarProducto } from "@/features/productos/acciones";
 import { tipoProducto, tiposHijos } from "@/features/productos/catalogo";
 
 import { FormularioProducto } from "../formulario";
+import { ExportarBot } from "./bot-cvlac";
 
 export const metadata: Metadata = { title: "Producto" };
 export const dynamic = "force-dynamic";
@@ -104,6 +105,8 @@ export default async function ProductoPage({
           </div>
         </section>
       ) : null}
+
+      {tipo.clave === "evento_cientifico" ? <ExportarBot id={producto.id} /> : null}
 
       <ApoyosRegistro tipo="producto" id={producto.id} />
     </div>

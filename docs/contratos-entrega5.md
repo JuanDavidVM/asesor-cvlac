@@ -110,3 +110,33 @@ se listan en la familia «Producción bibliográfica». Todos van sueltos (no ad
   lo antiguo.
 - Las referencias en revistas y en libros que CvLAC abre tras guardar algunos
   libros no se modelan todavía: no hay captura.
+
+## Exportar para el bot de carga (2026-12-20)
+
+Acción `descargarEventoParaBot(id)` de `src/features/productos/acciones.ts`.
+Es una lectura: no escribe y no consume cupo.
+
+| Respuesta | Errores |
+|---|---|
+| `{ archivo, datos, pendientes, avisos }` | `NO_ENCONTRADO` si el evento no existe o es ajeno; `VALIDACION` en `tipo` si no es un evento científico |
+
+- `datos`: el JSON que lee `cvlac_bot/eventos/crear_evento.py`, con un bloque
+  `_trayecta` (versión, instrucciones, pendientes y avisos).
+- `archivo`: nombre sugerido para guardarlo.
+- `pendientes`: `{ campo, mensaje }[]`, lo que falta o no tiene código de CvLAC.
+  Sin resolverlos el bot no guarda.
+- `avisos`: lo que el bot no carga.
+
+El navegador guarda `datos` como archivo y muestra pendientes y avisos (panel
+«Cargarlo en CvLAC con el bot» en `/produccion/[id]`). La traducción de cada
+campo está en [bot-cvlac.md](bot-cvlac.md).
+
+**Cambios en el catálogo del evento:**
+
+- `tipoEvento` y `tipoParticipacionInstitucion` pasan a `lista` (`congreso`…
+  `otro`; `gestionadora`, `patrocinadora`).
+- El evento suma `integrantes` (`personas`). La presentación y el póster dejan
+  `coautores`, `url` y `doi`, y suman `fechaPresentacion` y `pais`.
+- La presentación suma `subtipo` (`ponencia`, `conferencia`, `comunicacion`,
+  `otro`) y el póster, `lugar`.
+- El capítulo de memoria no cambia.

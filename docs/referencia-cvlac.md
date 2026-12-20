@@ -112,7 +112,7 @@ Las presentaciones de trabajo, los pósteres y los capítulos de memoria se regi
 | Campo | Regla |
 |---|---|
 | Nombre del evento * | |
-| Tipo de evento | Lista, por defecto «Otro» (otras opciones no visibles) |
+| Tipo de evento | Lista: Congreso, Seminario, Simposio, Encuentro, Taller, Otro (por defecto). Opciones según `cvlac_bot` |
 | Ámbito | Lista: nacional, internacional |
 | Ciudad/Municipio * | Buscador de CvLAC («Seleccionar») |
 | Fecha inicio * | Fecha completa (selector de calendario) |
@@ -120,11 +120,11 @@ Las presentaciones de trabajo, los pósteres y los capítulos de memoria se regi
 | Lugar del evento | |
 | Rol * | Varios (casillas): Organizador, Ponente magistral, Ponente, Asistente, Compilador de memorias, Traductor simultáneo |
 | Seleccione los productos realizados en este evento | Varios (casillas): Registrar presentación de trabajo, Registrar póster, Registrar capítulo de memoria |
-| Tipo de participación de la institución | Lista, por defecto «Institución patrocinadora» (otras opciones no visibles) |
+| Tipo de participación de la institución | Lista: gestionadora (la organiza), patrocinadora (por defecto). Según `cvlac_bot` |
 | Institución * | Buscador de CvLAC («Seleccionar») |
 | Resumen del evento | Texto largo (sin límite visible) |
 
-Productos asociados al evento: las capturas solo muestran las tres casillas del formulario principal. **No hay captura** de los subformularios de presentación de trabajo, póster o capítulo de memoria que aparecen tras guardar, ni de la sección de instituciones participantes más allá del par «Tipo de participación + Institución» (no se ve botón para añadir varias). Ver Dudas.
+Productos asociados al evento: según `cvlac_bot` ([bot-cvlac.md](bot-cvlac.md)), la presentación de trabajo y el póster se llenan en el mismo formulario al marcar su casilla. La presentación pide tipo (Ponencia, Conferencia, Comunicación, Otro), título, fecha, idioma y país; el póster pide título, lugar, fecha, idioma y país. Los coautores se vinculan al evento ya guardado como integrantes, cada uno con su rol. Las capturas solo muestran las tres casillas del formulario principal. **No hay captura** de los subformularios de presentación de trabajo, póster o capítulo de memoria que aparecen tras guardar, ni de la sección de instituciones participantes más allá del par «Tipo de participación + Institución» (no se ve botón para añadir varias). Ver Dudas.
 
 ### Informe de investigación
 

@@ -1,16 +1,16 @@
 import { FAMILIAS, type Familia, type TipoProducto } from "./definiciones";
 import { TIPOS_BIBLIOGRAFICA } from "./bibliografica";
-import { TIPOS_EVENTO } from "./evento";
+import { TIPOS_EVENTO_CATALOGO } from "./evento";
 
 export * from "./definiciones";
-export { ROLES_EVENTO } from "./evento";
+export { PARTICIPACION_INSTITUCION, ROLES_EVENTO, SUBTIPOS_PRESENTACION, TIPOS_EVENTO } from "./evento";
 
 /**
  * El catálogo completo. Para añadir un tipo: describirlo en un archivo de su
  * familia y sumarlo aquí. No hace falta migración; las pruebas del catálogo
  * comprueban que esté bien formado.
  */
-export const TIPOS_PRODUCTO: readonly TipoProducto[] = [...TIPOS_BIBLIOGRAFICA, ...TIPOS_EVENTO];
+export const TIPOS_PRODUCTO: readonly TipoProducto[] = [...TIPOS_BIBLIOGRAFICA, ...TIPOS_EVENTO_CATALOGO];
 
 const PORCLAVE = new Map(TIPOS_PRODUCTO.map((t) => [t.clave, t]));
 
