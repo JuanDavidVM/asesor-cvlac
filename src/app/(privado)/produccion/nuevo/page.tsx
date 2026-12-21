@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Aviso } from "@/components/ui";
 import { consultarProducto } from "@/features/productos/acciones";
-import { tipoProducto, tiposPorFamilia } from "@/features/productos/catalogo";
+import { tipoProducto, tiposPorFamilia, type TipoProducto } from "@/features/productos/catalogo";
 
 import { FormularioProducto } from "../formulario";
 
@@ -12,6 +12,13 @@ export const dynamic = "force-dynamic";
 
 /** La ruta de CvLAC sin la familia, que ya es el título de la sección. */
 const sinFamilia = (ruta: string, familia: string) => (ruta.startsWith(`${familia} › `) ? ruta.slice(familia.length + 3) : ruta);
+
+/** Lo que va bajo el nombre en la tarjeta; nada si la ruta solo repite el nombre. */
+function subtitulo(tipo: TipoProducto, familia: string): string | null {
+  if (tipo.hijos?.length) return "Con sus productos dentro, como en CvLAC";
+  const ruta = sinFamilia(tipo.ruta, familia);
+  return ruta.toLowerCase() === tipo.nombre.toLowerCase() ? null : ruta;
+}
 
 /**
  * Sin `?tipo`, se elige el tipo por familia. Un tipo que va dentro de otro
@@ -39,12 +46,15 @@ export default async function NuevoProductoPage({ searchParams }: { searchParams
                 {f.nombre}
               </h2>
               <div className="tipos">
-                {f.tipos.map((t) => (
-                  <Link key={t.clave} className="tipo-boton" href={`/produccion/nuevo?tipo=${t.clave}`}>
-                    <b>{t.nombre}</b>
-                    <small>{t.hijos?.length ? "Con sus productos dentro, como en CvLAC" : sinFamilia(t.ruta, f.nombre)}</small>
-                  </Link>
-                ))}
+                {f.tipos.map((t) => {
+                  const sub = subtitulo(t, f.nombre);
+                  return (
+                    <Link key={t.clave} className="tipo-boton" href={`/produccion/nuevo?tipo=${t.clave}`}>
+                      <b>{t.nombre}</b>
+                      {sub ? <small>{sub}</small> : null}
+                    </Link>
+                  );
+                })}
               </div>
               {f.familia === "bibliografica" ? (
                 <p className="sutil" style={{ marginTop: 12 }}>

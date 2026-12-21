@@ -1,6 +1,7 @@
 import { FAMILIAS, type Familia, type TipoProducto } from "./definiciones";
 import { TIPOS_BIBLIOGRAFICA } from "./bibliografica";
 import { TIPOS_EVENTO_CATALOGO } from "./evento";
+import { TIPOS_EVALUACION, TIPOS_FORMACION } from "./formacion";
 
 export * from "./definiciones";
 export { PARTICIPACION_INSTITUCION, ROLES_EVENTO, SUBTIPOS_PRESENTACION, TIPOS_EVENTO } from "./evento";
@@ -10,7 +11,12 @@ export { PARTICIPACION_INSTITUCION, ROLES_EVENTO, SUBTIPOS_PRESENTACION, TIPOS_E
  * familia y sumarlo aquí. No hace falta migración; las pruebas del catálogo
  * comprueban que esté bien formado.
  */
-export const TIPOS_PRODUCTO: readonly TipoProducto[] = [...TIPOS_BIBLIOGRAFICA, ...TIPOS_EVENTO_CATALOGO];
+export const TIPOS_PRODUCTO: readonly TipoProducto[] = [
+  ...TIPOS_BIBLIOGRAFICA,
+  ...TIPOS_EVENTO_CATALOGO,
+  ...TIPOS_FORMACION,
+  ...TIPOS_EVALUACION,
+];
 
 const PORCLAVE = new Map(TIPOS_PRODUCTO.map((t) => [t.clave, t]));
 

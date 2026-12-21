@@ -39,8 +39,8 @@ describe("catálogo de productos", () => {
           expect(valores.length, `${t.clave}.${c.clave} sin opciones`).toBeGreaterThan(0);
           expect(new Set(valores).size).toBe(valores.length);
         }
-        if (c.tipo === "fecha" && c.despuesDe) {
-          expect(t.campos.find((o) => o.clave === c.despuesDe)?.tipo, `${t.clave}.${c.clave}.despuesDe`).toBe("fecha");
+        if ((c.tipo === "fecha" || c.tipo === "anio_mes") && c.despuesDe) {
+          expect(t.campos.find((o) => o.clave === c.despuesDe)?.tipo, `${t.clave}.${c.clave}.despuesDe`).toBe(c.tipo);
         }
       }
       if (t.fecha) expect(["fecha", "anio_mes"]).toContain(t.campos.find((c) => c.clave === t.fecha)?.tipo);
@@ -200,5 +200,60 @@ describe("producción bibliográfica (5.2)", () => {
       disciplinas: ["Educación"],
     };
     expect(evaluarProducto({ tipo: "libro_formacion", campos: completo, reportadoEn: null }).estado).toBe("preparado");
+  });
+});
+
+describe("formación y evaluación (5.3)", () => {
+  const obligatorios = (tipo: string) =>
+    evaluarProducto({ tipo, campos: {}, reportadoEn: null })
+      .faltantes.filter((f) => f.obligatorio)
+      .map((f) => f.campo);
+  const producto = (tipo: string, campos: Record<string, unknown>) => ({ tipo, titulo: "Producto Ficticio", campos });
+
+  it("están en sus familias, sueltos y en el orden de CvLAC", () => {
+    const de = (familia: string) => tiposPorFamilia().find((f) => f.familia === familia)?.tipos.map((t) => t.clave);
+    expect(de("formacion")).toEqual(["trabajo_dirigido", "curso_corta_duracion", "asesoria_ondas"]);
+    expect(de("evaluacion")).toEqual(["jurado_trabajo_grado", "par_evaluador", "comite_evaluacion"]);
+    expect(tiposPorFamilia().map((f) => f.familia)).toEqual(["bibliografica", "circulacion", "formacion", "evaluacion"]);
+  });
+
+  it("el checklist pide lo que cada formulario marca con asterisco", () => {
+    expect(obligatorios("trabajo_dirigido")).toEqual(["fechaInicio", "institucion", "programaAcademico"]);
+    expect(obligatorios("curso_corta_duracion")).toEqual(["fecha"]);
+    expect(obligatorios("asesoria_ondas")).toEqual(["institucion", "ciudad", "fechaInicio"]);
+    expect(obligatorios("jurado_trabajo_grado")).toEqual(["fecha", "institucion", "programaAcademico"]);
+    expect(obligatorios("par_evaluador")).toEqual(["parEvaluadorDe", "fecha"]);
+    expect(obligatorios("comite_evaluacion")).toEqual(["fecha"]);
+    for (const clave of ["trabajo_dirigido", "curso_corta_duracion", "asesoria_ondas", "jurado_trabajo_grado", "par_evaluador", "comite_evaluacion"]) {
+      expect(tipoProducto(clave)?.soportes, clave).toBeUndefined();
+    }
+  });
+
+  it("el fin de un trabajo dirigido no va antes del inicio, con la precisión que tengan", () => {
+    const trabajo = (campos: Record<string, unknown>) => producto("trabajo_dirigido", campos);
+    expect(erroresDe(trabajo({ fechaInicio: "2023-08", fechaFin: "2023-07" })).fechaFin).toHaveLength(1);
+    expect(erroresDe(trabajo({ fechaInicio: "2023", fechaFin: "2022-12" })).fechaFin).toHaveLength(1);
+    expect(erroresDe(trabajo({ fechaFin: "2024-06" })).fechaInicio).toHaveLength(1);
+    expect(validar(trabajo({ fechaInicio: "2023-08", fechaFin: "2023" })).campos).toEqual({ fechaInicio: "2023-08", fechaFin: "2023" });
+    expect(validar(trabajo({ fechaInicio: "2023-08", fechaFin: "2024-06" }))).toMatchObject({ anio: 2023, mes: 8 });
+    expect(erroresDe(producto("asesoria_ondas", { fechaInicio: "2024-03-01", fechaFin: "2024-02-28" })).fechaFin).toHaveLength(1);
+  });
+
+  it("las listas son las de CvLAC y lo que no se vio queda como texto", () => {
+    expect(validar(producto("trabajo_dirigido", { tipoTrabajo: "maestria", valoracion: "Meritoria" })).campos).toEqual({
+      tipoTrabajo: "maestria",
+      valoracion: "Meritoria",
+    });
+    expect(erroresDe(producto("trabajo_dirigido", { tipoTrabajo: "doctorado" })).tipoTrabajo).toHaveLength(1);
+    expect(erroresDe(producto("comite_evaluacion", { tipoComite: "jurado" })).tipoComite).toHaveLength(1);
+    expect(erroresDe(producto("curso_corta_duracion", { nivelPrograma: "maestria", duracionSemanas: 0 })).duracionSemanas).toHaveLength(1);
+    const jurado = producto("jurado_trabajo_grado", { fecha: "2025-11", doi: "https://doi.org/10.1145/1067268", coautores: ["Ficticio, Pedro"], sectores: ["Educación"] });
+    expect(validar(jurado)).toMatchObject({ anio: 2025, mes: 11, campos: { doi: "10.1145/1067268", coautores: ["Ficticio, Pedro"], sectores: ["Educación"] } });
+  });
+
+  it("con lo obligatorio está preparado", () => {
+    const completo = { fecha: "2024", parEvaluadorDe: "Proyectos de investigación" };
+    expect(evaluarProducto({ tipo: "par_evaluador", campos: completo, reportadoEn: null }).estado).toBe("preparado");
+    expect(tipoProducto("par_evaluador")?.nota).toMatch(/áreas de actuación/);
   });
 });

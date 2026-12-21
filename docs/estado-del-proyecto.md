@@ -69,7 +69,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **5.0** | Referencia de los formularios de CvLAC que faltan | **Completada** |
 | **5.1** | Catálogo de productos y evento científico | **Completada** |
 | **5.2** | Resto de la producción bibliográfica | **Completada** |
-| **Mejora** | Exportar el evento científico para el bot de carga a CvLAC | **En revisión** |
+| **Mejora** | Exportar el evento científico para el bot de carga a CvLAC | **Completada** |
+| **5.3** | Actividades de formación y como evaluador | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -742,6 +743,14 @@ nota científica y traducción filológica. Artículo, capítulo, libro e inform
 investigación siguen en Publicaciones; «Otro libro publicado» no se incluye
 porque CvLAC ya no deja crearlo. 687 pruebas en verde y 11 de 11 mutaciones
 detectadas.
+
+**5.3 Formación y evaluación (2026-12-20):** seis tipos más en el catálogo, sin
+migración: trabajo dirigido o tutoría, curso de corta duración dictado y
+asesoría al programa Ondas; jurado de trabajo de grado o tesis, par evaluador y
+participación en comité de evaluación. Los campos de año y mes también pueden
+exigir que el fin no vaya antes del inicio. «Par evaluador MinCiencias» no es un
+producto: depende de las áreas de actuación. 703 pruebas en verde y 14 de 14
+mutaciones detectadas.
 
 **Bot de carga (2026-12-20):** Juan entregó `cvlac_bot`, scripts de Playwright
 que llenan CvLAC desde un Chrome del equipo de la persona, que inicia sesión

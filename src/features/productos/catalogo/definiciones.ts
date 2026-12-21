@@ -49,8 +49,8 @@ export type Campo = CampoBase &
     | { tipo: "lista_abierta"; sugerencias?: readonly string[] }
     /** Selección múltiple de opciones conocidas. */
     | { tipo: "varios"; opciones: readonly Opcion[] }
-    /** `AAAA` o `AAAA-MM`. */
-    | { tipo: "anio_mes" }
+    /** `AAAA` o `AAAA-MM`; `despuesDe` es otro año-mes que no puede ser posterior. */
+    | { tipo: "anio_mes"; despuesDe?: string }
     /** `AAAA-MM-DD`; `despuesDe` es otra fecha que no puede ser posterior. */
     | { tipo: "fecha"; despuesDe?: string }
     | { tipo: "numero"; min?: number; max?: number }

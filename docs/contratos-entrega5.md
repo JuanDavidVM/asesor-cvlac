@@ -111,6 +111,43 @@ se listan en la familia «Producción bibliográfica». Todos van sueltos (no ad
 - Las referencias en revistas y en libros que CvLAC abre tras guardar algunos
   libros no se modelan todavía: no hay captura.
 
+## 5.3 Formación y evaluación
+
+Solo catálogo, sin migración ni acciones nuevas: se crean con `crearProducto`,
+van sueltos y se listan en las familias «Actividades de formación» y
+«Actividades como evaluador». Campos de
+[referencia-cvlac.md](referencia-cvlac.md#actividades-de-formación). Ninguno
+pide soportes.
+
+| `tipo` | Fecha del producto | Obligatorios en CvLAC (checklist) |
+|---|---|---|
+| `trabajo_dirigido` | `fechaInicio` (año y mes) | `fechaInicio`, `institucion`, `programaAcademico` |
+| `curso_corta_duracion` | `fecha` | `fecha` |
+| `asesoria_ondas` | `fechaInicio` (fecha completa) | `institucion`, `ciudad`, `fechaInicio` |
+| `jurado_trabajo_grado` | `fecha` | `fecha`, `institucion`, `programaAcademico` |
+| `par_evaluador` | `fecha` | `parEvaluadorDe`, `fecha` |
+| `comite_evaluacion` | `fecha` | `fecha` |
+
+- `fecha` es `anio_mes` (`AAAA` o `AAAA-MM`), como las listas de año y mes de
+  CvLAC.
+- Nuevo en el motor: un campo `anio_mes` también admite `despuesDe`. El fin no
+  puede ir antes del inicio, comparando con la precisión que tengan los dos:
+  `2023` como fin de `2023-08` es válido; `2022-12` no.
+- Listas cerradas, con las opciones de las capturas: `tipoTrabajo` del trabajo
+  dirigido (seis tipos), `nivelPrograma` del curso (cuatro) y `tipoComite` del
+  comité (siete). El resto de listas va como `lista_abierta`.
+- Institución, programa académico, ciudad e institución financiadora son texto:
+  en CvLAC se eligen con su buscador.
+- `orientados` (trabajo dirigido) son las personas que CvLAC pide en «Registrar
+  personas»; `codirectores` y los coautores de jurado y comité, lo que pide al
+  guardar. Jurado y comité añaden `sectores` y `comunidades`.
+- Par evaluador no tiene nombre en CvLAC: el título solo sirve para
+  reconocerlo en Trayecta, y el formulario lo advierte. «Par evaluador
+  MinCiencias» no es un producto: depende de las áreas de actuación de Datos
+  generales, y la nota del par evaluador lo explica.
+- En «Nuevo producto», la tarjeta ya no repite como subtítulo una ruta igual al
+  nombre.
+
 ## Exportar para el bot de carga (2026-12-20)
 
 Acción `descargarEventoParaBot(id)` de `src/features/productos/acciones.ts`.

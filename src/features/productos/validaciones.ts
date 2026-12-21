@@ -106,12 +106,12 @@ export function esquemaCampos(tipo: TipoProducto): z.ZodType<Record<string, unkn
     .object(forma, "Los campos del producto no son válidos.")
     .superRefine((datos, ctx) => {
       for (const c of tipo.campos) {
-        if (c.tipo !== "fecha" || !c.despuesDe) continue;
+        if ((c.tipo !== "fecha" && c.tipo !== "anio_mes") || !c.despuesDe) continue;
         const desde = datos[c.despuesDe];
         const hasta = datos[c.clave];
         if (typeof hasta === "string" && hasta && !desde) {
           ctx.addIssue({ code: "custom", path: [c.despuesDe], message: `Escribe «${etiquetaDe(tipo, c.despuesDe)}» si escribes «${c.etiqueta}».` });
-        } else if (typeof hasta === "string" && typeof desde === "string" && hasta < desde) {
+        } else if (typeof hasta === "string" && typeof desde === "string" && antes(hasta, desde)) {
           ctx.addIssue({ code: "custom", path: [c.clave], message: `«${c.etiqueta}» no puede ser anterior a «${etiquetaDe(tipo, c.despuesDe)}».` });
         }
       }
@@ -119,6 +119,15 @@ export function esquemaCampos(tipo: TipoProducto): z.ZodType<Record<string, unkn
   cacheEsquemas.set(tipo.clave, esquema);
   return esquema;
 }
+
+/**
+ * Si `hasta` va antes que `desde`. Compara con la precisión que tengan los dos:
+ * un año sin mes no va antes de un mes de ese mismo año.
+ */
+const antes = (hasta: string, desde: string) => {
+  const n = Math.min(hasta.length, desde.length);
+  return hasta.slice(0, n) < desde.slice(0, n);
+};
 
 const etiquetaDe = (tipo: TipoProducto, clave: string) =>
   tipo.campos.find((c) => c.clave === clave)?.etiqueta ?? clave;
