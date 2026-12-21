@@ -219,7 +219,7 @@ describe("formación y evaluación (5.3)", () => {
     const de = (familia: string) => tiposPorFamilia().find((f) => f.familia === familia)?.tipos.map((t) => t.clave);
     expect(de("formacion")).toEqual(["trabajo_dirigido", "curso_corta_duracion", "asesoria_ondas"]);
     expect(de("evaluacion")).toEqual(["jurado_trabajo_grado", "par_evaluador", "comite_evaluacion"]);
-    expect(tiposPorFamilia().map((f) => f.familia)).toEqual(["bibliografica", "circulacion", "divulgacion", "tecnica", "apropiacion", "formacion", "evaluacion"]);
+    expect(tiposPorFamilia().map((f) => f.familia)).toEqual(["bibliografica", "circulacion", "divulgacion", "tecnica", "apropiacion", "creacion", "formacion", "evaluacion", "otros"]);
   });
 
   it("el checklist pide lo que cada formulario marca con asterisco", () => {
@@ -330,7 +330,7 @@ describe("producción técnica (5.5)", () => {
   const producto = (tipo: string, campos: Record<string, unknown>) => ({ tipo, titulo: "Producto Ficticio", campos });
   const REGISTRO_OBLIGATORIO = ["tituloRegistro", "numeroRegistro", "fechaSolicitud", "titular"];
 
-  it("son veinte, sueltos y en el orden de CvLAC", () => {
+  it("son veinte más demás trabajos (5.7), sueltos y en el orden de CvLAC", () => {
     const tecnica = tiposPorFamilia().find((f) => f.familia === "tecnica")?.tipos.map((t) => t.clave);
     expect(tecnica).toEqual([
       "carta_mapa",
@@ -353,6 +353,7 @@ describe("producción técnica (5.5)", () => {
       "reglamento_tecnico",
       "signo_distintivo",
       "software",
+      "demas_trabajos",
     ]);
   });
 
@@ -457,5 +458,72 @@ describe("apropiación social (5.6)", () => {
     expect(erroresDe(producto("pasc_cadenas_productivas", { objetivos: "x".repeat(3981) })).objetivos).toHaveLength(1);
     expect(validar(producto("pasc_interes_social", { objetivos: "x".repeat(4000) })).campos.objetivos).toHaveLength(4000);
     expect(erroresDe(producto("pasc_centro_ciencia", { estrategias: "x".repeat(4001) })).estrategias).toHaveLength(1);
+  });
+});
+
+describe("investigación-creación y otros (5.7)", () => {
+  const obligatorios = (tipo: string) =>
+    evaluarProducto({ tipo, campos: {}, reportadoEn: null })
+      .faltantes.filter((f) => f.obligatorio)
+      .map((f) => f.campo);
+  const producto = (tipo: string, campos: Record<string, unknown>) => ({ tipo, titulo: "Producto Ficticio", campos });
+  const de = (familia: string) => tiposPorFamilia().find((f) => f.familia === familia)?.tipos.map((t) => t.clave);
+
+  it("están en sus familias, sueltos y en el orden de CvLAC", () => {
+    expect(de("creacion")).toEqual(["empresa_creativa", "evento_artistico", "obra_producto", "licencia_obra", "taller_creacion"]);
+    expect(de("otros")).toEqual(["estancia_posdoctoral", "reconocimiento"]);
+    expect(FAMILIAS.otros).toBe("Otros datos y reconocimientos");
+  });
+
+  it("el checklist pide lo que cada formulario marca con asterisco", () => {
+    expect(obligatorios("empresa_creativa")).toEqual(["nit", "fechaRegistro", "disciplina"]);
+    expect(obligatorios("evento_artistico")).toEqual(["fechaInicio", "rol"]);
+    expect(obligatorios("obra_producto")).toEqual([
+      "disciplina",
+      "fechaCreacion",
+      "proyecto",
+      "espacioEvento",
+      "tipoEspacio",
+      "entidadConvocante1",
+      "fechaPresentacion",
+      "anioEspacio",
+      "ambito",
+      "distincion",
+      "mecanismoSeleccion",
+    ]);
+    expect(obligatorios("licencia_obra")).toEqual(["disciplina", "fechaCreacion", "proyecto", "institucionLicencia", "fechaOtorgamiento", "registroDnda", "ciudad"]);
+    expect(obligatorios("taller_creacion")).toEqual(["clase", "fechaInicio", "ambito", "distincion", "mecanismoSeleccion"]);
+    expect(obligatorios("estancia_posdoctoral")).toEqual(["institucion", "programaAcademico", "municipio", "fechaInicio"]);
+    expect(obligatorios("reconocimiento")).toEqual(["fecha"]);
+    expect(obligatorios("demas_trabajos")).toEqual(["fecha"]);
+  });
+
+  it("soportes, participantes y lo que pide cada uno tras guardar", () => {
+    expect(tipoProducto("empresa_creativa")?.soportes).toHaveLength(2);
+    expect(tipoProducto("obra_producto")?.soportes).toHaveLength(1);
+    expect(tipoProducto("licencia_obra")?.soportes).toBeUndefined();
+    const claves = (tipo: string) => tipoProducto(tipo)!.campos.map((c) => c.clave);
+    for (const tipo of ["evento_artistico", "taller_creacion"]) {
+      expect(claves(tipo), tipo).toEqual(expect.arrayContaining(["investigadores", "comunidades", "instituciones"]));
+      expect(claves(tipo), tipo).not.toContain("coautores");
+    }
+    expect(claves("estancia_posdoctoral")).toEqual(expect.arrayContaining(["palabrasClave", "areasConocimiento", "sectores"]));
+    expect(claves("estancia_posdoctoral")).not.toContain("coautores");
+    expect(claves("reconocimiento")).not.toContain("palabrasClave");
+  });
+
+  it("valida fechas en orden, listas cerradas y el año del espacio", () => {
+    expect(erroresDe(producto("evento_artistico", { fechaInicio: "2024-08-10", fechaFin: "2024-08-01" })).fechaFin).toHaveLength(1);
+    expect(erroresDe(producto("estancia_posdoctoral", { fechaInicio: "2022-03", fechaFin: "2021-12" })).fechaFin).toHaveLength(1);
+    expect(validar(producto("estancia_posdoctoral", { fechaInicio: "2022-03", becado: "true" }))).toMatchObject({ anio: 2022, mes: 3, campos: { becado: true } });
+    expect(erroresDe(producto("taller_creacion", { clase: "seminario" })).clase).toHaveLength(1);
+    expect(erroresDe(producto("obra_producto", { naturaleza: "temporal" })).naturaleza).toHaveLength(1);
+    expect(erroresDe(producto("obra_producto", { anioEspacio: 1500 })).anioEspacio).toHaveLength(1);
+    expect(validar(producto("obra_producto", { naturaleza: "efimera", fechaCreacion: "2023-09", anioEspacio: "1998" }))).toMatchObject({
+      anio: 2023,
+      mes: 9,
+      campos: { naturaleza: "efimera", anioEspacio: 1998 },
+    });
+    expect(validar(producto("reconocimiento", { fecha: "2021-06", interno: "false" }))).toMatchObject({ anio: 2021, mes: 6, campos: { interno: false } });
   });
 });

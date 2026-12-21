@@ -73,7 +73,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **5.3** | Actividades de formación y como evaluador | **Completada** |
 | **5.4** | Circulación de conocimiento y divulgación pública de la ciencia | **Completada** |
 | **5.5** | Producción técnica y tecnológica | **Completada** |
-| **5.6** | Apropiación social del conocimiento | **En revisión** |
+| **5.6** | Apropiación social del conocimiento | **Completada** |
+| **5.7** | Investigación + creación, estancia posdoctoral, demás trabajos y reconocimientos | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -782,6 +783,19 @@ Comparten fecha, medio de verificación, licencia, las 35 casillas de tipo de
 formato, proyecto y textos largos obligatorios, y cada uno adjunta su
 certificación. El botón de guardar ya no desborda el ancho del móvil con nombres
 de tipo largos. 718 pruebas en verde y 13 de 13 mutaciones detectadas.
+
+**5.7 Creación y otros datos (2026-12-20):** cierra el catálogo de la Entrega
+5, sin migración. Investigación + creación: empresa creativa y cultural, evento
+artístico, obra o producto, registro de acuerdo de licencia y taller,
+residencia o laboratorio de creación. Además, demás trabajos (producción
+técnica), estancia posdoctoral y reconocimiento o premio, en «Otros datos y
+reconocimientos». El catálogo queda con 62 tipos sueltos y los tres productos
+del evento. 723 pruebas en verde y 17 de 17 mutaciones detectadas.
+
+Lo que sigue en la Entrega 5 depende de capturas nuevas con una cuenta de
+prueba: las opciones de las listas que hoy son texto libre y los subformularios
+que CvLAC abre tras guardar (ver «Lo que las capturas no muestran» en
+[referencia-cvlac.md](referencia-cvlac.md#lo-que-las-capturas-no-muestran)).
 
 **Bot de carga (2026-12-20):** Juan entregó `cvlac_bot`, scripts de Playwright
 que llenan CvLAC desde un Chrome del equipo de la persona, que inicia sesión
