@@ -12,6 +12,15 @@ import { actualizarProducto, crearProducto } from "@/features/productos/acciones
 import { aplica, tipoProducto } from "@/features/productos/catalogo";
 import { evaluarProducto } from "@/features/productos/checklist";
 
+/**
+ * El botón nombra el tipo si cabe en un móvil («Guardar póster»); con nombres
+ * largos dice solo «Guardar», porque el título ya lo nombra y el botón no se
+ * parte en dos líneas.
+ */
+const MAXIMO_NOMBRE_EN_BOTON = 24;
+export const textoGuardar = (nombre: string) =>
+  nombre.length <= MAXIMO_NOMBRE_EN_BOTON ? `Guardar ${nombre.toLowerCase()}` : "Guardar";
+
 interface Props {
   tipo: string;
   /** Sin `producto`, crea; con él, reemplaza su contenido. */
@@ -106,7 +115,7 @@ export function FormularioProducto({ tipo: clave, producto, padreId = null, volv
         ) : null}
         <div className="fila">
           <button className="btn btn-primario" type="submit" disabled={guardando}>
-            {guardando ? "Guardando…" : producto ? "Guardar cambios" : `Guardar ${tipo.nombre.toLowerCase()}`}
+            {guardando ? "Guardando…" : producto ? "Guardar cambios" : textoGuardar(tipo.nombre)}
           </button>
           <Link className="btn btn-secundario" href={volver}>
             Cancelar

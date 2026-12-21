@@ -72,7 +72,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **Mejora** | Exportar el evento científico para el bot de carga a CvLAC | **Completada** |
 | **5.3** | Actividades de formación y como evaluador | **Completada** |
 | **5.4** | Circulación de conocimiento y divulgación pública de la ciencia | **Completada** |
-| **5.5** | Producción técnica y tecnológica | **En revisión** |
+| **5.5** | Producción técnica y tecnológica | **Completada** |
+| **5.6** | Apropiación social del conocimiento | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -773,6 +774,14 @@ vigilancia, reglamento técnico, signo distintivo y software. El motor admite
 campos condicionales: la información del registro de diseño industrial,
 circuito integrado y software solo aparece, se pide y se guarda con «El producto
 tiene: Registro». 714 pruebas en verde y 19 de 19 mutaciones detectadas.
+
+**5.6 Apropiación social (2026-12-20):** los cuatro procesos PASC en el
+catálogo, sin migración: cadenas productivas, asuntos de interés social
+(semilleros), insumos de política pública y trabajo con un centro de ciencia.
+Comparten fecha, medio de verificación, licencia, las 35 casillas de tipo de
+formato, proyecto y textos largos obligatorios, y cada uno adjunta su
+certificación. El botón de guardar ya no desborda el ancho del móvil con nombres
+de tipo largos. 718 pruebas en verde y 13 de 13 mutaciones detectadas.
 
 **Bot de carga (2026-12-20):** Juan entregó `cvlac_bot`, scripts de Playwright
 que llenan CvLAC desde un Chrome del equipo de la persona, que inicia sesión

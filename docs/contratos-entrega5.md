@@ -245,6 +245,34 @@ familia «Producción técnica y tecnológica», en el orden de CvLAC. Campos de
   proyecto, «El producto tiene», registro, sectores, comunidades) viven en
   `catalogo/comunes.ts`.
 
+## 5.6 Apropiación social del conocimiento
+
+Solo catálogo, sin migración ni acciones nuevas: los cuatro procesos PASC,
+sueltos, en la familia «Apropiación social del conocimiento». Campos de
+[referencia-cvlac.md](referencia-cvlac.md#apropiación-social-del-conocimiento).
+
+| `tipo` | Obligatorios propios (además de la base) | Soporte |
+|---|---|---|
+| `pasc_cadenas_productivas` | `tipoEmpresas`, `descripcionFortalecimiento`, `variableProductividad` | Certificación de la agremiación |
+| `pasc_interes_social` | `descripcionPractica` | Certificación de la comunidad u organización |
+| `pasc_politica_publica` | `nivelAplicacion`, `descripcionInsumo` | Certificación de la entidad que adopta el documento |
+| `pasc_centro_ciencia` | `centroCiencia`, `estrategias` | Certificación del centro de ciencia |
+
+- Base común, toda obligatoria: `fecha` (año y mes de presentación; CvLAC pide
+  los dos y da el año y el mes del producto), `medioVerificacion`, `licencia`,
+  `formatos`, `proyecto`, `objetivos`, `metodologia` y `resultados`.
+- `formatos` es `varios` con las 35 casillas de «Tipo de formato» de CvLAC
+  (valores como `pdf`, `mp4`, `nvivo`).
+- Licencia, tipo de empresas y nivel de aplicación son `lista_abierta`: sus
+  opciones no se han visto. El formulario lo advierte.
+- Los textos largos admiten 4000 caracteres, salvo en cadenas productivas
+  (3980), como en CvLAC.
+- No se añaden coautores, palabras clave ni áreas: ningún formulario PASC los
+  anuncia tras guardar.
+- El botón del formulario nombra el tipo solo si el nombre es corto (hasta 24
+  caracteres); con nombres largos dice «Guardar», para no salirse del ancho en
+  un móvil.
+
 ## Exportar para el bot de carga (2026-12-20)
 
 Acción `descargarEventoParaBot(id)` de `src/features/productos/acciones.ts`.
