@@ -1272,7 +1272,7 @@ plain text (.txt), JPEG (.jpeg, .jpg, .jp2), GIF (.gif), RAW image format
 (.raw), Photoshop files (.psd), BMP (.bmp), PNG (.png), ESRI Geodatabase format
 (.mdb), MapInfo Interchange Format (.mif), Adobe Illustrator (.ai), CAD data
 (.dxf or .svg), NUD*IST, NVivo, ATLAS.ti, OGG video (.ogv, .ogg), motion JPEG
-2000 (.mj2). Son 34 opciones.
+2000 (.mj2). Son 35 opciones.
 
 ### Proceso de apropiación social del Conocimiento para el fortalecimiento de cadenas productivas
 

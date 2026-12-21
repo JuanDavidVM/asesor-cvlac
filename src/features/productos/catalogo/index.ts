@@ -1,4 +1,5 @@
 import { FAMILIAS, type Familia, type TipoProducto } from "./definiciones";
+import { TIPOS_APROPIACION } from "./apropiacion";
 import { TIPOS_BIBLIOGRAFICA } from "./bibliografica";
 import { TIPOS_CIRCULACION } from "./circulacion";
 import { TIPOS_DIVULGACION } from "./divulgacion";
@@ -20,6 +21,7 @@ export const TIPOS_PRODUCTO: readonly TipoProducto[] = [
   ...TIPOS_CIRCULACION,
   ...TIPOS_DIVULGACION,
   ...TIPOS_TECNICA,
+  ...TIPOS_APROPIACION,
   ...TIPOS_FORMACION,
   ...TIPOS_EVALUACION,
 ];

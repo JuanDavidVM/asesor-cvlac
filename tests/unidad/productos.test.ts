@@ -219,7 +219,7 @@ describe("formación y evaluación (5.3)", () => {
     const de = (familia: string) => tiposPorFamilia().find((f) => f.familia === familia)?.tipos.map((t) => t.clave);
     expect(de("formacion")).toEqual(["trabajo_dirigido", "curso_corta_duracion", "asesoria_ondas"]);
     expect(de("evaluacion")).toEqual(["jurado_trabajo_grado", "par_evaluador", "comite_evaluacion"]);
-    expect(tiposPorFamilia().map((f) => f.familia)).toEqual(["bibliografica", "circulacion", "divulgacion", "tecnica", "formacion", "evaluacion"]);
+    expect(tiposPorFamilia().map((f) => f.familia)).toEqual(["bibliografica", "circulacion", "divulgacion", "tecnica", "apropiacion", "formacion", "evaluacion"]);
   });
 
   it("el checklist pide lo que cada formulario marca con asterisco", () => {
@@ -415,5 +415,47 @@ describe("producción técnica (5.5)", () => {
     expect(tipoProducto("registro_cientifico")?.soportes).toHaveLength(1);
     expect(tipoProducto("protocolo_vigilancia")?.soportes).toHaveLength(1);
     expect(tipoProducto("software")?.soportes).toBeUndefined();
+  });
+});
+
+describe("apropiación social (5.6)", () => {
+  const obligatorios = (tipo: string) =>
+    evaluarProducto({ tipo, campos: {}, reportadoEn: null })
+      .faltantes.filter((f) => f.obligatorio)
+      .map((f) => f.campo);
+  const producto = (tipo: string, campos: Record<string, unknown>) => ({ tipo, titulo: "Proceso Ficticio", campos });
+  const PASC = ["pasc_cadenas_productivas", "pasc_interes_social", "pasc_politica_publica", "pasc_centro_ciencia"];
+  const BASE = ["fecha", "medioVerificacion", "licencia", "formatos", "proyecto", "objetivos", "metodologia", "resultados"];
+
+  it("son cuatro procesos sueltos, con su certificación y sin campos tras guardar", () => {
+    expect(tiposPorFamilia().find((f) => f.familia === "apropiacion")?.tipos.map((t) => t.clave)).toEqual(PASC);
+    for (const clave of PASC) {
+      const tipo = tipoProducto(clave)!;
+      expect(tipo.soportes, clave).toHaveLength(1);
+      expect(tipo.soportes![0], clave).toMatch(/^Certificación/);
+      expect(tipo.campos.map((c) => c.clave), clave).not.toContain("coautores");
+    }
+  });
+
+  it("el checklist pide la base común y lo propio de cada proceso", () => {
+    const pide = (clave: string, propios: string[]) => expect(new Set(obligatorios(clave))).toEqual(new Set([...BASE, ...propios]));
+    pide("pasc_cadenas_productivas", ["tipoEmpresas", "descripcionFortalecimiento", "variableProductividad"]);
+    pide("pasc_interes_social", ["descripcionPractica"]);
+    pide("pasc_politica_publica", ["nivelAplicacion", "descripcionInsumo"]);
+    pide("pasc_centro_ciencia", ["centroCiencia", "estrategias"]);
+  });
+
+  it("los formatos son las casillas de CvLAC y los textos tienen su límite", () => {
+    const formatos = tipoProducto("pasc_interes_social")!.campos.find((c) => c.clave === "formatos")!;
+    expect(formatos.tipo === "varios" && formatos.opciones).toHaveLength(35);
+    expect(validar(producto("pasc_interes_social", { formatos: ["pdf", "mp4"], fecha: "2024-11" }))).toMatchObject({
+      anio: 2024,
+      mes: 11,
+      campos: { formatos: ["pdf", "mp4"] },
+    });
+    expect(erroresDe(producto("pasc_interes_social", { formatos: ["docx"] })).formatos).toHaveLength(1);
+    expect(erroresDe(producto("pasc_cadenas_productivas", { objetivos: "x".repeat(3981) })).objetivos).toHaveLength(1);
+    expect(validar(producto("pasc_interes_social", { objetivos: "x".repeat(4000) })).campos.objetivos).toHaveLength(4000);
+    expect(erroresDe(producto("pasc_centro_ciencia", { estrategias: "x".repeat(4001) })).estrategias).toHaveLength(1);
   });
 });

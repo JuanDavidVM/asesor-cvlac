@@ -175,6 +175,18 @@ describirConBase("productos del catálogo", () => {
     expect(await ejecutarConsultarProducto(con(beto), software.id)).toMatchObject(NO_ENCONTRADO);
   });
 
+  it("apropiación social: guarda los formatos elegidos y pide lo que falta", async () => {
+    const proceso = await crear(ana, {
+      tipo: "pasc_interes_social",
+      titulo: "Semillero Ficticio",
+      campos: { fecha: "2024-11", formatos: ["pdf", "mp4"], licencia: "CC BY 4.0" },
+    });
+    expect(proceso).toMatchObject({ tipo: "pasc_interes_social", anio: 2024, mes: 11, campos: { formatos: ["pdf", "mp4"] }, checklist: { estado: "pendiente" } });
+    expect(proceso.checklist.faltantes.filter((f) => f.obligatorio).map((f) => f.campo)).toContain("descripcionPractica");
+    expect(await ejecutarBorrarProducto(con(beto), proceso.id)).toMatchObject(NO_ENCONTRADO);
+    expect(await ejecutarConsultarProducto(con(ana), proceso.id)).toMatchObject({ ok: true });
+  });
+
   it("descarga el evento propio para el bot, con su primer producto; nada ajeno ni de otro tipo", async () => {
     const ev = await crear(ana);
     await crear(ana, presentacion(ev.id, "Primer trabajo ficticio"));
