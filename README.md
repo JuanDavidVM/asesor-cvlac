@@ -68,6 +68,7 @@ habilitado. El detalle de entornos y el procedimiento de migración están en
 | [Contratos de la Entrega 3](docs/contratos-entrega3.md) | Recordatorios y evidencias |
 | [Contratos de la Entrega 4](docs/contratos-entrega4.md) | Límite de escrituras, cupos por cuenta y datos personales del piloto |
 | [Contratos de la Entrega 5](docs/contratos-entrega5.md) | Catálogo de productos de CvLAC y evento científico |
+| [Bot de carga a CvLAC](docs/bot-cvlac.md) | Qué es `cvlac_bot`, por qué corre en el equipo de la persona y cómo se le pasa un evento |
 | [Guía del piloto](docs/guia-piloto.md) | Sesiones con investigadores, tareas, cuestionario y cómo se decide |
 | [Plan de trabajo](docs/plan-de-trabajo.md) | Responsabilidades, entregas y revisión cruzada |
 | [Backlog](BACKLOG.md) | Historias y criterios de aceptación |

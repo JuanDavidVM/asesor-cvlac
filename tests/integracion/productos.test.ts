@@ -9,6 +9,7 @@ import {
   ejecutarBorrarProducto,
   ejecutarConsultarProducto,
   ejecutarCrearProducto,
+  ejecutarDescargarEventoParaBot,
   ejecutarListarProductos,
   ejecutarMarcarProductoReportado,
 } from "@/features/productos/operaciones";
@@ -30,7 +31,7 @@ const presentacion = (padreId: string | null, titulo = "Trabajo ficticio") => ({
   tipo: "evento_presentacion",
   padreId,
   titulo,
-  campos: { coautores: ["Ficticia, Ana"] },
+  campos: { subtipo: "ponencia", fechaPresentacion: "2024-10-15" },
 });
 
 describirConBase("productos del catálogo", () => {
@@ -71,7 +72,7 @@ describirConBase("productos del catálogo", () => {
     expect(ev).toMatchObject({ tipo: "evento_cientifico", padreId: null, anio: 2024, mes: 10, checklist: { estado: "preparado" } });
     expect(ev).not.toHaveProperty("propietarioId");
     const p = await crear(ana, presentacion(ev.id));
-    expect(p).toMatchObject({ padreId: ev.id, campos: { coautores: ["Ficticia, Ana"] } });
+    expect(p).toMatchObject({ padreId: ev.id, campos: { subtipo: "ponencia", fechaPresentacion: "2024-10-15" } });
 
     const leido = await ejecutarConsultarProducto(con(ana), ev.id);
     expect(leido).toMatchObject({ ok: true, datos: { producto: { id: ev.id }, hijos: [{ id: p.id }] } });
@@ -114,6 +115,25 @@ describirConBase("productos del catálogo", () => {
     const cambio = await ejecutarActualizarProducto(con(ana), libro.id, { tipo: "manual_guia", titulo: "Otro", campos: {} });
     expect(cambio).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { tipo: [expect.any(String)] } });
     expect(await ejecutarConsultarProducto(con(beto), libro.id)).toMatchObject(NO_ENCONTRADO);
+  });
+
+  it("descarga el evento propio para el bot, con su primer producto; nada ajeno ni de otro tipo", async () => {
+    const ev = await crear(ana);
+    await crear(ana, presentacion(ev.id, "Primer trabajo ficticio"));
+    await crear(ana, presentacion(ev.id, "Segundo trabajo ficticio"));
+    const r = await ejecutarDescargarEventoParaBot(con(ana), ev.id);
+    expect(r).toMatchObject({
+      ok: true,
+      datos: {
+        archivo: "evento-congreso-ficticio-de-educacion.json",
+        datos: { nombre: evento.titulo, ciudad: { depto: "VL" }, inicio: "2024-10-15", roles: ["PO"], producto: { nombre: "Primer trabajo ficticio", subtipo: "2J6" } },
+        avisos: [expect.stringContaining("idioma"), expect.stringContaining("país"), expect.stringContaining("«Segundo trabajo ficticio»")],
+      },
+    });
+    expect(await ejecutarDescargarEventoParaBot(con(beto), ev.id)).toMatchObject(NO_ENCONTRADO);
+    const libro = await crear(ana, { tipo: "libro_formacion", titulo: "Libro Ficticio", campos: {} });
+    expect(await ejecutarDescargarEventoParaBot(con(ana), libro.id)).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { tipo: [expect.any(String)] } });
+    expect(await ejecutarDescargarEventoParaBot(con(null), ev.id)).toMatchObject({ ok: false, codigo: "NO_AUTENTICADO" });
   });
 
   it("lo ajeno no se lee, no se cambia, no se marca ni se borra", async () => {

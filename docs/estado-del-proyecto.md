@@ -68,7 +68,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **Mejora** | Calendario de recordatorios y «Añadir a mi calendario» | **Completada** |
 | **5.0** | Referencia de los formularios de CvLAC que faltan | **Completada** |
 | **5.1** | Catálogo de productos y evento científico | **Completada** |
-| **5.2** | Resto de la producción bibliográfica | **En revisión** |
+| **5.2** | Resto de la producción bibliográfica | **Completada** |
+| **Mejora** | Exportar el evento científico para el bot de carga a CvLAC | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -741,6 +742,15 @@ nota científica y traducción filológica. Artículo, capítulo, libro e inform
 investigación siguen en Publicaciones; «Otro libro publicado» no se incluye
 porque CvLAC ya no deja crearlo. 687 pruebas en verde y 11 de 11 mutaciones
 detectadas.
+
+**Bot de carga (2026-12-20):** Juan entregó `cvlac_bot`, scripts de Playwright
+que llenan CvLAC desde un Chrome del equipo de la persona, que inicia sesión
+ella misma. Decisión de Juan: Trayecta no entra a CvLAC; la ficha del evento
+científico descarga el JSON que lee el bot y señala lo que falta traducir a
+códigos de CvLAC. Con los códigos del bot, tipo de evento, participación de la
+institución y subtipo de presentación pasan a listas cerradas, y los
+coautores pasan al evento como integrantes. Sin migración. Detalle en
+[bot-cvlac.md](bot-cvlac.md).
 
 **Calendario (2026-12-18):** decisión de Juan: vista de mes de los recordatorios
 en la app y botón «Añadir a mi calendario» (`.ics` o Google Calendar), sin
