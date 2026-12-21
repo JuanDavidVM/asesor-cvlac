@@ -214,7 +214,7 @@ describe("formación y evaluación (5.3)", () => {
     const de = (familia: string) => tiposPorFamilia().find((f) => f.familia === familia)?.tipos.map((t) => t.clave);
     expect(de("formacion")).toEqual(["trabajo_dirigido", "curso_corta_duracion", "asesoria_ondas"]);
     expect(de("evaluacion")).toEqual(["jurado_trabajo_grado", "par_evaluador", "comite_evaluacion"]);
-    expect(tiposPorFamilia().map((f) => f.familia)).toEqual(["bibliografica", "circulacion", "formacion", "evaluacion"]);
+    expect(tiposPorFamilia().map((f) => f.familia)).toEqual(["bibliografica", "circulacion", "divulgacion", "formacion", "evaluacion"]);
   });
 
   it("el checklist pide lo que cada formulario marca con asterisco", () => {
@@ -255,5 +255,64 @@ describe("formación y evaluación (5.3)", () => {
     const completo = { fecha: "2024", parEvaluadorDe: "Proyectos de investigación" };
     expect(evaluarProducto({ tipo: "par_evaluador", campos: completo, reportadoEn: null }).estado).toBe("preparado");
     expect(tipoProducto("par_evaluador")?.nota).toMatch(/áreas de actuación/);
+  });
+});
+
+describe("circulación y divulgación (5.4)", () => {
+  const obligatorios = (tipo: string) =>
+    evaluarProducto({ tipo, campos: {}, reportadoEn: null })
+      .faltantes.filter((f) => f.obligatorio)
+      .map((f) => f.campo);
+  const producto = (tipo: string, campos: Record<string, unknown>) => ({ tipo, titulo: "Producto Ficticio", campos });
+  const DIVULGACION = ["desarrollo_web", "contenido_audiovisual", "contenido_grafico", "contenido_sonoro", "contenido_transmedia", "publicacion_no_especializada"];
+  const TEXTOS = ["descripcionPublico", "conceptualizacionFormato", "descripcionGenero", "lineamientos", "referentes", "caracteristicasTecnicas", "estructuraNarrativa"];
+
+  it("están en sus familias, sueltos; el evento científico va primero", () => {
+    const de = (familia: string) => tiposPorFamilia().find((f) => f.familia === familia)?.tipos.map((t) => t.clave);
+    expect(de("circulacion")).toEqual(["evento_cientifico", "consultoria", "documento_trabajo", "edicion", "informe_tecnico", "secuencia_genetica", "red_conocimiento"]);
+    expect(de("divulgacion")).toEqual(DIVULGACION);
+  });
+
+  it("el checklist de circulación pide lo que cada formulario marca con asterisco", () => {
+    expect(obligatorios("consultoria")).toEqual(["fechaInicio"]);
+    expect(obligatorios("documento_trabajo")).toEqual(["fecha"]);
+    expect(obligatorios("edicion")).toEqual(["publicacion", "fechaEdicion", "obra", "url", "editorial"]);
+    expect(obligatorios("informe_tecnico")).toEqual(["fechaPresentacion", "proyecto"]);
+    expect(obligatorios("secuencia_genetica")).toEqual(["fechaObtencion", "ciudad", "baseDatos", "baseDatosUrl", "institucionCertificadora"]);
+    expect(obligatorios("red_conocimiento")).toEqual(["lugar", "fechaInicio"]);
+  });
+
+  it("el checklist de divulgación pide la cabecera, sus listas, el proyecto y todos los textos", () => {
+    const base = ["fecha", "ciudad", "medioVerificacion"];
+    expect(obligatorios("contenido_audiovisual")).toEqual([...base, "duracion", "publicoObjetivo", "generoLiterario", "clase", "rutaCirculacion", "proyecto", ...TEXTOS]);
+    expect(obligatorios("contenido_grafico")).toEqual([...base, "clase", "publicoObjetivo", "generoLiterario", "rutaCirculacion", "proyecto", ...TEXTOS]);
+    expect(obligatorios("desarrollo_web")).toEqual(
+      expect.arrayContaining(["componenteDigital", "integracionUsuario", "wireframe", "clase", "proyecto"]),
+    );
+    expect(obligatorios("desarrollo_web")).toHaveLength(3 + 5 + 1 + 9);
+    expect(obligatorios("contenido_transmedia")).toEqual(expect.arrayContaining(["componenteTransmedia", "integracionUsuario"]));
+    expect(obligatorios("contenido_transmedia")).not.toContain("clase");
+    for (const clave of DIVULGACION) {
+      expect(tipoProducto(clave)?.soportes?.[0], clave).toMatch(/^Certificación de alianza estratégica/);
+      expect(obligatorios(clave), clave).not.toContain("enfoqueDiferencial");
+    }
+    expect(tipoProducto("desarrollo_web")?.soportes).toHaveLength(2);
+    expect(tipoProducto("informe_tecnico")?.soportes).toBeUndefined();
+  });
+
+  it("valida las listas de CvLAC, las fechas y los textos de 4000", () => {
+    expect(validar(producto("contenido_sonoro", { clase: "podcast", fecha: "2025-04", publicoObjetivo: ["Jóvenes", "Docentes"] }))).toMatchObject({
+      anio: 2025,
+      mes: 4,
+      campos: { clase: "podcast", publicoObjetivo: ["Jóvenes", "Docentes"] },
+    });
+    expect(erroresDe(producto("contenido_sonoro", { clase: "video" })).clase).toHaveLength(1);
+    expect(validar(producto("publicacion_no_especializada", { clase: "Revista de divulgación" })).campos).toEqual({ clase: "Revista de divulgación" });
+    expect(erroresDe(producto("contenido_grafico", { estructuraNarrativa: "x".repeat(4001) })).estructuraNarrativa).toHaveLength(1);
+    expect(erroresDe(producto("consultoria", { clase: "auditoria" })).clase).toHaveLength(1);
+    expect(erroresDe(producto("consultoria", { clase: "otro", fechaInicio: "2024-05", fechaFin: "2024-01" })).fechaFin).toHaveLength(1);
+    expect(erroresDe(producto("edicion", { url: "ftp://ficticio" })).url).toHaveLength(1);
+    expect(erroresDe(producto("secuencia_genetica", { baseDatosUrl: "GenBank" })).baseDatosUrl).toHaveLength(1);
+    expect(validar(producto("red_conocimiento", { activa: "true", fechaInicio: "2021-03-01" }))).toMatchObject({ anio: 2021, mes: 3, campos: { activa: true } });
   });
 });
