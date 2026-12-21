@@ -9,7 +9,7 @@ import {
   ejecutarBorrarProducto,
   ejecutarConsultarProducto,
   ejecutarCrearProducto,
-  ejecutarDescargarEventoParaBot,
+  ejecutarDescargarParaBot,
   ejecutarListarProductos,
   ejecutarMarcarProductoReportado,
 } from "@/features/productos/operaciones";
@@ -206,7 +206,7 @@ describirConBase("productos del catálogo", () => {
     const ev = await crear(ana);
     await crear(ana, presentacion(ev.id, "Primer trabajo ficticio"));
     await crear(ana, presentacion(ev.id, "Segundo trabajo ficticio"));
-    const r = await ejecutarDescargarEventoParaBot(con(ana), ev.id);
+    const r = await ejecutarDescargarParaBot(con(ana), ev.id);
     expect(r).toMatchObject({
       ok: true,
       datos: {
@@ -215,10 +215,21 @@ describirConBase("productos del catálogo", () => {
         avisos: [expect.stringContaining("idioma"), expect.stringContaining("país"), expect.stringContaining("«Segundo trabajo ficticio»")],
       },
     });
-    expect(await ejecutarDescargarEventoParaBot(con(beto), ev.id)).toMatchObject(NO_ENCONTRADO);
+    expect(await ejecutarDescargarParaBot(con(beto), ev.id)).toMatchObject(NO_ENCONTRADO);
     const libro = await crear(ana, { tipo: "libro_formacion", titulo: "Libro Ficticio", campos: {} });
-    expect(await ejecutarDescargarEventoParaBot(con(ana), libro.id)).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { tipo: [expect.any(String)] } });
-    expect(await ejecutarDescargarEventoParaBot(con(null), ev.id)).toMatchObject({ ok: false, codigo: "NO_AUTENTICADO" });
+    expect(await ejecutarDescargarParaBot(con(ana), libro.id)).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { tipo: [expect.any(String)] } });
+    expect(await ejecutarDescargarParaBot(con(null), ev.id)).toMatchObject({ ok: false, codigo: "NO_AUTENTICADO" });
+  });
+
+  it("descarga un desarrollo web propio como entrada de datos.json", async () => {
+    const web = await crear(ana, {
+      tipo: "desarrollo_web",
+      titulo: "Plataforma Ficticia",
+      campos: { fecha: "2026-09", ciudad: "Cali", medioVerificacion: "https://ficticia.edu.co/", proyecto: "Proyecto Ficticio" },
+    });
+    const r = await ejecutarDescargarParaBot(con(ana), web.id);
+    expect(r).toMatchObject({ ok: true, datos: { archivo: "desarrollo-web-plataforma-ficticia.json", datos: [{ key: "PLATAFORMA_FICTICIA", anio: "2026" }] } });
+    expect(await ejecutarDescargarParaBot(con(beto), web.id)).toMatchObject(NO_ENCONTRADO);
   });
 
   it("lo ajeno no se lee, no se cambia, no se marca ni se borra", async () => {

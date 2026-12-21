@@ -3,11 +3,11 @@
 import { useState, useTransition } from "react";
 
 import { Aviso } from "@/components/ui";
-import { descargarEventoParaBot } from "@/features/productos/acciones";
+import { descargarParaBot } from "@/features/productos/acciones";
 import type { ExportacionBot } from "@/features/productos/bot-cvlac";
 
 /**
- * Descarga el evento en el JSON del bot de carga a CvLAC y muestra lo que falta
+ * Descarga el producto en el JSON del bot de carga a CvLAC y muestra lo que falta
  * resolver antes de correrlo. Trayecta no entra a CvLAC: el bot corre en el
  * equipo de la persona, que inicia sesión ella misma.
  */
@@ -19,7 +19,7 @@ export function ExportarBot({ id }: { id: string }) {
   function descargar() {
     setError(null);
     iniciar(async () => {
-      const r = await descargarEventoParaBot(id);
+      const r = await descargarParaBot(id);
       if (!r.ok) {
         setError(r.mensaje);
         return;
@@ -41,7 +41,7 @@ export function ExportarBot({ id }: { id: string }) {
         <h2 id="p-bot">Cargarlo en CvLAC con el bot</h2>
       </div>
       <p className="sutil">
-        Descarga el evento en el formato del bot de carga y córrelo en tu equipo: tú inicias sesión en CvLAC y apruebas antes de guardar.
+        Descárgalo en el formato del bot de carga y córrelo en tu equipo: tú inicias sesión en CvLAC y apruebas antes de guardar.
         Trayecta no entra a CvLAC ni conoce tu contraseña.
       </p>
       {error ? <Aviso tipo="error">{error}</Aviso> : null}
@@ -66,7 +66,7 @@ export function ExportarBot({ id }: { id: string }) {
           )}
           {resultado.avisos.length ? (
             <div>
-              <p className="sutil">Queda para hacerlo a mano en CvLAC:</p>
+              <p className="sutil">Ten en cuenta:</p>
               <ul className="sutil">
                 {resultado.avisos.map((a, i) => (
                   <li key={i}>{a}</li>

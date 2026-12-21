@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ApoyosRegistro } from "@/components/registros/apoyos-registro";
 import { Aviso, PildoraEstado } from "@/components/ui";
 import { consultarProducto } from "@/features/productos/acciones";
+import { TIPOS_CON_BOT } from "@/features/productos/bot-cvlac";
 import { tipoProducto, tiposHijos } from "@/features/productos/catalogo";
 
 import { FormularioProducto } from "../formulario";
@@ -106,7 +107,7 @@ export default async function ProductoPage({
         </section>
       ) : null}
 
-      {tipo.clave === "evento_cientifico" ? <ExportarBot id={producto.id} /> : null}
+      {(TIPOS_CON_BOT as readonly string[]).includes(tipo.clave) ? <ExportarBot id={producto.id} /> : null}
 
       <ApoyosRegistro tipo="producto" id={producto.id} />
     </div>

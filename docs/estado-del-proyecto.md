@@ -74,7 +74,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **5.4** | Circulación de conocimiento y divulgación pública de la ciencia | **Completada** |
 | **5.5** | Producción técnica y tecnológica | **Completada** |
 | **5.6** | Apropiación social del conocimiento | **Completada** |
-| **5.7** | Investigación + creación, estancia posdoctoral, demás trabajos y reconocimientos | **En revisión** |
+| **5.7** | Investigación + creación, estancia posdoctoral, demás trabajos y reconocimientos | **Completada** |
+| **Mejora** | Exportar el desarrollo web para el bot de carga | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -796,6 +797,13 @@ Lo que sigue en la Entrega 5 depende de capturas nuevas con una cuenta de
 prueba: las opciones de las listas que hoy son texto libre y los subformularios
 que CvLAC abre tras guardar (ver «Lo que las capturas no muestran» en
 [referencia-cvlac.md](referencia-cvlac.md#lo-que-las-capturas-no-muestran)).
+
+**Bot de carga, desarrollos web (2026-12-20):** la ficha del desarrollo web
+también descarga para el bot: una entrada de `desarrollos_web/datos.json` y lo
+que va en `config.json` de la cuenta. Autores y rutas de los PDF quedan siempre
+pendientes; los códigos que no se conocen no se inventan. La acción pasa a
+llamarse `descargarParaBot`. 728 pruebas en verde y 13 de 13 mutaciones
+detectadas. Detalle en [bot-cvlac.md](bot-cvlac.md#desarrollos-web-2026-12-20).
 
 **Bot de carga (2026-12-20):** Juan entregó `cvlac_bot`, scripts de Playwright
 que llenan CvLAC desde un Chrome del equipo de la persona, que inicia sesión
