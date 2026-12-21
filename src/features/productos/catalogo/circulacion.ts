@@ -1,3 +1,4 @@
+import { buscador, DISPONIBILIDAD, IDIOMA, PROYECTO_OBLIGATORIO, productoTiene } from "./comunes";
 import { AYUDA_BUSCADOR, CAMPOS_DESPUES_DE_GUARDAR, type Campo, type TipoProducto } from "./definiciones";
 
 /**
@@ -13,28 +14,8 @@ const DESPUES = [COAUTORES, PALABRAS, AREAS, RECONOCIMIENTOS];
 
 const CIRCULACION = "Circulación de conocimiento especializado";
 
-const buscador = (clave: string, etiqueta: string, cvlac?: "obligatorio"): Campo => ({
-  clave,
-  etiqueta,
-  tipo: "texto",
-  max: 300,
-  ...(cvlac ? { cvlac } : {}),
-  ayuda: AYUDA_BUSCADOR,
-});
-const idioma: Campo = { clave: "idioma", etiqueta: "Idioma", tipo: "lista_abierta", sugerencias: ["Español", "Inglés", "Portugués"] };
-const disponibilidad: Campo = { clave: "disponibilidad", etiqueta: "Disponibilidad", tipo: "lista_abierta", sugerencias: ["Restringido"] };
 const numeroPaginas: Campo = { clave: "numeroPaginas", etiqueta: "Número de páginas", tipo: "numero", min: 1, max: 99999 };
 const numeroContrato = (etiqueta: string): Campo => ({ clave: "numeroContrato", etiqueta, tipo: "texto", max: 100 });
-
-/** El proyecto de investigación que CvLAC elige de la lista del currículo. */
-export const PROYECTO_OBLIGATORIO: Campo = {
-  clave: "proyecto",
-  etiqueta: "Proyecto de investigación",
-  tipo: "texto",
-  max: 500,
-  cvlac: "obligatorio",
-  ayuda: "CvLAC lo elige de los proyectos de tu currículo: regístralo antes allí.",
-};
 
 export const TIPOS_CIRCULACION: readonly TipoProducto[] = [
   {
@@ -61,26 +42,15 @@ export const TIPOS_CIRCULACION: readonly TipoProducto[] = [
           { valor: "otro", nombre: "Otro" },
         ],
       },
-      idioma,
+      IDIOMA,
       buscador("ciudad", "Ciudad"),
       { clave: "fechaInicio", etiqueta: "Fecha de inicio", tipo: "anio_mes", cvlac: "obligatorio" },
       { clave: "fechaFin", etiqueta: "Fecha de fin", tipo: "anio_mes", despuesDe: "fechaInicio" },
-      disponibilidad,
+      DISPONIBILIDAD,
       { clave: "duracionMeses", etiqueta: "Duración (meses)", tipo: "numero", min: 1, max: 600 },
       numeroContrato("Número del contrato de la consultoría"),
       buscador("institucion", "Institución en la cual prestó el servicio"),
-      {
-        clave: "productoTiene",
-        etiqueta: "El producto tiene",
-        tipo: "lista",
-        opciones: [
-          { valor: "ninguno", nombre: "Ninguno" },
-          { valor: "registro", nombre: "Registro" },
-          { valor: "patente", nombre: "Patente" },
-          { valor: "secreto_empresarial", nombre: "Secreto empresarial" },
-        ],
-        ayuda: "Si tiene registro, patente o secreto empresarial, CvLAC pide sus datos aparte; aún no se han visto sus campos.",
-      },
+      productoTiene(),
       ...DESPUES,
     ],
   },
@@ -125,7 +95,7 @@ export const TIPOS_CIRCULACION: readonly TipoProducto[] = [
       },
       { clave: "publicacion", etiqueta: "Fecha de publicación (año y mes)", tipo: "anio_mes", cvlac: "obligatorio" },
       { clave: "fechaEdicion", etiqueta: "Fecha de edición", tipo: "fecha", cvlac: "obligatorio" },
-      idioma,
+      IDIOMA,
       {
         clave: "obra",
         etiqueta: "Obra editada",
@@ -149,10 +119,10 @@ export const TIPOS_CIRCULACION: readonly TipoProducto[] = [
     titulo: { etiqueta: "Nombre del informe" },
     fecha: "fechaPresentacion",
     campos: [
-      idioma,
+      IDIOMA,
       buscador("ciudad", "Ciudad"),
       { clave: "fechaPresentacion", etiqueta: "Fecha de presentación (año y mes)", tipo: "anio_mes", cvlac: "obligatorio" },
-      disponibilidad,
+      DISPONIBILIDAD,
       numeroPaginas,
       numeroContrato("Número del contrato del informe"),
       buscador("institucion", "Institución en la cual prestó el servicio"),

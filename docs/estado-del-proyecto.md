@@ -71,7 +71,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **5.2** | Resto de la producción bibliográfica | **Completada** |
 | **Mejora** | Exportar el evento científico para el bot de carga a CvLAC | **Completada** |
 | **5.3** | Actividades de formación y como evaluador | **Completada** |
-| **5.4** | Circulación de conocimiento y divulgación pública de la ciencia | **En revisión** |
+| **5.4** | Circulación de conocimiento y divulgación pública de la ciencia | **Completada** |
+| **5.5** | Producción técnica y tecnológica | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -762,6 +763,16 @@ sonoro, estrategia o contenido transmedia y publicación editorial no
 especializada, con sus textos largos obligatorios y la certificación de alianza
 como soporte. La lista de Producción muestra hasta cuatro faltantes por
 producto. 708 pruebas en verde y 18 de 18 mutaciones detectadas.
+
+**5.5 Producción técnica (2026-12-20):** veinte tipos más en el catálogo, sin
+migración: carta o mapa, concepto técnico, diseño industrial, empresa de base
+tecnológica, circuito integrado, dos innovaciones, nueva raza, población
+mejorada, variedad vegetal, nuevo registro científico, planta piloto, producto
+nutracéutico, otro producto tecnológico, prototipo, norma, protocolo de
+vigilancia, reglamento técnico, signo distintivo y software. El motor admite
+campos condicionales: la información del registro de diseño industrial,
+circuito integrado y software solo aparece, se pide y se guarda con «El producto
+tiene: Registro». 714 pruebas en verde y 19 de 19 mutaciones detectadas.
 
 **Bot de carga (2026-12-20):** Juan entregó `cvlac_bot`, scripts de Playwright
 que llenan CvLAC desde un Chrome del equipo de la persona, que inicia sesión
