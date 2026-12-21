@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { eventoParaBot, paraLatin1, type ProductoParaBot } from "@/features/productos/bot-cvlac";
+import { claveBot, desarrolloWebParaBot, eventoParaBot, paraLatin1, type ProductoParaBot } from "@/features/productos/bot-cvlac";
 import { PARTICIPACION_INSTITUCION, ROLES_EVENTO, SUBTIPOS_PRESENTACION, TIPOS_EVENTO } from "@/features/productos/catalogo";
 
 /** Exportación de un evento al JSON del bot de carga (cvlac_bot/eventos/crear_evento.py). Datos ficticios. */
@@ -101,5 +101,89 @@ describe("exportación de eventos para el bot", () => {
     expect(paraLatin1("A – B — «C» “D” ‘E’ …")).toBe("A - B - «C» \"D\" 'E' ...");
     expect(paraLatin1("Ñandú")).toBe("Ñandú");
     expect(paraLatin1("Σ")).toBeNull();
+  });
+});
+
+/** Exportación de un desarrollo web a desarrollos_web/datos.json del bot. Datos ficticios. */
+const TEXTOS_WEB = [
+  "descripcionPublico",
+  "conceptualizacionFormato",
+  "descripcionGenero",
+  "integracionUsuario",
+  "wireframe",
+  "lineamientos",
+  "referentes",
+  "caracteristicasTecnicas",
+  "estructuraNarrativa",
+];
+const web: ProductoParaBot = {
+  tipo: "desarrollo_web",
+  titulo: "Plataforma Ficticia – guía de lectura",
+  campos: {
+    fecha: "2026-09",
+    ciudad: "Cali",
+    medioVerificacion: "https://ficticia.edu.co/plataforma/",
+    publicoObjetivo: ["Juvenil", "Adultos"],
+    generoLiterario: "Argumental",
+    clase: "Página web",
+    componenteDigital: "Soporte web",
+    rutaCirculacion: "Con cobertura sobre todo el territorio nacional",
+    proyecto: "Proyecto Ficticio de Lectura",
+    ...Object.fromEntries(TEXTOS_WEB.map((t, i) => [t, `Texto ${i + 1} “ficticio”`])),
+  },
+};
+const entrada = (r: ReturnType<typeof desarrolloWebParaBot>) => (r.datos as Record<string, unknown>[])[0]!;
+
+describe("exportación de desarrollos web para el bot", () => {
+  it("arma la entrada de datos.json con los nueve textos en el orden del bot", () => {
+    const r = desarrolloWebParaBot(web);
+    expect(r.archivo).toBe("desarrollo-web-plataforma-ficticia-guia-de-lectura.json");
+    expect(Array.isArray(r.datos)).toBe(true);
+    expect(entrada(r)).toMatchObject({
+      key: "PLATAFORMA_FICTICIA_GUIA",
+      nombre: "Plataforma Ficticia - guía de lectura",
+      anio: "2026",
+      url: "https://ficticia.edu.co/plataforma/",
+      autores: "",
+      soporte: "",
+      wireframe: "",
+    });
+    expect(entrada(r).s).toEqual(TEXTOS_WEB.map((_, i) => `Texto ${i + 1} "ficticio"`));
+  });
+
+  it("propone lo que va en config.json y solo deja pendientes autores y PDF", () => {
+    const r = desarrolloWebParaBot(web);
+    expect((entrada(r)._trayecta as { config: unknown }).config).toEqual({
+      cuenta: { mes: "9", proyecto: ["Proyecto Ficticio de Lectura"] },
+      ciudad: { pais: "COL", depto: "VL", municipio: "0000000000;1216", contiene: "CALI" },
+      publico: ["JV", "AD"],
+      fijos: { "#tpo_genero": "AR", "#tpo_presentacion": "PW", "#tpo_componente_dig": "SW", "#tpo_circulacion_prop": "CN" },
+    });
+    expect(r.pendientes.map((p) => p.campo)).toEqual(["autores", "soportes"]);
+    expect(r.avisos).toEqual([expect.stringContaining("mismo mes y proyecto")]);
+  });
+
+  it("no inventa códigos: lo desconocido queda pendiente y lo vacío avisa qué pondrá el bot", () => {
+    const r = desarrolloWebParaBot({
+      ...web,
+      campos: { ...web.campos, ciudad: "Medellín", publicoObjetivo: ["Infantil"], generoLiterario: "Documental", componenteDigital: "", fecha: "2026", enfoqueDiferencial: true },
+    });
+    const config = (entrada(r)._trayecta as { config: Record<string, unknown> }).config;
+    expect(config.ciudad).toBeUndefined();
+    expect(config.publico).toBeUndefined();
+    expect(config.fijos).toBeUndefined();
+    expect(r.pendientes.map((p) => p.campo)).toEqual(expect.arrayContaining(["ciudad", "publicoObjetivo", "generoLiterario", "fecha"]));
+    expect(r.pendientes.find((p) => p.campo === "generoLiterario")?.mensaje).toContain("Argumental (AR)");
+    expect(r.avisos).toEqual(expect.arrayContaining([expect.stringContaining("Sin «Componente digital»"), expect.stringContaining("enfoque diferencial")]));
+  });
+
+  it("un texto vacío conserva su lugar y queda pendiente; nada fuera de Latin-1", () => {
+    const r = desarrolloWebParaBot({ ...web, campos: { ...web.campos, wireframe: "", lineamientos: "Con emoji 🚀" } });
+    expect(entrada(r).s).toHaveLength(9);
+    expect((entrada(r).s as string[])[4]).toBe("");
+    expect((entrada(r).s as string[])[5]).toBe("");
+    expect(r.pendientes.map((p) => p.campo)).toEqual(expect.arrayContaining(["wireframe", "lineamientos"]));
+    expect(claveBot("¡¡¡")).toBe("PRODUCTO");
+    expect(claveBot("Guía de la red de lectura")).toBe("GUIA_RED_LECTURA");
   });
 });

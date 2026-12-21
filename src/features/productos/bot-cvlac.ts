@@ -1,6 +1,7 @@
 /**
- * Traduce un evento científico de Trayecta al JSON que lee el bot de carga
- * (`cvlac_bot/eventos/crear_evento.py`). Módulo puro.
+ * Traduce productos de Trayecta al JSON que lee el bot de carga: el evento
+ * científico (`cvlac_bot/eventos/crear_evento.py`) y el desarrollo web
+ * (`cvlac_bot/desarrollos_web/bot.py`). Módulo puro.
  *
  * Trayecta no entra a CvLAC ni conoce contraseñas: la persona descarga este
  * archivo y corre el bot en su equipo, donde inicia sesión ella misma
@@ -22,10 +23,11 @@ export interface Pendiente {
 
 export interface ExportacionBot {
   archivo: string;
-  datos: Record<string, unknown>;
-  /** Sin resolverlos, el bot no puede guardar el evento. */
+  /** El evento es un objeto; los desarrollos web van en una lista, como `datos.json`. */
+  datos: Record<string, unknown> | Record<string, unknown>[];
+  /** Sin resolverlos, el bot no puede guardar el producto. */
   pendientes: Pendiente[];
-  /** Lo que el bot no carga y queda para hacerlo a mano en CvLAC. */
+  /** Lo que conviene saber: lo que el bot no carga o lo que pondrá por defecto. */
   avisos: string[];
 }
 
@@ -43,12 +45,16 @@ const SUBTIPO: Record<string, string> = { ponencia: "2J6", conferencia: "2J2", c
 const PARTICIPACION: Record<string, string> = { gestionadora: "GS", patrocinadora: "PT" };
 
 /** Códigos de ciudad que el bot documenta; las demás se eligen en CvLAC. */
+const BOGOTA = { pais: "COL", depto: "DC", municipio: "0000000000;397" };
+const CALI = { pais: "COL", depto: "VL", municipio: "0000000000;1216" };
 const CIUDADES: Record<string, { pais: string; depto: string; municipio: string }> = {
-  bogota: { pais: "COL", depto: "DC", municipio: "0000000000;397" },
-  "bogota d c": { pais: "COL", depto: "DC", municipio: "0000000000;397" },
-  cali: { pais: "COL", depto: "VL", municipio: "0000000000;1216" },
-  "santiago de cali": { pais: "COL", depto: "VL", municipio: "0000000000;1216" },
+  bogota: BOGOTA,
+  "bogota d c": BOGOTA,
+  cali: CALI,
+  "santiago de cali": CALI,
 };
+/** Lo que el bot de desarrollos web comprueba en la ciudad elegida. */
+const CONTIENE: Record<string, string> = { DC: "BOGOT", VL: "CALI" };
 const IDIOMAS: Record<string, string> = { espanol: "ES" };
 const PAISES: Record<string, string> = { colombia: "COL" };
 
@@ -205,4 +211,158 @@ function productoParaBot(h: ProductoParaBot, pendientes: Pendiente[], avisos: st
   else if (pais) pendientes.push({ campo: "producto", mensaje: `Escribe el código de CvLAC del país «${pais}» en "pais" (Colombia es COL).` });
   else avisos.push(`«${h.titulo}» no tiene país: el bot pondrá Colombia.`);
   return p;
+}
+
+/** Los productos que el bot sabe cargar. */
+export const TIPOS_CON_BOT = ["evento_cientifico", "desarrollo_web"] as const;
+
+/**
+ * Códigos del formulario de desarrollos web que el bot documenta. Lo que no
+ * está aquí se busca en CvLAC: no se inventa.
+ */
+const PUBLICO: Record<string, string> = { juvenil: "JV", jovenes: "JV", adulto: "AD", adultos: "AD" };
+/** Selector de CvLAC, campo de Trayecta, etiqueta, códigos conocidos y lo que pone el bot si no se dice. */
+const FIJOS: readonly { selector: string; campo: string; etiqueta: string; codigos: Record<string, string>; defecto: string }[] = [
+  { selector: "#tpo_genero", campo: "generoLiterario", etiqueta: "Género literario", codigos: { argumental: "AR" }, defecto: "Argumental (AR)" },
+  {
+    selector: "#tpo_presentacion",
+    campo: "clase",
+    etiqueta: "Tipo",
+    codigos: { "pagina web": "PW", "pagina web o blog": "PW" },
+    defecto: "Página web (PW)",
+  },
+  { selector: "#tpo_componente_dig", campo: "componenteDigital", etiqueta: "Componente digital", codigos: { "soporte web": "SW" }, defecto: "Soporte web (SW)" },
+  {
+    selector: "#tpo_circulacion_prop",
+    campo: "rutaCirculacion",
+    etiqueta: "Ruta de circulación",
+    codigos: { "con cobertura sobre todo el territorio nacional": "CN" },
+    defecto: "Con cobertura sobre todo el territorio nacional (CN)",
+  },
+];
+/** Los nueve textos, en el orden de `s` del bot (el mismo del formulario). */
+const TEXTOS_WEB: readonly [string, string][] = [
+  ["descripcionPublico", "Descripción del público objetivo"],
+  ["conceptualizacionFormato", "Conceptualización del formato"],
+  ["descripcionGenero", "Descripción del género"],
+  ["integracionUsuario", "¿Cómo se integra el usuario…?"],
+  ["wireframe", "Wireframe o esquema de página"],
+  ["lineamientos", "Lineamientos conceptuales"],
+  ["referentes", "Referentes creativos"],
+  ["caracteristicasTecnicas", "Características técnicas"],
+  ["estructuraNarrativa", "Estructura narrativa"],
+];
+
+/** Clave corta del producto en `datos.json`: tres palabras de más de dos letras, en mayúscula. */
+export function claveBot(titulo: string): string {
+  const base = normalizar(titulo).split(" ").filter((p) => p.length > 2).slice(0, 3).join("_").toUpperCase().slice(0, 30);
+  return base || "PRODUCTO";
+}
+
+/**
+ * Un desarrollo web como entrada de `desarrollos_web/datos.json`. Lo que el bot
+ * toma de `config.json` (mes, proyecto, ciudad, público y códigos fijos) vale
+ * para toda la cuenta: va en `_trayecta.config` para copiarlo allí.
+ */
+export function desarrolloWebParaBot(producto: ProductoParaBot): ExportacionBot {
+  const c = producto.campos;
+  const pendientes: Pendiente[] = [];
+  const avisos: string[] = [];
+  const latin = (campo: string, etiqueta: string, valor: string | undefined): string | undefined => {
+    if (valor === undefined) return undefined;
+    const limpio = paraLatin1(valor);
+    if (limpio === null) pendientes.push({ campo, mensaje: `${etiqueta} tiene caracteres que CvLAC no guarda (emojis o símbolos): cámbialos.` });
+    return limpio ?? undefined;
+  };
+
+  const key = claveBot(producto.titulo);
+  const entrada: Record<string, unknown> = { key };
+  const nombre = latin("titulo", "El nombre", texto(producto.titulo));
+  if (nombre) entrada.nombre = nombre;
+
+  const fecha = texto(c.fecha);
+  const [anio, mes] = (fecha ?? "").split("-");
+  if (anio) entrada.anio = anio;
+  else pendientes.push({ campo: "fecha", mensaje: "Falta la fecha de presentación." });
+
+  const url = latin("medioVerificacion", "El medio de verificación", texto(c.medioVerificacion));
+  if (url) entrada.url = url;
+  else pendientes.push({ campo: "medioVerificacion", mensaje: "Falta el medio de verificación (el enlace del desarrollo)." });
+
+  entrada.autores = "";
+  pendientes.push({
+    campo: "autores",
+    mensaje: `Escribe en "autores" los autores, contigo incluido tal como lo busca "autor" en config.json: el bot solo carga los productos donde figuras.`,
+  });
+
+  entrada.s = TEXTOS_WEB.map(([campo, etiqueta]) => {
+    const v = latin(campo, `«${etiqueta}»`, texto(c[campo]));
+    if (!texto(c[campo])) pendientes.push({ campo, mensaje: `Falta «${etiqueta}»: CvLAC lo pide.` });
+    return v ?? "";
+  });
+
+  entrada.soporte = "";
+  entrada.wireframe = "";
+  pendientes.push({
+    campo: "soportes",
+    mensaje: `Escribe en "soporte" y "wireframe" las rutas de los dos PDF (la certificación de alianza y el wireframe), relativas a la carpeta desarrollos_web.`,
+  });
+
+  // Lo que el bot toma de config.json, para toda la cuenta.
+  const config: Record<string, unknown> = {};
+  const cuenta: Record<string, unknown> = {};
+  if (mes) cuenta.mes = String(Number(mes));
+  else pendientes.push({ campo: "fecha", mensaje: "Falta el mes de presentación: CvLAC lo pide y el bot lo toma de config.json." });
+  const proyecto = latin("proyecto", "El proyecto", texto(c.proyecto));
+  if (proyecto) cuenta.proyecto = [proyecto];
+  else pendientes.push({ campo: "proyecto", mensaje: "Falta el proyecto de investigación: el bot lo busca en la lista de CvLAC por su nombre." });
+  config.cuenta = cuenta;
+  avisos.push("El bot usa el mismo mes y proyecto para todos los desarrollos web de la cuenta (config.json): cárgalos por grupos si cambian.");
+
+  const ciudad = texto(c.ciudad);
+  const lugar = ciudad ? CIUDADES[normalizar(ciudad)] : undefined;
+  if (lugar) config.ciudad = { ...lugar, contiene: CONTIENE[lugar.depto] };
+  else
+    pendientes.push({
+      campo: "ciudad",
+      mensaje: ciudad
+        ? `No tenemos el código de CvLAC de «${ciudad}». Búscalo con ver.py y escribe "ciudad" en config.json.`
+        : "Falta la ciudad: sin ella el bot pone Cali.",
+    });
+
+  const publico = lista(c.publicoObjetivo);
+  const codigos = publico.map((p) => PUBLICO[normalizar(p)]);
+  if (!publico.length) avisos.push("Sin público objetivo, el bot pone Juvenil y Adulto.");
+  else if (codigos.every(Boolean)) config.publico = codigos;
+  else
+    pendientes.push({
+      campo: "publicoObjetivo",
+      mensaje: `Solo conocemos los códigos de Juvenil (JV) y Adulto (AD): escribe en "publico" de config.json los de ${publico
+        .filter((_, i) => !codigos[i])
+        .map((p) => `«${p}»`)
+        .join(", ")}.`,
+    });
+
+  const fijos: Record<string, string> = {};
+  for (const f of FIJOS) {
+    const v = texto(c[f.campo]);
+    const codigo = v ? f.codigos[normalizar(v)] : undefined;
+    if (codigo) fijos[f.selector] = codigo;
+    else if (v) pendientes.push({ campo: f.campo, mensaje: `${f.etiqueta} «${v}» no tiene código conocido; el bot pondría ${f.defecto}. Escribe su código en "fijos" de config.json.` });
+    else avisos.push(`Sin «${f.etiqueta}», el bot pondrá ${f.defecto}.`);
+  }
+  // `fijos` reemplaza entero el valor del bot: solo se propone si están los cuatro.
+  if (Object.keys(fijos).length === FIJOS.length) config.fijos = fijos;
+
+  if (c.enfoqueDiferencial === true) avisos.push("El bot no marca el enfoque diferencial: márcalo a mano antes de guardar.");
+
+  entrada._trayecta = {
+    version: VERSION_EXPORTACION_BOT,
+    instrucciones: `Añade este producto a desarrollos_web/datos.json (es una lista), copia _trayecta.config en config.json y prueba sin guardar: python3 desarrollos_web/bot.py llenar ${key}`,
+    config,
+    pendientes: pendientes.map((p) => p.mensaje),
+    avisos,
+  };
+  const base = normalizar(producto.titulo).split(" ").slice(0, 8).join("-") || "sin-nombre";
+  return { archivo: `desarrollo-web-${base}.json`, datos: [entrada], pendientes, avisos };
 }

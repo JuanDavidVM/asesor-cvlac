@@ -82,6 +82,43 @@ El bot carga un solo producto al crear el evento. El resto queda como aviso para
 cargarlo a mano en CvLAC, igual que el capítulo de memoria, las palabras clave,
 las áreas y los reconocimientos.
 
+## Desarrollos web (2026-12-20)
+
+En la ficha de un desarrollo web, «Descargar para el bot» baja una lista con una
+entrada para `desarrollos_web/datos.json`, el archivo que lee
+`desarrollos_web/bot.py`. Ese bot trabaja por lotes: carga todos los productos de
+`datos.json` donde figura la persona, con un `config.json` por cuenta.
+
+| Trayecta | JSON del bot |
+|---|---|
+| Nombre del producto | `nombre` (Latin-1) y `key`, tres palabras de más de dos letras en mayúscula (`PLATAFORMA_FICTICIA_GUIA`) |
+| Año de la fecha de presentación | `anio` |
+| Medio de verificación | `url` |
+| Los nueve textos largos | `s`, en el orden del bot: público, formato, género, integración del usuario, wireframe, lineamientos, referentes, características técnicas y estructura narrativa. Un texto vacío deja `""` en su lugar y queda pendiente |
+| Autores | `autores` vacío: siempre pendiente. Trayecta no guarda autores de divulgación y el bot solo carga lo que lleva el nombre de la cuenta |
+| Certificación de alianza y wireframe | `soporte` y `wireframe` vacíos: siempre pendientes. Son rutas a los PDF en el equipo de la persona |
+
+Lo que el bot toma de `config.json` vale para **toda la cuenta**. Va en
+`_trayecta.config` para copiarlo allí:
+
+- `cuenta.mes` (sin cero inicial) y `cuenta.proyecto`, desde la fecha y el
+  proyecto. Si varios desarrollos tienen otro mes o proyecto, hay que cargarlos
+  por grupos: el aviso lo recuerda.
+- `ciudad` con el texto que el bot comprueba (`contiene`): solo Bogotá y Cali.
+- `publico`: solo Juvenil `JV` y Adulto `AD`. Otro público queda pendiente.
+- `fijos`: género Argumental `AR`, tipo Página web `PW`, componente Soporte web
+  `SW` y circulación con cobertura nacional `CN`. Solo se propone si se conocen
+  los cuatro, porque reemplaza entero el valor del bot. Un valor sin código
+  queda pendiente; uno vacío avisa qué pondrá el bot.
+
+El bot no marca el enfoque diferencial: si está marcado en Trayecta, un aviso lo
+recuerda.
+
+Pasos: añadir la entrada a `desarrollos_web/datos.json`, copiar
+`_trayecta.config` en `config.json`, resolver los pendientes y probar sin
+guardar con `python3 desarrollos_web/bot.py llenar CLAVE`. Después, `guardar
+CLAVE` y `auditar`, porque el bot advierte que CvLAC a veces cruza los PDF.
+
 ## Lo que el bot aportó al catálogo
 
 Sus códigos dieron opciones que las capturas no mostraban
@@ -111,7 +148,8 @@ Ningún entorno tenía productos el 2026-12-20, así que el cambio no afectó da
 
 - Probar la exportación de punta a punta con un evento real, en una cuenta de
   CvLAC de prueba o con la aprobación de quien carga.
-- Más tipos: desarrollos web (el bot ya los cubre) y artículos (procedimiento
-  escrito).
+- Más tipos: artículos (el bot solo tiene un procedimiento escrito).
+- Desarrollos web: conocer más códigos de público, género, tipo, componente y
+  circulación para proponer `config.json` completo en más casos.
 - Guardar en Trayecta los códigos de ciudad, institución y coautores, para
   reducir los pendientes.

@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { analizar } from "@/features/auth/analizar";
 import { booleano } from "@/features/comun/texto";
-import { eventoParaBot } from "@/features/productos/bot-cvlac";
+import { desarrolloWebParaBot, eventoParaBot } from "@/features/productos/bot-cvlac";
 import {
   PRODUCTO_NO_EXISTE,
   actualizarProducto,
@@ -35,16 +35,17 @@ export const ejecutarConsultarProducto = (dependencias: Dependencias, id: unknow
     return (contexto) => leerProducto(contexto, idValido);
   });
 
-/** El evento científico como lo lee el bot de carga (docs/bot-cvlac.md). Solo lectura. */
-export const ejecutarDescargarEventoParaBot = (dependencias: Dependencias, id: unknown) =>
+const SIN_BOT = "Por ahora el bot solo carga eventos científicos y desarrollos web.";
+
+/** Un producto propio como lo lee el bot de carga (docs/bot-cvlac.md). Solo lectura. */
+export const ejecutarDescargarParaBot = (dependencias: Dependencias, id: unknown) =>
   operacionPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => {
       const { producto, hijos } = await leerProducto(contexto, idValido);
-      if (producto.tipo !== "evento_cientifico") {
-        throw new ErrorValidacion("Por ahora el bot solo carga eventos científicos.", { tipo: ["Por ahora el bot solo carga eventos científicos."] });
-      }
-      return eventoParaBot(producto, hijos);
+      if (producto.tipo === "evento_cientifico") return eventoParaBot(producto, hijos);
+      if (producto.tipo === "desarrollo_web") return desarrolloWebParaBot(producto);
+      throw new ErrorValidacion(SIN_BOT, { tipo: [SIN_BOT] });
     };
   });
 

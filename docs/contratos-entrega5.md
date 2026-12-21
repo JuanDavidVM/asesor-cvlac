@@ -312,19 +312,23 @@ Campos de [referencia-cvlac.md](referencia-cvlac.md#investigación--creación).
 
 ## Exportar para el bot de carga (2026-12-20)
 
-Acción `descargarEventoParaBot(id)` de `src/features/productos/acciones.ts`.
-Es una lectura: no escribe y no consume cupo.
+Acción `descargarParaBot(id)` de `src/features/productos/acciones.ts` (antes
+`descargarEventoParaBot`). Es una lectura: no escribe y no consume cupo.
+`TIPOS_CON_BOT` de `bot-cvlac.ts` dice qué fichas muestran el panel.
 
 | Respuesta | Errores |
 |---|---|
-| `{ archivo, datos, pendientes, avisos }` | `NO_ENCONTRADO` si el evento no existe o es ajeno; `VALIDACION` en `tipo` si no es un evento científico |
+| `{ archivo, datos, pendientes, avisos }` | `NO_ENCONTRADO` si el producto no existe o es ajeno; `VALIDACION` en `tipo` si no es un evento científico ni un desarrollo web |
 
-- `datos`: el JSON que lee `cvlac_bot/eventos/crear_evento.py`, con un bloque
-  `_trayecta` (versión, instrucciones, pendientes y avisos).
+- `datos`: para el evento, el objeto que lee `cvlac_bot/eventos/crear_evento.py`;
+  para el desarrollo web, una lista con la entrada de
+  `cvlac_bot/desarrollos_web/datos.json`. Los dos llevan un bloque `_trayecta`
+  (versión, instrucciones, pendientes y avisos; el desarrollo web, además,
+  `config` para `config.json`).
 - `archivo`: nombre sugerido para guardarlo.
 - `pendientes`: `{ campo, mensaje }[]`, lo que falta o no tiene código de CvLAC.
   Sin resolverlos el bot no guarda.
-- `avisos`: lo que el bot no carga.
+- `avisos`: lo que el bot no carga o lo que pondrá por defecto.
 
 El navegador guarda `datos` como archivo y muestra pendientes y avisos (panel
 «Cargarlo en CvLAC con el bot» en `/produccion/[id]`). La traducción de cada

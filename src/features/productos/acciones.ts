@@ -8,7 +8,7 @@ import {
   ejecutarBorrarProducto,
   ejecutarConsultarProducto,
   ejecutarCrearProducto,
-  ejecutarDescargarEventoParaBot,
+  ejecutarDescargarParaBot,
   ejecutarListarProductos,
   ejecutarMarcarProductoReportado,
 } from "@/features/productos/operaciones";
@@ -36,11 +36,12 @@ export async function consultarProducto(id: string): Promise<Respuesta<{ product
 }
 
 /**
- * El evento científico, con sus productos, en el JSON que lee el bot de carga
- * a CvLAC. Trayecta no entra a CvLAC: la persona corre el bot en su equipo.
+ * Un evento científico (con sus productos) o un desarrollo web en el JSON que
+ * lee el bot de carga a CvLAC. Trayecta no entra a CvLAC: la persona corre el
+ * bot en su equipo.
  */
-export async function descargarEventoParaBot(id: string): Promise<Respuesta<ExportacionBot>> {
-  return ejecutarDescargarEventoParaBot(dependencias, id);
+export async function descargarParaBot(id: string): Promise<Respuesta<ExportacionBot>> {
+  return ejecutarDescargarParaBot(dependencias, id);
 }
 
 export async function crearProducto(entrada: unknown): Promise<Respuesta<{ producto: Producto }>> {
