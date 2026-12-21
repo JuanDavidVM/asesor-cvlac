@@ -2,9 +2,11 @@ import { FAMILIAS, type Familia, type TipoProducto } from "./definiciones";
 import { TIPOS_APROPIACION } from "./apropiacion";
 import { TIPOS_BIBLIOGRAFICA } from "./bibliografica";
 import { TIPOS_CIRCULACION } from "./circulacion";
+import { TIPOS_CREACION } from "./creacion";
 import { TIPOS_DIVULGACION } from "./divulgacion";
 import { TIPOS_EVENTO_CATALOGO } from "./evento";
 import { TIPOS_EVALUACION, TIPOS_FORMACION } from "./formacion";
+import { TIPOS_OTROS } from "./otros";
 import { TIPOS_TECNICA } from "./tecnica";
 
 export * from "./definiciones";
@@ -22,8 +24,10 @@ export const TIPOS_PRODUCTO: readonly TipoProducto[] = [
   ...TIPOS_DIVULGACION,
   ...TIPOS_TECNICA,
   ...TIPOS_APROPIACION,
+  ...TIPOS_CREACION,
   ...TIPOS_FORMACION,
   ...TIPOS_EVALUACION,
+  ...TIPOS_OTROS,
 ];
 
 const PORCLAVE = new Map(TIPOS_PRODUCTO.map((t) => [t.clave, t]));

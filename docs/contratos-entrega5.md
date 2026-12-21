@@ -273,6 +273,43 @@ sueltos, en la familia «Apropiación social del conocimiento». Campos de
   caracteres); con nombres largos dice «Guardar», para no salirse del ancho en
   un móvil.
 
+## 5.7 Investigación + creación y otros datos
+
+Solo catálogo, sin migración ni acciones nuevas. Con esta etapa el catálogo
+tiene los 62 tipos que se crean sueltos, más los tres productos del evento.
+Campos de [referencia-cvlac.md](referencia-cvlac.md#investigación--creación).
+
+| `tipo` | Familia | Fecha del producto | Obligatorios en CvLAC (checklist) | Soportes |
+|---|---|---|---|---|
+| `empresa_creativa` | creación | `fechaRegistro` (fecha completa) | `nit`, `fechaRegistro`, `disciplina` | 2 |
+| `evento_artistico` | creación | `fechaInicio` (fecha completa) | `fechaInicio`, `rol` | — |
+| `obra_producto` | creación | `fechaCreacion` | `disciplina`, `fechaCreacion`, `proyecto`, `espacioEvento`, `tipoEspacio`, `entidadConvocante1`, `fechaPresentacion`, `anioEspacio`, `ambito`, `distincion`, `mecanismoSeleccion` | 1 |
+| `licencia_obra` | creación | `fechaCreacion` | `disciplina`, `fechaCreacion`, `proyecto`, `institucionLicencia`, `fechaOtorgamiento`, `registroDnda`, `ciudad` | — |
+| `taller_creacion` | creación | `fechaInicio` (fecha completa) | `clase`, `fechaInicio`, `ambito`, `distincion`, `mecanismoSeleccion` | — |
+| `demas_trabajos` | técnica | `fecha` | `fecha` | — |
+| `estancia_posdoctoral` | otros | `fechaInicio` | `institucion`, `programaAcademico`, `municipio`, `fechaInicio` | — |
+| `reconocimiento` | otros | `fecha` | `fecha` | — |
+
+- La familia `otros` se muestra como «Otros datos y reconocimientos».
+- Listas cerradas: `naturaleza` de la obra (permanente, procesual, efímera,
+  según el texto de CvLAC; no se ha visto el control que la elige) y `clase` del
+  taller (taller, residencia, laboratorio). Disciplina, rol, ámbito, distinción,
+  mecanismo de selección, tipo de espacio y unidad de tiempo son
+  `lista_abierta`; los formularios de creación lo advierten.
+- Obra y registro de licencia comparten el bloque de la obra: naturaleza,
+  disciplina, `fechaCreacion`, técnica y `proyecto` (rotulado «Título del
+  proyecto o investigación»).
+- `anioEspacio` es `numero` entre 1800 y 2100.
+- Fechas en orden: fin del evento artístico y del taller (fecha completa) y fin
+  de la estancia posdoctoral (año y mes).
+- Lo que CvLAC pide al guardar: evento artístico y taller, `investigadores`,
+  `comunidades` e `instituciones`; estancia, palabras clave, áreas y sectores;
+  demás trabajos, palabras, coautores, áreas, sectores y reconocimientos;
+  reconocimiento, nada.
+- No se modelan como producto «Áreas de actuación» (dato del perfil) ni «Par
+  evaluador MinCiencias» (página informativa; la nota del par evaluador lo
+  explica).
+
 ## Exportar para el bot de carga (2026-12-20)
 
 Acción `descargarEventoParaBot(id)` de `src/features/productos/acciones.ts`.

@@ -18,7 +18,7 @@ export const FAMILIAS = {
   creacion: "Investigación + creación",
   formacion: "Actividades de formación",
   evaluacion: "Actividades como evaluador",
-  otros: "Otros",
+  otros: "Otros datos y reconocimientos",
 } as const;
 export type Familia = keyof typeof FAMILIAS;
 

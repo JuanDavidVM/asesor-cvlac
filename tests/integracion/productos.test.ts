@@ -187,6 +187,21 @@ describirConBase("productos del catálogo", () => {
     expect(await ejecutarConsultarProducto(con(ana), proceso.id)).toMatchObject({ ok: true });
   });
 
+  it("creación y otros datos se guardan sueltos, con su checklist", async () => {
+    const taller = await crear(ana, {
+      tipo: "taller_creacion",
+      titulo: "Laboratorio Ficticio",
+      campos: { clase: "laboratorio", fechaInicio: "2024-08-10", ambito: "Nacional", distincion: "Ninguna", mecanismoSeleccion: "Convocatoria", investigadores: ["Ficticia, Ana"] },
+    });
+    expect(taller).toMatchObject({ tipo: "taller_creacion", padreId: null, anio: 2024, mes: 8, checklist: { estado: "preparado" } });
+    const premio = await crear(ana, { tipo: "reconocimiento", titulo: "Premio Ficticio", campos: { fecha: "2021-06", interno: true } });
+    expect(premio).toMatchObject({ anio: 2021, mes: 6, campos: { interno: true }, checklist: { estado: "preparado" } });
+    const lista = await ejecutarListarProductos(con(ana));
+    expect(lista.ok && lista.datos.productos.map((p) => p.tipo).sort()).toEqual(["reconocimiento", "taller_creacion"]);
+    expect(await ejecutarConsultarProducto(con(beto), premio.id)).toMatchObject(NO_ENCONTRADO);
+    expect(await ejecutarBorrarProducto(con(beto), taller.id)).toMatchObject(NO_ENCONTRADO);
+  });
+
   it("descarga el evento propio para el bot, con su primer producto; nada ajeno ni de otro tipo", async () => {
     const ev = await crear(ana);
     await crear(ana, presentacion(ev.id, "Primer trabajo ficticio"));
