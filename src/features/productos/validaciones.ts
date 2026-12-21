@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { esFechaReal } from "@/features/comun/fechas";
 import { booleano, enteroOpcional, esUrlWeb, lista, textoObligatorio, textoOpcional } from "@/features/comun/texto";
-import { tipoProducto, type Campo, type TipoProducto } from "@/features/productos/catalogo";
+import { aplica, tipoProducto, type Campo, type TipoProducto } from "@/features/productos/catalogo";
 import { MAXIMO_BYTES_CAMPOS, MAXIMO_TITULO } from "@/features/productos/limites";
 
 /**
@@ -106,7 +106,7 @@ export function esquemaCampos(tipo: TipoProducto): z.ZodType<Record<string, unkn
     .object(forma, "Los campos del producto no son válidos.")
     .superRefine((datos, ctx) => {
       for (const c of tipo.campos) {
-        if ((c.tipo !== "fecha" && c.tipo !== "anio_mes") || !c.despuesDe) continue;
+        if ((c.tipo !== "fecha" && c.tipo !== "anio_mes") || !c.despuesDe || !aplica(c, datos)) continue;
         const desde = datos[c.despuesDe];
         const hasta = datos[c.clave];
         if (typeof hasta === "string" && hasta && !desde) {
@@ -131,6 +131,15 @@ const antes = (hasta: string, desde: string) => {
 
 const etiquetaDe = (tipo: TipoProducto, clave: string) =>
   tipo.campos.find((c) => c.clave === clave)?.etiqueta ?? clave;
+
+/** Sin los campos que no aplican con los valores elegidos (ver `cuando`). */
+export function soloAplicables(tipo: TipoProducto, campos: Campos): Campos {
+  const porClave = new Map(tipo.campos.map((c) => [c.clave, c]));
+  return Object.fromEntries(Object.entries(campos).filter(([clave]) => {
+    const campo = porClave.get(clave);
+    return !campo || aplica(campo, campos);
+  }));
+}
 
 /** Sin nulos ni listas vacías: el JSON guarda solo lo que tiene valor. */
 export function limpiarCampos(datos: Record<string, unknown>): Campos {
@@ -182,7 +191,7 @@ export const esquemaProducto = esquemaBase.transform((base, ctx): DatosProducto 
   }
   if (!titulo.success || !campos.success) return z.NEVER;
 
-  const limpios = limpiarCampos(campos.data);
+  const limpios = soloAplicables(tipo, limpiarCampos(campos.data));
   if (JSON.stringify(limpios).length > MAXIMO_BYTES_CAMPOS / 2) {
     ctx.addIssue({ code: "custom", path: ["campos"], message: "El producto tiene demasiado texto." });
     return z.NEVER;

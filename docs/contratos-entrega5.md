@@ -191,6 +191,60 @@ de [referencia-cvlac.md](referencia-cvlac.md#circulación-de-conocimiento-especi
 - En la lista de Producción se muestran hasta cuatro faltantes por producto y
   un enlace «y N más» a su ficha.
 
+## 5.5 Producción técnica y tecnológica
+
+Solo catálogo, sin migración ni acciones nuevas: veinte tipos sueltos en la
+familia «Producción técnica y tecnológica», en el orden de CvLAC. Campos de
+[referencia-cvlac.md](referencia-cvlac.md#producción-técnica-y-tecnológica).
+
+| `tipo` | Fecha del producto | Obligatorios en CvLAC (checklist) | Soportes |
+|---|---|---|---|
+| `carta_mapa` | `fecha` | `fecha` | — |
+| `concepto_tecnico` | `fechaEnvio` | `institucionSolicitante`, `ciudad`, `fechaSolicitud`, `fechaEnvio`, `numeroConsecutivo` | 2 |
+| `diseno_industrial` | `fecha` | `fecha` (+ registro) | — |
+| `empresa_base_tecnologica` | `fechaRegistro` (fecha completa) | `clase`, `nit`, `fechaRegistro` | — |
+| `circuito_integrado` | `fecha` | `fecha` (+ registro) | — |
+| `innovacion_procesos` | `fecha` | `fecha` | — |
+| `innovacion_gestion` | `fecha` | `fecha` | — |
+| `nueva_raza` | `fechaSolicitud` | `fechaSolicitud` | — |
+| `poblacion_mejorada` | `fecha` | `ciudad`, `fecha`, `certificadoMinisterio` | 2 |
+| `variedad_vegetal` | `fechaSolicitud` | `fechaSolicitud` | — |
+| `registro_cientifico` | `fechaObtencion` | `fechaObtencion`, `baseDatos`, `baseDatosUrl`, `institucionEmisora`, `institucionCertificadora` | 1 |
+| `planta_piloto` | `fecha` | `fecha`, `ciudad`, `institucionFinanciadora` | — |
+| `producto_nutraceutico` | `fechaInvima` (fecha completa) | `fechaInvima`, `paisObtencion`, `titular`, `numeroRegistro`, `proyecto` | 2 |
+| `producto_tecnologico` | `fecha` | `fecha` | — |
+| `prototipo` | `fecha` | `clase`, `fecha`, `ciudad`, `institucionFinanciadora` | — |
+| `norma_regulacion` | `fecha` | `clase`, `fecha`, `ambito`, `entidad` | — |
+| `protocolo_vigilancia` | `fecha` | `fecha`, `ciudad`, `institucionEmisora` | 1 |
+| `reglamento_tecnico` | `fecha` | `fecha`, `ambito` | — |
+| `signo_distintivo` | `fecha` | `numeroRegistro`, `titular`, `fecha`, `condicionesUso` | — |
+| `software` | `fecha` | `fecha`, `analisis`, `diseno`, `implementacion`, `validacion` (+ registro) | — |
+
+- **Campos condicionales (nuevo en el motor):** un campo puede declarar
+  `cuando: { campo, valor }` y solo aplica si esa `lista` tiene ese valor. Si no
+  aplica, el formulario no lo muestra, el checklist no lo pide y el servidor no
+  lo guarda (tampoco valida su orden de fechas).
+- **Información del registro:** en diseño industrial, circuito integrado y
+  software, «El producto tiene» (`productoTiene`) lleva «Registro» primero, como
+  en CvLAC, y con ese valor aplican `tituloRegistro`, `numeroRegistro`,
+  `paisObtencion`, `fechaSolicitud`, `fechaObtencionRegistro` (no antes de la
+  solicitud), `gaceta`, `titular` y los tres contratos (`si_no`). Son
+  obligatorios título, número, fecha de solicitud y titular. En los demás tipos
+  «El producto tiene» empieza en «Ninguno» y no abre campos: no se han visto.
+- Fechas de año y mes en orden: envío después de solicitud (concepto técnico) y
+  obtención después de solicitud (nueva raza y variedad vegetal).
+- Listas cerradas con las opciones de las capturas: `clase` de carta o mapa,
+  empresa, innovación en la gestión, producto tecnológico, prototipo, norma
+  (diez) y software; `tamanoEmpresa` y `tipoCiclo`. Ámbito, disponibilidad,
+  idioma, país y tipo de signo distintivo van como `lista_abierta`.
+- `proyecto` es obligatorio en el nutracéutico; en innovación en la gestión y
+  software no se sabe, así que no se exige.
+- Prototipo y reglamento técnico llevan una nota: un tramo del formulario no se
+  capturó y lo que CvLAC espera en el reglamento.
+- Los campos que repiten varias familias (buscador, idioma, disponibilidad,
+  proyecto, «El producto tiene», registro, sectores, comunidades) viven en
+  `catalogo/comunes.ts`.
+
 ## Exportar para el bot de carga (2026-12-20)
 
 Acción `descargarEventoParaBot(id)` de `src/features/productos/acciones.ts`.

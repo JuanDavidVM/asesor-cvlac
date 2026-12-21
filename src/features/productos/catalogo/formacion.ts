@@ -1,4 +1,5 @@
-import { AYUDA_BUSCADOR, CAMPOS_DESPUES_DE_GUARDAR, type Campo, type TipoProducto } from "./definiciones";
+import { buscador, COMUNIDADES, SECTORES } from "./comunes";
+import { CAMPOS_DESPUES_DE_GUARDAR, type Campo, type TipoProducto } from "./definiciones";
 
 /**
  * Actividades de formación y actividades como evaluador (etapa 5.3).
@@ -26,23 +27,14 @@ const difusion: readonly Campo[] = [
   { clave: "doi", etiqueta: "DOI", tipo: "doi" },
 ];
 
-const buscador = (clave: string, etiqueta: string, cvlac?: "obligatorio"): Campo => ({
-  clave,
-  etiqueta,
-  tipo: "texto",
-  max: 300,
-  ...(cvlac ? { cvlac } : {}),
-  ayuda: AYUDA_BUSCADOR,
-});
-
 /** Lo que piden tras guardar los formularios de evaluador, además de palabras y áreas. */
 const despuesDeEvaluar = (coautores: string): Campo[] => [
   PALABRAS,
   { clave: "coautores", etiqueta: "Coautores", tipo: "personas", ayuda: coautores },
   AREAS,
-  { clave: "sectores", etiqueta: "Sectores de aplicación", tipo: "textos", max: 10, largo: 200 },
+  SECTORES,
   RECONOCIMIENTOS,
-  { clave: "comunidades", etiqueta: "Comunidades", tipo: "textos", max: 10, largo: 200 },
+  COMUNIDADES,
 ];
 
 export const TIPOS_FORMACION: readonly TipoProducto[] = [

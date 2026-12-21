@@ -157,6 +157,24 @@ describirConBase("productos del catálogo", () => {
     expect(await ejecutarBorrarProducto(con(beto), informe.id)).toMatchObject(NO_ENCONTRADO);
   });
 
+  it("producción técnica: la información del registro se guarda solo con registro", async () => {
+    const registro = { tituloRegistro: "Registro Ficticio", numeroRegistro: "13-000-000", fechaSolicitud: "2023-02-01", titular: "Universidad Ficticia" };
+    const software = await crear(ana, {
+      tipo: "software",
+      titulo: "Software Ficticio",
+      campos: { fecha: "2023-05", productoTiene: "registro", ...registro, analisis: "a", diseno: "d", implementacion: "i", validacion: "v" },
+    });
+    expect(software).toMatchObject({ tipo: "software", anio: 2023, mes: 5, campos: registro, checklist: { estado: "preparado" } });
+    const sinRegistro = await ejecutarActualizarProducto(con(ana), software.id, {
+      tipo: "software",
+      titulo: "Software Ficticio",
+      campos: { fecha: "2023-05", productoTiene: "ninguno", ...registro },
+    });
+    expect(sinRegistro.ok && sinRegistro.datos.producto.campos).toEqual({ fecha: "2023-05", productoTiene: "ninguno" });
+    expect(sinRegistro.ok && sinRegistro.datos.producto.checklist.faltantes.map((f) => f.campo)).not.toContain("tituloRegistro");
+    expect(await ejecutarConsultarProducto(con(beto), software.id)).toMatchObject(NO_ENCONTRADO);
+  });
+
   it("descarga el evento propio para el bot, con su primer producto; nada ajeno ni de otro tipo", async () => {
     const ev = await crear(ana);
     await crear(ana, presentacion(ev.id, "Primer trabajo ficticio"));

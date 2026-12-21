@@ -34,6 +34,12 @@ interface CampoBase {
   /** Lo que pide CvLAC: con asterisco (`obligatorio`) o conveniente (`recomendado`). */
   cvlac?: "obligatorio" | "recomendado";
   ayuda?: string;
+  /**
+   * Solo aplica cuando otro campo (una `lista`) tiene ese valor, como la
+   * información del registro de un software con «El producto tiene: Registro».
+   * Si no aplica, no se muestra, no entra en el checklist y no se guarda.
+   */
+  cuando?: { campo: string; valor: string };
 }
 
 export type Campo = CampoBase &
@@ -86,6 +92,11 @@ export interface TipoProducto {
   soportes?: readonly string[];
   /** Advertencia para quien lo llena, p. ej. campos que aún no se han visto en CvLAC. */
   nota?: string;
+}
+
+/** Si el campo aplica con estos valores (ver `cuando`). */
+export function aplica(campo: Campo, campos: Readonly<Record<string, unknown>>): boolean {
+  return !campo.cuando || campos[campo.cuando.campo] === campo.cuando.valor;
 }
 
 /** Ayuda de los campos que en CvLAC se eligen con un buscador. */

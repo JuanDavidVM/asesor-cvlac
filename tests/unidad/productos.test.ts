@@ -43,6 +43,11 @@ describe("catálogo de productos", () => {
           expect(t.campos.find((o) => o.clave === c.despuesDe)?.tipo, `${t.clave}.${c.clave}.despuesDe`).toBe(c.tipo);
         }
       }
+      for (const c of t.campos.filter((c) => c.cuando)) {
+        const de = t.campos.find((o) => o.clave === c.cuando!.campo);
+        expect(de?.tipo, `${t.clave}.${c.clave}.cuando`).toBe("lista");
+        if (de?.tipo === "lista") expect(de.opciones.map((o) => o.valor)).toContain(c.cuando!.valor);
+      }
       if (t.fecha) expect(["fecha", "anio_mes"]).toContain(t.campos.find((c) => c.clave === t.fecha)?.tipo);
     }
   });
@@ -214,7 +219,7 @@ describe("formación y evaluación (5.3)", () => {
     const de = (familia: string) => tiposPorFamilia().find((f) => f.familia === familia)?.tipos.map((t) => t.clave);
     expect(de("formacion")).toEqual(["trabajo_dirigido", "curso_corta_duracion", "asesoria_ondas"]);
     expect(de("evaluacion")).toEqual(["jurado_trabajo_grado", "par_evaluador", "comite_evaluacion"]);
-    expect(tiposPorFamilia().map((f) => f.familia)).toEqual(["bibliografica", "circulacion", "divulgacion", "formacion", "evaluacion"]);
+    expect(tiposPorFamilia().map((f) => f.familia)).toEqual(["bibliografica", "circulacion", "divulgacion", "tecnica", "formacion", "evaluacion"]);
   });
 
   it("el checklist pide lo que cada formulario marca con asterisco", () => {
@@ -314,5 +319,101 @@ describe("circulación y divulgación (5.4)", () => {
     expect(erroresDe(producto("edicion", { url: "ftp://ficticio" })).url).toHaveLength(1);
     expect(erroresDe(producto("secuencia_genetica", { baseDatosUrl: "GenBank" })).baseDatosUrl).toHaveLength(1);
     expect(validar(producto("red_conocimiento", { activa: "true", fechaInicio: "2021-03-01" }))).toMatchObject({ anio: 2021, mes: 3, campos: { activa: true } });
+  });
+});
+
+describe("producción técnica (5.5)", () => {
+  const obligatorios = (tipo: string, campos: Record<string, unknown> = {}) =>
+    evaluarProducto({ tipo, campos, reportadoEn: null })
+      .faltantes.filter((f) => f.obligatorio)
+      .map((f) => f.campo);
+  const producto = (tipo: string, campos: Record<string, unknown>) => ({ tipo, titulo: "Producto Ficticio", campos });
+  const REGISTRO_OBLIGATORIO = ["tituloRegistro", "numeroRegistro", "fechaSolicitud", "titular"];
+
+  it("son veinte, sueltos y en el orden de CvLAC", () => {
+    const tecnica = tiposPorFamilia().find((f) => f.familia === "tecnica")?.tipos.map((t) => t.clave);
+    expect(tecnica).toEqual([
+      "carta_mapa",
+      "concepto_tecnico",
+      "diseno_industrial",
+      "empresa_base_tecnologica",
+      "circuito_integrado",
+      "innovacion_procesos",
+      "innovacion_gestion",
+      "nueva_raza",
+      "poblacion_mejorada",
+      "variedad_vegetal",
+      "registro_cientifico",
+      "planta_piloto",
+      "producto_nutraceutico",
+      "producto_tecnologico",
+      "prototipo",
+      "norma_regulacion",
+      "protocolo_vigilancia",
+      "reglamento_tecnico",
+      "signo_distintivo",
+      "software",
+    ]);
+  });
+
+  it("el checklist pide lo que cada formulario marca con asterisco", () => {
+    expect(obligatorios("carta_mapa")).toEqual(["fecha"]);
+    expect(obligatorios("concepto_tecnico")).toEqual(["institucionSolicitante", "ciudad", "fechaSolicitud", "fechaEnvio", "numeroConsecutivo"]);
+    expect(obligatorios("empresa_base_tecnologica")).toEqual(["clase", "nit", "fechaRegistro"]);
+    expect(obligatorios("poblacion_mejorada")).toEqual(["ciudad", "fecha", "certificadoMinisterio"]);
+    expect(obligatorios("registro_cientifico")).toEqual(["fechaObtencion", "baseDatos", "baseDatosUrl", "institucionEmisora", "institucionCertificadora"]);
+    expect(obligatorios("planta_piloto")).toEqual(["fecha", "ciudad", "institucionFinanciadora"]);
+    expect(obligatorios("producto_nutraceutico")).toEqual(["fechaInvima", "paisObtencion", "titular", "numeroRegistro", "proyecto"]);
+    expect(obligatorios("prototipo")).toEqual(["clase", "fecha", "ciudad", "institucionFinanciadora"]);
+    expect(obligatorios("norma_regulacion")).toEqual(["clase", "fecha", "ambito", "entidad"]);
+    expect(obligatorios("signo_distintivo")).toEqual(["numeroRegistro", "titular", "fecha", "condicionesUso"]);
+    expect(obligatorios("innovacion_gestion")).toEqual(["fecha"]);
+  });
+
+  it("la información del registro solo se pide con «El producto tiene: Registro»", () => {
+    for (const clave of ["diseno_industrial", "circuito_integrado", "software"]) {
+      expect(obligatorios(clave), clave).not.toContain("tituloRegistro");
+      expect(obligatorios(clave, { productoTiene: "registro" }), clave).toEqual(expect.arrayContaining(REGISTRO_OBLIGATORIO));
+      expect(obligatorios(clave, { productoTiene: "patente" }), clave).not.toContain("titular");
+    }
+    expect(obligatorios("software", { productoTiene: "registro" })).toEqual([
+      "fecha",
+      ...REGISTRO_OBLIGATORIO,
+      "analisis",
+      "diseno",
+      "implementacion",
+      "validacion",
+    ]);
+    for (const clave of ["carta_mapa", "planta_piloto", "reglamento_tecnico"]) {
+      expect(obligatorios(clave, { productoTiene: "registro" }), clave).not.toContain("tituloRegistro");
+    }
+  });
+
+  it("no guarda la información del registro si no aplica, ni valida su orden", () => {
+    const registro = { tituloRegistro: "Registro Ficticio", fechaSolicitud: "2024-05-10", fechaObtencionRegistro: "2024-02-01" };
+    expect(erroresDe(producto("software", { productoTiene: "registro", ...registro })).fechaObtencionRegistro).toHaveLength(1);
+    expect(validar(producto("software", { productoTiene: "ninguno", ...registro })).campos).toEqual({ productoTiene: "ninguno" });
+    expect(validar(producto("software", { ...registro, fechaObtencionRegistro: "2024-09-01" })).campos).toEqual({});
+    expect(validar(producto("diseno_industrial", { productoTiene: "registro", tituloRegistro: "Registro Ficticio", contratoFabricacion: "true" })).campos).toEqual({
+      productoTiene: "registro",
+      tituloRegistro: "Registro Ficticio",
+      contratoFabricacion: true,
+    });
+  });
+
+  it("valida fechas, listas y soportes de CvLAC", () => {
+    expect(erroresDe(producto("concepto_tecnico", { fechaSolicitud: "2024-06", fechaEnvio: "2024-05" })).fechaEnvio).toHaveLength(1);
+    expect(erroresDe(producto("nueva_raza", { fechaSolicitud: "2022", fechaObtencion: "2021-12" })).fechaObtencion).toHaveLength(1);
+    expect(validar(producto("variedad_vegetal", { fechaSolicitud: "2022-03", fechaObtencion: "2022" }))).toMatchObject({ anio: 2022, mes: 3 });
+    expect(validar(producto("producto_nutraceutico", { fechaInvima: "2023-07-15" }))).toMatchObject({ anio: 2023, mes: 7 });
+    expect(erroresDe(producto("norma_regulacion", { clase: "decreto" })).clase).toHaveLength(1);
+    expect(erroresDe(producto("producto_tecnologico", { clase: "software" })).clase).toHaveLength(1);
+    expect(erroresDe(producto("software", { productoTiene: "licencia" })).productoTiene).toHaveLength(1);
+    expect(tipoProducto("concepto_tecnico")?.soportes).toHaveLength(2);
+    expect(tipoProducto("poblacion_mejorada")?.soportes).toHaveLength(2);
+    expect(tipoProducto("producto_nutraceutico")?.soportes).toHaveLength(2);
+    expect(tipoProducto("registro_cientifico")?.soportes).toHaveLength(1);
+    expect(tipoProducto("protocolo_vigilancia")?.soportes).toHaveLength(1);
+    expect(tipoProducto("software")?.soportes).toBeUndefined();
   });
 });

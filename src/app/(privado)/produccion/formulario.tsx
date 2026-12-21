@@ -9,7 +9,7 @@ import { ControlCampo, enfocarPrimerError } from "@/components/registros/control
 import type { Valores } from "@/components/registros/campos";
 import { Aviso, PildoraEstado } from "@/components/ui";
 import { actualizarProducto, crearProducto } from "@/features/productos/acciones";
-import { tipoProducto } from "@/features/productos/catalogo";
+import { aplica, tipoProducto } from "@/features/productos/catalogo";
 import { evaluarProducto } from "@/features/productos/checklist";
 
 interface Props {
@@ -41,6 +41,15 @@ export function FormularioProducto({ tipo: clave, producto, padreId = null, volv
     () => evaluarProducto({ tipo: tipo.clave, campos: camposEvaluables(tipo, valores), reportadoEn: producto?.reportadoEn ?? null }),
     [tipo, valores, producto?.reportadoEn],
   );
+  // Los campos que dependen de otro (como la información del registro) solo se muestran si aplican.
+  const visibles = useMemo(() => {
+    const actuales = camposEvaluables(tipo, valores);
+    const porClave = new Map(tipo.campos.map((c) => [c.clave, c]));
+    return campos.filter((c) => {
+      const def = porClave.get(c.clave);
+      return !def || aplica(def, actuales);
+    });
+  }, [tipo, campos, valores]);
   const exigidosCvlac = useMemo(() => new Set(tipo.campos.filter((c) => c.cvlac === "obligatorio").map((c) => c.clave)), [tipo]);
 
   const poner = (k: string, v: string | string[]) => setValores((actual) => ({ ...actual, [k]: v }));
@@ -77,7 +86,7 @@ export function FormularioProducto({ tipo: clave, producto, padreId = null, volv
         {aviso ? <Aviso tipo="error">{aviso}</Aviso> : null}
         {errores.padreId?.length ? <Aviso tipo="error">{errores.padreId[0]}</Aviso> : null}
         <div className="rejilla-2">
-          {campos.map((campo) => (
+          {visibles.map((campo) => (
             <ControlCampo
               key={campo.clave}
               campo={campo}

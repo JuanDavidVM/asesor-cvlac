@@ -4,6 +4,7 @@ import { TIPOS_CIRCULACION } from "./circulacion";
 import { TIPOS_DIVULGACION } from "./divulgacion";
 import { TIPOS_EVENTO_CATALOGO } from "./evento";
 import { TIPOS_EVALUACION, TIPOS_FORMACION } from "./formacion";
+import { TIPOS_TECNICA } from "./tecnica";
 
 export * from "./definiciones";
 export { PARTICIPACION_INSTITUCION, ROLES_EVENTO, SUBTIPOS_PRESENTACION, TIPOS_EVENTO } from "./evento";
@@ -18,6 +19,7 @@ export const TIPOS_PRODUCTO: readonly TipoProducto[] = [
   ...TIPOS_EVENTO_CATALOGO,
   ...TIPOS_CIRCULACION,
   ...TIPOS_DIVULGACION,
+  ...TIPOS_TECNICA,
   ...TIPOS_FORMACION,
   ...TIPOS_EVALUACION,
 ];

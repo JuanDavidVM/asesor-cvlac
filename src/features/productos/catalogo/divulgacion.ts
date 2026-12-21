@@ -1,4 +1,4 @@
-import { PROYECTO_OBLIGATORIO } from "./circulacion";
+import { PROYECTO_OBLIGATORIO } from "./comunes";
 import { AYUDA_BUSCADOR, type Campo, type TipoProducto } from "./definiciones";
 
 /**
