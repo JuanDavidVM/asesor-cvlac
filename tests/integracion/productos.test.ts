@@ -117,6 +117,26 @@ describirConBase("productos del catálogo", () => {
     expect(await ejecutarConsultarProducto(con(beto), libro.id)).toMatchObject(NO_ENCONTRADO);
   });
 
+  it("formación y evaluación se guardan sueltas, con su checklist y fechas en orden", async () => {
+    const mal = await ejecutarCrearProducto(con(ana), {
+      tipo: "trabajo_dirigido",
+      titulo: "Tesis Ficticia",
+      campos: { fechaInicio: "2023-08", fechaFin: "2023-02" },
+    });
+    expect(mal).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { fechaFin: [expect.any(String)] } });
+    const tesis = await crear(ana, {
+      tipo: "trabajo_dirigido",
+      titulo: "Tesis Ficticia",
+      campos: { tipoTrabajo: "maestria", fechaInicio: "2023-08", fechaFin: "2024-06", institucion: "Universidad Ficticia", orientados: ["Ficticio, Pedro"] },
+    });
+    expect(tesis).toMatchObject({ tipo: "trabajo_dirigido", padreId: null, anio: 2023, mes: 8, checklist: { estado: "pendiente" } });
+    const par = await crear(ana, { tipo: "par_evaluador", titulo: "Evaluación ficticia", campos: { fecha: "2025", parEvaluadorDe: "Proyectos" } });
+    expect(par).toMatchObject({ anio: 2025, mes: null, checklist: { estado: "preparado" } });
+    const lista = await ejecutarListarProductos(con(ana));
+    expect(lista.ok && lista.datos.productos.map((p) => p.tipo).sort()).toEqual(["par_evaluador", "trabajo_dirigido"]);
+    expect(await ejecutarConsultarProducto(con(beto), tesis.id)).toMatchObject(NO_ENCONTRADO);
+  });
+
   it("descarga el evento propio para el bot, con su primer producto; nada ajeno ni de otro tipo", async () => {
     const ev = await crear(ana);
     await crear(ana, presentacion(ev.id, "Primer trabajo ficticio"));
