@@ -1,5 +1,7 @@
 import { FAMILIAS, type Familia, type TipoProducto } from "./definiciones";
 import { TIPOS_BIBLIOGRAFICA } from "./bibliografica";
+import { TIPOS_CIRCULACION } from "./circulacion";
+import { TIPOS_DIVULGACION } from "./divulgacion";
 import { TIPOS_EVENTO_CATALOGO } from "./evento";
 import { TIPOS_EVALUACION, TIPOS_FORMACION } from "./formacion";
 
@@ -14,6 +16,8 @@ export { PARTICIPACION_INSTITUCION, ROLES_EVENTO, SUBTIPOS_PRESENTACION, TIPOS_E
 export const TIPOS_PRODUCTO: readonly TipoProducto[] = [
   ...TIPOS_BIBLIOGRAFICA,
   ...TIPOS_EVENTO_CATALOGO,
+  ...TIPOS_CIRCULACION,
+  ...TIPOS_DIVULGACION,
   ...TIPOS_FORMACION,
   ...TIPOS_EVALUACION,
 ];

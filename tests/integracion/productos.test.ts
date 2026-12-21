@@ -137,6 +137,26 @@ describirConBase("productos del catálogo", () => {
     expect(await ejecutarConsultarProducto(con(beto), tesis.id)).toMatchObject(NO_ENCONTRADO);
   });
 
+  it("circulación y divulgación se guardan sueltas, con su checklist", async () => {
+    const informe = await crear(ana, {
+      tipo: "informe_tecnico",
+      titulo: "Informe Técnico Ficticio",
+      campos: { fechaPresentacion: "2024-09", proyecto: "Proyecto Ficticio", disponibilidad: "Restringido" },
+    });
+    expect(informe).toMatchObject({ tipo: "informe_tecnico", padreId: null, anio: 2024, mes: 9, checklist: { estado: "preparado" } });
+    const podcast = await crear(ana, {
+      tipo: "contenido_sonoro",
+      titulo: "Podcast Ficticio",
+      campos: { clase: "podcast", fecha: "2025-04", publicoObjetivo: ["Jóvenes"], enfoqueDiferencial: false },
+    });
+    expect(podcast).toMatchObject({ anio: 2025, mes: 4, campos: { enfoqueDiferencial: false }, checklist: { estado: "pendiente" } });
+    const ev = await crear(ana);
+    const dentro = await ejecutarCrearProducto(con(ana), { tipo: "edicion", padreId: ev.id, titulo: "Edición Ficticia", campos: {} });
+    expect(dentro).toMatchObject({ ok: false, codigo: "VALIDACION", errores: { padreId: [expect.any(String)] } });
+    expect(await ejecutarConsultarProducto(con(beto), podcast.id)).toMatchObject(NO_ENCONTRADO);
+    expect(await ejecutarBorrarProducto(con(beto), informe.id)).toMatchObject(NO_ENCONTRADO);
+  });
+
   it("descarga el evento propio para el bot, con su primer producto; nada ajeno ni de otro tipo", async () => {
     const ev = await crear(ana);
     await crear(ana, presentacion(ev.id, "Primer trabajo ficticio"));

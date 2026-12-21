@@ -70,7 +70,8 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **5.1** | Catálogo de productos y evento científico | **Completada** |
 | **5.2** | Resto de la producción bibliográfica | **Completada** |
 | **Mejora** | Exportar el evento científico para el bot de carga a CvLAC | **Completada** |
-| **5.3** | Actividades de formación y como evaluador | **En revisión** |
+| **5.3** | Actividades de formación y como evaluador | **Completada** |
+| **5.4** | Circulación de conocimiento y divulgación pública de la ciencia | **En revisión** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -751,6 +752,16 @@ participación en comité de evaluación. Los campos de año y mes también pued
 exigir que el fin no vaya antes del inicio. «Par evaluador MinCiencias» no es un
 producto: depende de las áreas de actuación. 703 pruebas en verde y 14 de 14
 mutaciones detectadas.
+
+**5.4 Circulación y divulgación (2026-12-20):** doce tipos más en el catálogo,
+sin migración. Circulación: consultoría científico-tecnológica, documento de
+trabajo o policy brief, edición, informe técnico, nueva secuencia genética y red
+de conocimiento especializado; el evento científico sigue primero. Divulgación
+pública: desarrollo web, contenido digital audiovisual, de recursos gráficos y
+sonoro, estrategia o contenido transmedia y publicación editorial no
+especializada, con sus textos largos obligatorios y la certificación de alianza
+como soporte. La lista de Producción muestra hasta cuatro faltantes por
+producto. 708 pruebas en verde y 18 de 18 mutaciones detectadas.
 
 **Bot de carga (2026-12-20):** Juan entregó `cvlac_bot`, scripts de Playwright
 que llenan CvLAC desde un Chrome del equipo de la persona, que inicia sesión

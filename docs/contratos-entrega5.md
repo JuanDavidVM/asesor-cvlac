@@ -148,6 +148,49 @@ pide soportes.
 - En «Nuevo producto», la tarjeta ya no repite como subtítulo una ruta igual al
   nombre.
 
+## 5.4 Circulación y divulgación
+
+Solo catálogo, sin migración ni acciones nuevas: se crean con `crearProducto` y
+van sueltos. En «Circulación de conocimiento especializado» el evento científico
+sigue primero, por ser el más usado; los demás van en el orden de CvLAC. Campos
+de [referencia-cvlac.md](referencia-cvlac.md#circulación-de-conocimiento-especializado).
+
+| `tipo` | Fecha del producto | Obligatorios en CvLAC (checklist) | Soportes |
+|---|---|---|---|
+| `consultoria` | `fechaInicio` (año y mes) | `fechaInicio` | — |
+| `documento_trabajo` | `fecha` | `fecha` | — |
+| `edicion` | `publicacion` | `publicacion`, `fechaEdicion`, `obra`, `url`, `editorial` | — |
+| `informe_tecnico` | `fechaPresentacion` | `fechaPresentacion`, `proyecto` | — |
+| `secuencia_genetica` | `fechaObtencion` | `fechaObtencion`, `ciudad`, `baseDatos`, `baseDatosUrl`, `institucionCertificadora` | — |
+| `red_conocimiento` | `fechaInicio` (fecha completa) | `lugar`, `fechaInicio` | — |
+| `desarrollo_web` | `fecha` | cabecera, 5 listas, `proyecto` y 9 textos | 2 |
+| `contenido_audiovisual` | `fecha` | cabecera, 5 listas, `proyecto` y 7 textos | 1 |
+| `contenido_grafico` | `fecha` | cabecera, 4 listas, `proyecto` y 7 textos | 1 |
+| `contenido_sonoro` | `fecha` | cabecera, 5 listas, `proyecto` y 7 textos | 1 |
+| `contenido_transmedia` | `fecha` | cabecera, 3 listas, `proyecto` y 9 textos | 1 |
+| `publicacion_no_especializada` | `fecha` | cabecera, 4 listas, `proyecto` y 7 textos | 1 |
+
+- Listas cerradas, con las opciones de las capturas: `clase` de consultoría
+  (ocho) y de edición (siete), `productoTiene` de consultoría (ninguno,
+  registro, patente, secreto empresarial) y `clase` de los contenidos
+  audiovisual, gráfico y sonoro. Disponibilidad, ubicación de la red, idioma y
+  las listas de divulgación van como `lista_abierta`.
+- Divulgación: la cabecera es `fecha` (año y mes; CvLAC pide los dos), `ciudad`
+  y `medioVerificacion`. `publicoObjetivo` es `textos` porque en CvLAC parece de
+  selección múltiple. `enfoqueDiferencial` es `si_no` y no es obligatorio. Los
+  textos largos (hasta 4000) son todos obligatorios; desarrollo web y transmedia
+  añaden `integracionUsuario`, y cada uno el suyo (`wireframe`,
+  `componenteTransmedia`). Todos adjuntan la certificación de alianza
+  estratégica; el desarrollo web, también el wireframe.
+- `proyecto` (informe técnico y divulgación) es texto: CvLAC lo elige de los
+  proyectos del currículo.
+- `obra` es el libro, la revista u obra editada; CvLAC lo pide como «Libro»
+  cuando el tipo es libro.
+- `red_conocimiento` guarda `participantes` y `comunidades`, que CvLAC pide al
+  guardar; `secuencia_genetica` no pide nada después.
+- En la lista de Producción se muestran hasta cuatro faltantes por producto y
+  un enlace «y N más» a su ficha.
+
 ## Exportar para el bot de carga (2026-12-20)
 
 Acción `descargarEventoParaBot(id)` de `src/features/productos/acciones.ts`.

@@ -15,6 +15,9 @@ const FILTROS: { clave: EstadoChecklist | "todos"; texto: string }[] = [
   ...ESTADOS_CHECKLIST.map((e) => ({ clave: e, texto: { pendiente: "Pendientes", preparado: "Preparados", reportado: "Reportados" }[e] })),
 ];
 
+/** Faltantes que se muestran en la lista; el resto se ve al abrir el producto. */
+const MAXIMO_FALTANTES = 4;
+
 const normalizar = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /**
@@ -129,11 +132,16 @@ export function ListaProductos({ productos, resumen, guardado }: { productos: Pr
                       </div>
                       {obligatorios.length ? (
                         <div className="chips" style={{ marginTop: 6 }}>
-                          {obligatorios.map((f) => (
+                          {obligatorios.slice(0, MAXIMO_FALTANTES).map((f) => (
                             <Link key={f.campo} className="faltante" href={`/produccion/${p.id}#campo-${f.campo}`}>
                               Falta: {f.etiqueta}
                             </Link>
                           ))}
+                          {obligatorios.length > MAXIMO_FALTANTES ? (
+                            <Link className="faltante" href={`/produccion/${p.id}`}>
+                              y {obligatorios.length - MAXIMO_FALTANTES} más
+                            </Link>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>
