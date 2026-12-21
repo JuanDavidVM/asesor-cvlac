@@ -45,7 +45,7 @@ export function ListaPublicaciones({
     return publicaciones.filter(
       (p) =>
         (estado === "todas" || p.checklist.estado === estado) &&
-        (!q || normalizar(`${p.titulo} ${p.revista ?? ""} ${p.evento ?? ""} ${p.editorial ?? ""} ${p.libro ?? ""}`).includes(q)),
+        (!q || normalizar(`${p.titulo} ${p.revista ?? ""} ${p.editorial ?? ""} ${p.libro ?? ""}`).includes(q)),
     );
   }, [publicaciones, estado, busqueda]);
 
@@ -73,7 +73,7 @@ export function ListaPublicaciones({
         <input
           className="entrada"
           type="search"
-          placeholder="Buscar por título, revista, evento…"
+          placeholder="Buscar por título, revista, editorial…"
           aria-label="Buscar publicaciones"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
@@ -115,7 +115,7 @@ export function ListaPublicaciones({
                   </Link>
                   <div className="sutil">
                     {NOMBRES_TIPO[p.tipo]} · {p.anio}
-                    {p.revista ? ` · ${p.revista}` : p.evento ? ` · ${p.evento}` : p.editorial ? ` · ${p.editorial}` : ""}
+                    {p.revista ? ` · ${p.revista}` : p.editorial ? ` · ${p.editorial}` : ""}
                     {reportada && p.reportadoEn ? ` · reportada el ${fechaCorta(p.reportadoEn)}` : ""}
                   </div>
                   {obligatorios.length ? (

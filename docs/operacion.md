@@ -175,6 +175,11 @@ Si el código nuevo lee una tabla nueva en todas las pantallas (como
 va **antes de fusionar el PR**: fusionar publica en producción, y sin la tabla
 las pantallas privadas fallan.
 
+Al revés, si la migración **quita** columnas que el código en producción todavía
+lee (como `0018_quitar_columnas_evento`), en `main` va **después** de fusionar el
+PR y de que termine el despliegue: el código nuevo ya no las lee y funciona con
+y sin ellas; el anterior falla sin ellas.
+
 Ninguna migración destructiva se aplica sin autorización previa.
 
 ## Datos personales (Ley 1581)

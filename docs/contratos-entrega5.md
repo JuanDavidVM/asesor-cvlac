@@ -66,8 +66,8 @@ aún no hay captura de ellos: sus campos son los que pedía la ponencia, y la
 pantalla lo avisa.
 
 El evento deja de ser un tipo de publicación: `ponencia` ya no se acepta en
-`crearPublicacion`. Las columnas de evento de `publicacion` quedan sin uso y se
-borrarán en una migración aparte, con autorización.
+`crearPublicacion`. Las columnas de evento de `publicacion` se quitaron en la
+migración `0018_quitar_columnas_evento` (autorizada por Juan el 2026-12-21).
 
 ### Rutas
 
