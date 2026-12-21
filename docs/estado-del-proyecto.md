@@ -76,7 +76,7 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **5.6** | Apropiación social del conocimiento | **Completada** |
 | **5.7** | Investigación + creación, estancia posdoctoral, demás trabajos y reconocimientos | **Completada** |
 | **Mejora** | Exportar el desarrollo web para el bot de carga | **Completada** |
-| **Mejora** | Quitar de `publicacion` las columnas del evento | **En revisión** |
+| **Mejora** | Quitar de `publicacion` las columnas del evento | **Completada** |
 
 **Verificación actual:** 195 pruebas en verde,
 `tsc --noEmit` limpio, `next build` correcto.
@@ -804,8 +804,9 @@ que CvLAC abre tras guardar (ver «Lo que las capturas no muestran» en
 el evento antes de la Entrega 5 (`evento`, `modalidad`, `tipo_evento`, `ambito`,
 `fecha_inicio`, `fecha_fin`, `roles`, `institucion`) y la restricción
 `publicacion_fechas_validas`. Antes de generarla se comprobó que ninguna fila de
-`main` ni de `revision` tenía datos en ellas. En `main` se aplica después del
-despliegue del PR (ver [operacion.md](operacion.md)).
+`main` ni de `revision` tenía datos en ellas. Aplicada en `revision` y, después
+del despliegue del PR, en `main` el 2026-12-21 (ver [operacion.md](operacion.md)).
+Producción siguió sin errores.
 
 **Bot de carga, desarrollos web (2026-12-20):** la ficha del desarrollo web
 también descarga para el bot: una entrada de `desarrollos_web/datos.json` y lo
