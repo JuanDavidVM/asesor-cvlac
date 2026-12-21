@@ -381,13 +381,8 @@ describirConBase("publicaciones", () => {
       ["tipo, titulo, anio, revista", "'articulo', 'x', 1800, 'r'", "publicacion_anio_valido"],
       ["tipo, titulo, anio, mes, revista", "'articulo', 'x', 2020, 13, 'r'", "publicacion_mes_valido"],
       ["tipo, titulo, anio, libro, numero_paginas", "'capitulo_libro', 'x', 2020, 'l', 0", "publicacion_paginas_validas"],
-      [
-        "tipo, titulo, anio, fecha_inicio, fecha_fin",
-        "'investigacion', 'x', 2020, '2020-05-12', '2020-05-10'",
-        "publicacion_fechas_validas",
-      ],
-      // Desde la Entrega 5 el evento vive en el catálogo de productos.
-      ["tipo, titulo, anio, evento", "'ponencia', 'x', 2020, 'e'", "publicacion_requeridos_por_tipo"],
+      // Desde la Entrega 5 el evento vive en el catálogo de productos: «ponencia» ya no es un tipo.
+      ["tipo, titulo, anio", "'ponencia', 'x', 2020", "publicacion_requeridos_por_tipo"],
     ] as const) {
       await expect(insertar(columnas, valores)).rejects.toMatchObject({ constraint: restriccion });
     }

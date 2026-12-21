@@ -135,8 +135,10 @@ Ningún entorno tenía productos el 2026-12-20, así que el cambio no afectó da
 
 ## Cuidados con el bot
 
-- **No va en este repositorio**, que es público. Antes de publicarlo en otro,
-  confirmar quién lo escribió y con qué licencia.
+- **Autoría y permiso (confirmado por Juan el 2026-12-21):** el bot lo escribió
+  una investigadora, y MinCiencias permite la carga automática en CvLAC.
+- **No va en este repositorio**, que es público. Para publicarlo en otro, falta
+  que su autora diga con qué licencia.
 - `ver.py` y las capturas guardan páginas completas de CvLAC en `explorar/` y
   `capturas_*`. Llevan datos personales: no se versionan ni se comparten.
 - Mientras el Chrome del bot está abierto, cualquier programa del equipo puede

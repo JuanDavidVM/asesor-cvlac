@@ -4,7 +4,7 @@
  *
  * Fuente: formularios reales de CvLAC, en docs/referencia-cvlac.md. Las listas
  * de opciones son las que CvLAC muestra; donde CvLAC tiene una lista que no se
- * ha visto completa (idioma, medio de divulgación, tipo de evento), el campo es
+ * ha visto completa (idioma, medio de divulgación), el campo es
  * texto libre.
  */
 export const TIPOS_PUBLICACION = [
@@ -34,26 +34,6 @@ export const MEDIOS_PUBLICACION_LIBRO = [
   "editorial_internacional",
 ] as const;
 
-/**
- * Vocabularios del evento que fue tipo de publicación hasta la Entrega 5. Solo
- * los usan las columnas que quedaron sin uso en la tabla; el evento científico
- * vive ahora en el catálogo de productos.
- */
-/** Producto realizado en un evento científico. */
-export const MODALIDADES_EVENTO = ["presentacion", "poster", "capitulo_memoria"] as const;
-
-/** Rol en el evento. CvLAC admite varios. */
-export const ROLES_EVENTO = [
-  "organizador",
-  "ponente_magistral",
-  "ponente",
-  "asistente",
-  "compilador_memorias",
-  "traductor_simultaneo",
-] as const;
-
-export const AMBITOS_EVENTO = ["nacional", "internacional"] as const;
-
 export const ANIO_MINIMO = 1900;
 
 /** Cuántos elementos admite cada lista. */
@@ -73,8 +53,6 @@ export const MAXIMOS = {
   revista: 300,
   editorial: 300,
   libro: 500,
-  evento: 300,
-  institucion: 300,
   ciudad: 120,
   volumen: 50,
   fasciculo: 50,
@@ -83,7 +61,6 @@ export const MAXIMOS = {
   pagina: 20,
   idioma: 60,
   medioDivulgacion: 60,
-  tipoEvento: 100,
   disciplina: 200,
   proyecto: 300,
   issn: 9,

@@ -1,17 +1,9 @@
 import "@/server/solo-servidor";
 
 import { sql } from "drizzle-orm";
-import { check, date, index, pgTable, smallint, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { check, index, pgTable, smallint, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
-import {
-  AMBITOS_EVENTO,
-  MAXIMOS,
-  MEDIOS_PUBLICACION_LIBRO,
-  MODALIDADES_EVENTO,
-  ROLES_EVENTO,
-  TIPOS_ARTICULO,
-  TIPOS_PUBLICACION,
-} from "@/features/publicaciones/tipos";
+import { MAXIMOS, MEDIOS_PUBLICACION_LIBRO, TIPOS_ARTICULO, TIPOS_PUBLICACION } from "@/features/publicaciones/tipos";
 import { investigador } from "@/server/db/schema/investigador";
 
 /**
@@ -62,15 +54,6 @@ export const publicacion = pgTable(
     medioPublicacion: varchar({ length: 30, enum: MEDIOS_PUBLICACION_LIBRO }),
     disciplinas: varchar({ length: MAXIMOS.disciplina }).array(),
     medioDivulgacion: varchar({ length: MAXIMOS.medioDivulgacion }),
-    // Evento científico
-    evento: varchar({ length: MAXIMOS.evento }),
-    modalidad: varchar({ length: 20, enum: MODALIDADES_EVENTO }),
-    tipoEvento: varchar({ length: MAXIMOS.tipoEvento }),
-    ambito: varchar({ length: 20, enum: AMBITOS_EVENTO }),
-    fechaInicio: date({ mode: "string" }),
-    fechaFin: date({ mode: "string" }),
-    roles: varchar({ length: 30, enum: ROLES_EVENTO }).array(),
-    institucion: varchar({ length: MAXIMOS.institucion }),
     // Informe de investigación
     proyecto: varchar({ length: MAXIMOS.proyecto }),
     ciudad: varchar({ length: MAXIMOS.ciudad }),
@@ -85,7 +68,6 @@ export const publicacion = pgTable(
     check("publicacion_anio_valido", sql`${t.anio} between 1900 and 2100`),
     check("publicacion_mes_valido", sql`${t.mes} between 1 and 12`),
     check("publicacion_paginas_validas", sql`${t.numeroPaginas} > 0`),
-    check("publicacion_fechas_validas", sql`${t.fechaFin} >= ${t.fechaInicio}`),
     // Un tipo desconocido cae en `else false`, así que también valida el tipo.
     check(
       "publicacion_requeridos_por_tipo",

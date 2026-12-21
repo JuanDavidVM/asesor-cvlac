@@ -127,6 +127,13 @@
       "when": 1797632744898,
       "tag": "0017_producto_catalogo",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797829554214,
+      "tag": "0018_quitar_columnas_evento",
+      "breakpoints": true
     }
   ]
 }
