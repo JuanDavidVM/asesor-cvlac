@@ -1,42 +1,66 @@
-/**
- * Catálogo de tipos de registro de la trayectoria.
- *
- * Módulo puro: lo usan el servidor (validación y estado) y el navegador
- * (formularios, checklist y copiado). Es la única fuente de verdad sobre qué
- * campos tiene cada tipo y cuáles exige CvLAC.
- *
- * Las cuatro familias de producto siguen la tipología de MinCiencias. La quinta
- * agrupa lo que CvLAC pide del perfil aunque no sea producto. Las rutas de menú
- * de CvLAC (`rutaCvlac`) son aproximadas: hay que verificarlas contra CvLAC real.
- */
+import { tipoProducto, TIPOS_PRODUCTO, type Campo, type Familia as FamiliaCvlac } from "@/features/productos/catalogo";
+import { TIPOS_PROPIOS, type Clase } from "@/features/registros/propios";
 
-export type TipoCampo = "texto" | "mes";
+/**
+ * Catálogo de tipos de registro, tal como lo ven las pantallas. Módulo puro.
+ *
+ * No declara tipos: junta los que tienen tabla propia (`propios.ts`) con el
+ * catálogo de productos (`features/productos/catalogo`). Un tipo nuevo se añade
+ * allí y aparece solo en agregar, registros, CvLAC, guía, Excel y asistente.
+ *
+ * Aquí todo valor es texto, que es lo que escribe un formulario. La conversión
+ * hacia y desde las tablas vive en `conversion.ts`.
+ */
+export type { Clase };
+
+export type TipoCampo = "texto" | "mes" | "fecha" | "opcion" | "largo" | "lista" | "varios" | "numero";
 
 export interface CampoCatalogo {
   clave: string;
   etiqueta: string;
   tipo: TipoCampo;
+  /** CvLAC lo marca con asterisco: sin él, el registro queda pendiente. */
   requerido: boolean;
-  /** Texto de ayuda que se muestra junto al campo. */
+  /** Sin este dato no se puede guardar en Trayecta. */
+  minimo: boolean;
+  recomendado: boolean;
   ayuda?: string;
-  /** Ocupa toda la fila en el formulario. */
   ancho?: boolean;
+  /** Valores permitidos en `opcion` y `varios`, como se leen en pantalla. */
+  opciones?: readonly string[];
+  /** Valores que se proponen al escribir; se admite cualquier otro. */
+  sugerencias?: readonly string[];
+  /** Ni lo exige CvLAC ni hace falta para guardar. */
+  extra: boolean;
+  /** Solo aplica si otro campo tiene ese valor. */
+  cuando?: { campo: string; valor: string };
+  /** Se fija al crear y ya no cambia. */
+  fijo?: boolean;
+  /** El campo original del catálogo, para convertir y validar. */
+  origen: Campo | null;
 }
+
+export type ClaveFamilia = "gnc" | "dti" | "asc" | "frh" | "per";
 
 export interface TipoRegistro {
   clave: string;
+  clase: Clase;
+  /** El valor que distingue el tipo dentro de su tabla. */
+  variante?: string;
   familia: ClaveFamilia;
   nombre: string;
   descripcion: string;
   rutaCvlac: string;
   campos: CampoCatalogo[];
-  /** Campo cuyo valor es el título del registro. */
   campoTitulo: string;
-  /** Si CvLAC o la convocatoria piden un soporte adjunto. */
+  /** Si conviene adjuntar un soporte. No impide llevarlo a CvLAC. */
   requiereSoporte: boolean;
+  /** Documentos que CvLAC pide para este tipo. */
+  soportes: readonly string[];
+  /** Tipo del registro que lo contiene, como el evento de una ponencia. */
+  dentroDe?: string;
+  nota?: string;
 }
-
-export type ClaveFamilia = "gnc" | "dti" | "asc" | "frh" | "per";
 
 export interface Familia {
   clave: ClaveFamilia;
@@ -45,244 +69,222 @@ export interface Familia {
 }
 
 export const FAMILIAS: readonly Familia[] = [
-  {
-    clave: "gnc",
-    nombre: "Nuevo conocimiento",
-    descripcion:
-      "Productos que generan conocimiento nuevo y verificable: artículos, libros y capítulos de investigación, patentes, variedades y obras de investigación-creación.",
-  },
-  {
-    clave: "dti",
-    nombre: "Desarrollo tecnológico",
-    descripcion:
-      "Resultados que se usan o se transfieren: software, prototipos, diseños, productos empresariales, normas y consultorías.",
-  },
-  {
-    clave: "asc",
-    nombre: "Apropiación social",
-    descripcion:
-      "Productos que llevan el conocimiento a la sociedad: eventos, talleres, participación ciudadana, contenidos e informes.",
-  },
-  {
-    clave: "frh",
-    nombre: "Formación",
-    descripcion:
-      "Lo que formas en otros: tesis y trabajos de grado dirigidos, proyectos de investigación y apoyo a programas o cursos.",
-  },
-  {
-    clave: "per",
-    nombre: "Tu perfil CvLAC",
-    descripcion:
-      "No son productos, pero CvLAC y las convocatorias también los piden: formación, experiencia, idiomas, reconocimientos y evaluaciones.",
-  },
+  { clave: "gnc", nombre: "Nuevo conocimiento", descripcion: "Artículos, libros y capítulos de investigación, patentes, variedades y obras de investigación-creación." },
+  { clave: "dti", nombre: "Desarrollo tecnológico", descripcion: "Software, prototipos, diseños, innovaciones, normas y consultorías." },
+  { clave: "asc", nombre: "Apropiación social", descripcion: "Eventos, talleres, divulgación, trabajo con comunidades, ediciones y redes." },
+  { clave: "frh", nombre: "Formación", descripcion: "Trabajos de grado que diriges, proyectos y cursos que dictas." },
+  { clave: "per", nombre: "Tu perfil CvLAC", descripcion: "Formación, experiencia, idiomas, líneas, reconocimientos y evaluaciones." },
 ];
 
-const FECHA_FUTURA = "La fecha no puede ser posterior a hoy.";
+const FAMILIA_DE: Record<FamiliaCvlac, ClaveFamilia> = {
+  bibliografica: "asc",
+  circulacion: "asc",
+  divulgacion: "asc",
+  tecnica: "dti",
+  apropiacion: "asc",
+  creacion: "gnc",
+  formacion: "frh",
+  evaluacion: "per",
+  otros: "per",
+};
+/** Los que MinCiencias cuenta en otra familia que su menú de CvLAC. */
+const FAMILIA_PROPIA: Record<string, ClaveFamilia> = {
+  otro_articulo: "gnc",
+  otro_capitulo: "gnc",
+  nota_cientifica: "gnc",
+  traduccion_filologica: "gnc",
+  libro_creacion: "gnc",
+  variedad_vegetal: "gnc",
+  nueva_raza: "gnc",
+  poblacion_mejorada: "gnc",
+  consultoria: "dti",
+  informe_tecnico: "dti",
+  secuencia_genetica: "dti",
+  taller_creacion: "asc",
+  evento_artistico: "asc",
+  empresa_creativa: "dti",
+  articulo: "gnc",
+  libro: "gnc",
+  capitulo_libro: "gnc",
+  investigacion: "asc",
+  proyecto: "frh",
+};
 
-function t(clave: string, etiqueta: string, requerido = true, extra: Partial<CampoCatalogo> = {}): CampoCatalogo {
-  return { clave, etiqueta, tipo: "texto", requerido, ...extra };
+/** Una frase para reconocerlo, y con qué otras palabras lo nombra la gente. */
+const DESCRIPCION: Record<string, string> = {
+  articulo: "En revista científica",
+  libro: "Resultado de investigación",
+  capitulo_libro: "En libro de investigación",
+  investigacion: "Informe final de un proyecto",
+  proyecto: "En curso o terminado",
+  formacion_academica: "Pregrado y posgrados",
+  formacion_complementaria: "Cursos y diplomados",
+  experiencia: "Cargos y vinculaciones",
+  idioma: "Lees, escribes, hablas y entiendes",
+  linea_investigacion: "Conecta tus productos con tu grupo",
+  boletin_divulgativo: "De un grupo, programa o institución",
+  libro_creacion: "Resultado de investigación-creación",
+  libro_divulgacion: "Para público general",
+  libro_formacion: "Texto para enseñar",
+  manual_guia: "Cartillas, manuales y guías",
+  otra_publicacion_divulgativa: "Prólogos, reseñas y similares",
+  otro_articulo: "Reseñas, cartas y artículos cortos",
+  otro_capitulo: "En un libro que no es de investigación",
+  traduccion: "De un artículo, un libro u otro texto",
+  nota_cientifica: "Avance breve en revista",
+  traduccion_filologica: "Edición crítica de fuentes",
+  evento_cientifico: "Congreso, seminario, taller o foro",
+  evento_presentacion: "Ponencia, conferencia o comunicación",
+  evento_poster: "Presentado en un evento",
+  evento_capitulo_memoria: "En las memorias de un evento",
+  consultoria: "Para una entidad",
+  documento_trabajo: "Working paper o policy brief",
+  edicion: "Editaste una revista o un libro",
+  informe_tecnico: "Entregado a una entidad",
+  secuencia_genetica: "Registrada en una base de datos",
+  red_conocimiento: "Participas de forma activa",
+  desarrollo_web: "Sitio web con contenido de divulgación",
+  contenido_audiovisual: "Video, documental o serie",
+  contenido_grafico: "Infografía, cómic o ilustración",
+  contenido_sonoro: "Podcast, radio o audio",
+  contenido_transmedia: "Una historia en varios medios",
+  publicacion_no_especializada: "Revista o cartilla para público general",
+  carta_mapa: "Cartografía resultado de investigación",
+  concepto_tecnico: "Pedido por una institución",
+  diseno_industrial: "Forma o apariencia de un producto",
+  empresa_base_tecnologica: "Spin-off o start-up",
+  circuito_integrado: "Esquema de trazado",
+  innovacion_procesos: "Un proceso o servicio mejorado",
+  innovacion_gestion: "En la organización de una empresa",
+  nueva_raza: "Animal, con registro del ICA",
+  poblacion_mejorada: "De raza pecuaria",
+  variedad_vegetal: "Con registro o en trámite",
+  registro_cientifico: "Especie o ejemplar en una base de datos",
+  planta_piloto: "Prueba un proceso a escala",
+  producto_nutraceutico: "Con registro del Invima",
+  producto_tecnologico: "El que no cabe en los demás",
+  prototipo: "Industrial o de servicio",
+  norma_regulacion: "Con acto administrativo",
+  protocolo_vigilancia: "Emitido por una entidad de salud",
+  reglamento_tecnico: "De obligatorio cumplimiento",
+  signo_distintivo: "Marca o nombre comercial",
+  software: "Con o sin registro",
+  demas_trabajos: "Trabajo técnico sin otra categoría",
+  pasc_cadenas_productivas: "Con empresas o productores",
+  pasc_interes_social: "Con una comunidad",
+  pasc_politica_publica: "Para una norma o política",
+  pasc_centro_ciencia: "Con un museo o centro de ciencia",
+  empresa_creativa: "Industria creativa y cultural",
+  evento_artistico: "Festival, exposición o muestra",
+  obra_producto: "Artes, arquitectura y diseño",
+  licencia_obra: "De una obra tuya",
+  taller_creacion: "Residencia o laboratorio",
+  trabajo_dirigido: "Tesis y trabajos de grado que diriges",
+  curso_corta_duracion: "Dictado por ti",
+  asesoria_ondas: "Acompañas grupos escolares",
+  jurado_trabajo_grado: "Evaluaste una tesis o trabajo",
+  par_evaluador: "De artículos, libros o proyectos",
+  comite_evaluacion: "Hiciste parte del comité",
+  estancia_posdoctoral: "Después del doctorado",
+  reconocimiento: "Premios y distinciones",
+};
+
+const SI_NO = ["Sí", "No"] as const;
+
+function aCampo(c: Campo, minimo: readonly string[], titulo: string): CampoCatalogo {
+  const requerido = c.cvlac === "obligatorio";
+  const base = {
+    clave: c.clave,
+    etiqueta: c.etiqueta,
+    requerido,
+    minimo: minimo.includes(c.clave),
+    recomendado: c.cvlac === "recomendado",
+    extra: !requerido && !minimo.includes(c.clave),
+    origen: c,
+    ...(c.ayuda ? { ayuda: c.ayuda } : {}),
+    ...(c.cuando ? { cuando: c.cuando } : {}),
+    ...(c.clave === titulo ? { ancho: true } : {}),
+  };
+  switch (c.tipo) {
+    case "texto_largo":
+      return { ...base, tipo: "largo", ancho: true };
+    case "lista":
+      return { ...base, tipo: "opcion", opciones: c.opciones.map((o) => o.nombre) };
+    case "varios":
+      return { ...base, tipo: "varios", ancho: true, opciones: c.opciones.map((o) => o.nombre) };
+    case "si_no":
+      return { ...base, tipo: "opcion", opciones: SI_NO };
+    case "lista_abierta":
+      return { ...base, tipo: "texto", ...(c.sugerencias ? { sugerencias: c.sugerencias } : {}) };
+    case "anio_mes":
+      return { ...base, tipo: "mes" };
+    case "fecha":
+      return { ...base, tipo: "fecha" };
+    case "numero":
+      return { ...base, tipo: "numero" };
+    case "personas":
+    case "textos":
+      return { ...base, tipo: "lista", ancho: true, ...(c.ayuda ? {} : { ayuda: "Uno por línea." }) };
+    default:
+      return { ...base, tipo: "texto" };
+  }
 }
 
-function m(clave: string, etiqueta: string, requerido = true, ayuda?: string): CampoCatalogo {
-  return { clave, etiqueta, tipo: "mes", requerido, ayuda };
+/** Campo con el que se elige o se crea el registro que contiene a otro. */
+export const CAMPO_PADRE = "dentro";
+
+const PROPIOS: TipoRegistro[] = TIPOS_PROPIOS.map((t) => ({
+  clave: t.clave,
+  clase: t.clase,
+  ...(t.variante ? { variante: t.variante } : {}),
+  familia: FAMILIA_PROPIA[t.clave] ?? "per",
+  nombre: t.nombre,
+  descripcion: DESCRIPCION[t.clave] ?? "",
+  rutaCvlac: t.ruta,
+  campos: t.campos.map((c) => aCampo(c, t.minimo, t.titulo)),
+  campoTitulo: t.titulo,
+  requiereSoporte: t.clase !== "idioma" && t.clase !== "linea",
+  soportes: [],
+}));
+
+const partes = (ruta: string) => ruta.split("›").map((p) => p.trim());
+
+const PRODUCTOS: TipoRegistro[] = TIPOS_PRODUCTO.map((t) => {
+  const titulo: CampoCatalogo = { clave: "titulo", etiqueta: t.titulo.etiqueta, tipo: "texto", requerido: true, minimo: true, recomendado: false, extra: false, ancho: true, origen: null };
+  const padre = t.dentroDe ? tipoProducto(t.dentroDe) : undefined;
+  const dentro: CampoCatalogo[] = padre
+    ? [{ clave: CAMPO_PADRE, etiqueta: padre.nombre, tipo: "texto", requerido: true, minimo: true, recomendado: false, extra: false, ancho: true, fijo: true, origen: null, ayuda: "Escribe su nombre. Si ya lo registraste, elígelo; si no, se crea." }]
+    : [];
+  return {
+    clave: t.clave,
+    clase: "producto" as const,
+    variante: t.clave,
+    familia: FAMILIA_PROPIA[t.clave] ?? FAMILIA_DE[t.familia],
+    nombre: NOMBRE_PROPIO(t.clave) ?? t.nombre,
+    descripcion: DESCRIPCION[t.clave] ?? "",
+    // Lo que va dentro de otro se encuentra entrando primero a ese otro.
+    rutaCvlac: padre ? [...partes(padre.ruta).slice(0, 2), ...partes(t.ruta).slice(1)].join(" › ") : t.ruta,
+    campos: [titulo, ...dentro, ...t.campos.map((c) => aCampo(c, [], "titulo"))],
+    campoTitulo: "titulo",
+    requiereSoporte: true,
+    soportes: t.soportes ?? [],
+    ...(t.dentroDe ? { dentroDe: t.dentroDe } : {}),
+    ...(t.nota ? { nota: t.nota } : {}),
+  };
+});
+
+/** La gente la llama ponencia; CvLAC, presentación de trabajo. */
+function NOMBRE_PROPIO(clave: string): string | undefined {
+  return clave === "evento_presentacion" ? "Ponencia en evento" : undefined;
 }
 
-const AYUDA_ISSN = "Formato 0000-0000. Está en la portada o en el sitio de la revista.";
-const AYUDA_ISBN = "Formato 978-… Lo encuentras en la página legal del libro.";
-const AYUDA_DOI = "Lo encuentras en la página del artículo. Si no tiene, escribe «No aplica».";
+const ORDEN = ["articulo", "libro", "capitulo_libro", "software", "prototipo", "evento_presentacion", "evento_cientifico", "evento_poster", "trabajo_dirigido", "proyecto", "formacion_academica", "formacion_complementaria", "experiencia", "idioma", "linea_investigacion", "reconocimiento"];
+const lugar = (t: TipoRegistro) => (ORDEN.includes(t.clave) ? ORDEN.indexOf(t.clave) : ORDEN.length);
 
-function tipo(
-  clave: string,
-  familia: ClaveFamilia,
-  nombre: string,
-  descripcion: string,
-  rutaCvlac: string,
-  campos: CampoCatalogo[],
-  opciones: { titulo?: string; soporte?: boolean } = {},
-): TipoRegistro {
-  const campoTitulo = opciones.titulo ?? campos.find((c) => c.ancho)?.clave ?? campos[0]!.clave;
-  return { clave, familia, nombre, descripcion, rutaCvlac, campos, campoTitulo, requiereSoporte: opciones.soporte ?? true };
-}
+/** Todos los tipos; los más usados van primero. */
+export const TIPOS: readonly TipoRegistro[] = [...PROPIOS, ...PRODUCTOS].sort((a, b) => lugar(a) - lugar(b));
 
-export const TIPOS: readonly TipoRegistro[] = [
-  // Nuevo conocimiento
-  tipo("art", "gnc", "Artículo de investigación", "En revista científica", "Producción bibliográfica › Artículos", [
-    t("titulo", "Título del artículo", true, { ancho: true }),
-    t("revista", "Revista"),
-    t("issn", "ISSN", true, { ayuda: AYUDA_ISSN }),
-    t("doi", "DOI", true, { ayuda: AYUDA_DOI }),
-    m("fecha", "Fecha de publicación"),
-    t("autores", "Autores, en orden"),
-  ]),
-  tipo("lib", "gnc", "Libro de investigación", "Resultado de investigación", "Producción bibliográfica › Libros", [
-    t("titulo", "Título del libro", true, { ancho: true }),
-    t("editorial", "Editorial"),
-    t("isbn", "ISBN", true, { ayuda: AYUDA_ISBN }),
-    m("fecha", "Fecha de publicación"),
-    t("autores", "Autores"),
-    t("ciudad", "Ciudad de edición", false),
-  ]),
-  tipo("cap", "gnc", "Capítulo de libro", "En libro de investigación", "Producción bibliográfica › Capítulos", [
-    t("titulo", "Título del capítulo", true, { ancho: true }),
-    t("libro", "Libro que lo contiene"),
-    t("editorial", "Editorial"),
-    t("isbn", "ISBN", true, { ayuda: AYUDA_ISBN }),
-    m("fecha", "Fecha"),
-    t("autores", "Autores"),
-  ]),
-  tipo("pat", "gnc", "Patente o modelo de utilidad", "Solicitada o concedida", "Producción técnica › Patentes", [
-    t("titulo", "Título de la invención", true, { ancho: true }),
-    t("numero", "Número de solicitud o registro"),
-    t("oficina", "Oficina o país"),
-    m("fecha", "Fecha"),
-    t("titular", "Titular"),
-  ]),
-  tipo("var", "gnc", "Variedad vegetal o animal", "Con registro", "Producción técnica › Variedades", [
-    t("nombre", "Nombre de la variedad", true, { ancho: true }),
-    t("especie", "Especie"),
-    t("registro", "Registro o certificado"),
-    m("fecha", "Fecha"),
-  ]),
-  tipo("obra", "gnc", "Obra de investigación-creación", "Artes, arquitectura y diseño", "Producción en artes", [
-    t("titulo", "Nombre de la obra", true, { ancho: true }),
-    t("tipo", "Tipo de obra"),
-    t("espacio", "Espacio o evento de circulación"),
-    m("fecha", "Fecha"),
-  ]),
-  // Desarrollo tecnológico
-  tipo("soft", "dti", "Software", "Con o sin registro", "Producción técnica › Softwares", [
-    t("nombre", "Nombre del software", true, { ancho: true }),
-    t("registro", "Registro de derechos de autor", false),
-    t("institucion", "Institución"),
-    m("fecha", "Fecha"),
-    t("url", "Repositorio o sitio", false),
-    t("descripcion", "Para qué sirve", true, { ancho: true }),
-  ], { titulo: "nombre" }),
-  tipo("tec", "dti", "Prototipo, diseño o planta piloto", "Certificado o validado", "Producción técnica › Productos tecnológicos", [
-    t("nombre", "Nombre del producto", true, { ancho: true }),
-    t("tipo", "Tipo (prototipo, diseño, planta piloto…)"),
-    t("institucion", "Institución"),
-    m("fecha", "Fecha"),
-  ]),
-  tipo("emp", "dti", "Producto empresarial", "Spin-off, secreto, innovación", "Producción técnica › Empresariales", [
-    t("nombre", "Nombre", true, { ancho: true }),
-    t("tipo", "Tipo (spin-off, secreto empresarial, innovación…)"),
-    t("entidad", "Empresa o entidad"),
-    m("fecha", "Fecha"),
-  ]),
-  tipo("norma", "dti", "Norma o regulación", "Con soporte del acto", "Producción técnica › Regulaciones y normas", [
-    t("titulo", "Nombre de la norma o regulación", true, { ancho: true }),
-    t("entidad", "Entidad que la expide"),
-    m("fecha", "Fecha"),
-    t("acto", "Acto administrativo", false),
-  ]),
-  tipo("cons", "dti", "Consultoría o concepto técnico", "Para una entidad", "Producción técnica › Consultorías", [
-    t("titulo", "Nombre de la consultoría o concepto", true, { ancho: true }),
-    t("entidad", "Entidad beneficiaria"),
-    m("fecha", "Fecha"),
-    t("contrato", "Contrato o soporte", false),
-  ]),
-  // Apropiación social
-  tipo("pon", "asc", "Ponencia en evento", "Circulación de conocimiento", "Apropiación social › Eventos científicos", [
-    t("titulo", "Título de la ponencia", true, { ancho: true }),
-    t("evento", "Evento"),
-    t("ciudad", "Ciudad"),
-    m("fecha", "Fecha"),
-    t("participacion", "Tipo de participación"),
-  ]),
-  tipo("taller", "asc", "Taller, foro o feria", "Estrategia de apropiación", "Apropiación social › según tipología", [
-    t("nombre", "Nombre de la actividad", true, { ancho: true }),
-    t("tipo", "Tipo (taller, foro, feria…)"),
-    t("ciudad", "Ciudad"),
-    m("fecha", "Fecha"),
-    t("participantes", "Participantes", false),
-  ]),
-  tipo("part", "asc", "Participación ciudadana", "Con una comunidad", "Apropiación social › Participación ciudadana", [
-    t("nombre", "Nombre del proceso", true, { ancho: true }),
-    t("comunidad", "Comunidad participante"),
-    m("fecha", "Fecha de inicio"),
-    t("proyecto", "Proyecto asociado", false),
-  ]),
-  tipo("dig", "asc", "Contenido de divulgación", "Digital, impreso o audiovisual", "Apropiación social › Comunicación social", [
-    t("titulo", "Título del contenido", true, { ancho: true }),
-    t("medio", "Medio o plataforma"),
-    t("url", "Enlace"),
-    m("fecha", "Fecha"),
-  ]),
-  tipo("inf", "asc", "Informe final de investigación", "Entregado a una entidad", "Apropiación social › Informes", [
-    t("titulo", "Título del informe", true, { ancho: true }),
-    t("entidad", "Entidad que lo recibe"),
-    t("proyecto", "Proyecto"),
-    m("fecha", "Fecha"),
-  ]),
-  tipo("red", "asc", "Red de conocimiento", "Participación activa", "Redes de conocimiento", [
-    t("nombre", "Nombre de la red", true, { ancho: true }),
-    t("rol", "Tu rol"),
-    m("inicio", "Fecha de inicio"),
-  ]),
-  // Formación de recurso humano
-  tipo("tes", "frh", "Tesis o trabajo de grado dirigido", "Doctorado, maestría o pregrado", "Formación de recurso humano › Trabajos dirigidos", [
-    t("titulo", "Título del trabajo", true, { ancho: true }),
-    t("estudiante", "Estudiante"),
-    t("programa", "Programa"),
-    t("institucion", "Institución"),
-    m("fecha", "Fecha de sustentación"),
-    t("rol", "Tu rol (director, codirector)"),
-  ]),
-  tipo("proy", "frh", "Proyecto de investigación", "Planificado, en curso o terminado", "Proyectos", [
-    t("nombre", "Nombre del proyecto", true, { ancho: true }),
-    t("linea", "Línea de investigación"),
-    t("rol", "Tu rol en el proyecto", true, { ayuda: "CvLAC usa opciones como investigador principal, coinvestigador o asistente." }),
-    m("inicio", "Fecha de inicio"),
-    m("cierre", "Fecha de cierre", false, "Si sigue en curso, déjalo vacío: no cuenta como faltante."),
-  ]),
-  tipo("curso", "frh", "Apoyo a programa o curso", "Creación de programas o cursos", "Formación de recurso humano › Programas", [
-    t("nombre", "Nombre del programa o curso", true, { ancho: true }),
-    t("institucion", "Institución"),
-    t("rol", "Tu aporte"),
-    m("fecha", "Fecha"),
-  ]),
-  // Perfil CvLAC
-  tipo("fa", "per", "Formación académica", "Pregrado y posgrados", "Formación académica", [
-    t("programa", "Programa", true, { ancho: true }),
-    t("nivel", "Nivel (pregrado, maestría…)"),
-    t("institucion", "Institución"),
-    m("inicio", "Fecha de inicio"),
-    m("grado", "Fecha de grado", false, "Si sigue en curso, déjalo vacío."),
-  ]),
-  tipo("fc", "per", "Formación complementaria", "Cursos y diplomados", "Formación complementaria", [
-    t("nombre", "Nombre del curso", true, { ancho: true }),
-    t("institucion", "Institución"),
-    t("horas", "Horas", false),
-    m("fecha", "Fecha"),
-  ]),
-  tipo("exp", "per", "Experiencia profesional", "Cargos y vinculaciones", "Experiencia profesional", [
-    t("cargo", "Cargo", true, { ancho: true }),
-    t("institucion", "Institución"),
-    t("dedicacion", "Dedicación", false),
-    m("inicio", "Fecha de inicio"),
-    m("fin", "Fecha de fin", false, "Si es tu cargo actual, déjalo vacío."),
-  ]),
-  tipo("idi", "per", "Idioma", "Nivel de habla, lectura y escritura", "Datos generales › Idiomas", [
-    t("idioma", "Idioma", true, { ancho: true }),
-    t("habla", "Habla"),
-    t("lee", "Lee"),
-    t("escribe", "Escribe"),
-  ], { soporte: false }),
-  tipo("rec", "per", "Reconocimiento o premio", "Distinciones recibidas", "Reconocimientos", [
-    t("nombre", "Nombre del premio o distinción", true, { ancho: true }),
-    t("entidad", "Entidad que lo otorga"),
-    m("fecha", "Fecha"),
-  ]),
-  tipo("jur", "per", "Jurado o par evaluador", "Evaluaciones realizadas", "Jurados y evaluaciones", [
-    t("titulo", "Qué evaluaste", true, { ancho: true }),
-    t("tipo", "Tipo (jurado, par evaluador)"),
-    t("entidad", "Entidad o programa"),
-    m("fecha", "Fecha"),
-  ]),
-];
-
-const POR_CLAVE = new Map(TIPOS.map((tp) => [tp.clave, tp]));
+const POR_CLAVE = new Map(TIPOS.map((t) => [t.clave, t]));
 
 export function tipoPorClave(clave: string): TipoRegistro | undefined {
   return POR_CLAVE.get(clave);
@@ -292,29 +294,54 @@ export function familiaPorClave(clave: string): Familia | undefined {
   return FAMILIAS.find((f) => f.clave === clave);
 }
 
-export const CLAVES_TIPO = TIPOS.map((tp) => tp.clave) as [string, ...string[]];
+/** Los campos que aplican con lo que ya se escribió (ver `cuando`). */
+export function camposVigentes(t: TipoRegistro, valores: Record<string, string>): CampoCatalogo[] {
+  return t.campos.filter((c) => {
+    if (!c.cuando) return true;
+    const manda = t.campos.find((x) => x.clave === c.cuando!.campo)?.origen;
+    const nombre = manda?.tipo === "lista" ? manda.opciones.find((o) => o.valor === c.cuando!.valor)?.nombre : c.cuando.valor;
+    return Boolean(nombre) && valores[c.cuando.campo] === nombre;
+  });
+}
 
 /** `AAAA-MM`, mes del 01 al 12. */
 export const PATRON_MES = /^\d{4}-(0[1-9]|1[0-2])$/;
-const PATRON_ISSN = /^\d{4}-\d{3}[\dXx]$/;
+const PATRON_ANIO_MES = /^(19|20)\d{2}(-(0[1-9]|1[0-2]))?$/;
+const PATRON_DIA = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
-/** Mes actual en formato `AAAA-MM`. Se inyecta para poder probarlo. */
-export function mesActual(hoy: Date = new Date()): string {
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+/** Los valores de un campo de lista, uno por línea. */
+export const enLista = (valor: string): string[] => valor.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
+
+/** Un valor como se lee en una sola línea. */
+export function legible(campo: CampoCatalogo, valor: string): string {
+  return campo.tipo === "lista" || campo.tipo === "varios" ? enLista(valor).join("; ") : valor;
 }
 
 /**
- * Problema de formato de un valor ya escrito, o `null` si está bien.
- * Un valor vacío nunca es problema de formato: es un faltante.
+ * Problema de formato de un valor ya escrito, o `null` si está bien. Es una
+ * ayuda mientras se escribe: la validación que manda es la del servidor.
  */
-export function problemaDeFormato(campo: CampoCatalogo, valor: string, hoy: Date = new Date()): string | null {
+export function problemaDeFormato(campo: CampoCatalogo, valor: string): string | null {
   if (!valor) return null;
-  if (campo.tipo === "mes") {
-    if (!PATRON_MES.test(valor)) return "Usa el formato año-mes, por ejemplo 2025-08.";
-    if (valor > mesActual(hoy)) return FECHA_FUTURA;
+  if (campo.tipo === "mes" && !PATRON_ANIO_MES.test(valor)) return "Escribe el año y el mes, como 2025-08.";
+  if (campo.tipo === "fecha") {
+    const d = PATRON_DIA.test(valor) ? new Date(`${valor}T00:00:00Z`) : null;
+    if (!d || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== valor) return "La fecha no es válida.";
   }
-  if (campo.clave === "issn" && !PATRON_ISSN.test(valor)) return "El ISSN tiene el formato 0000-0000.";
-  return null;
+  if (campo.tipo === "opcion" && !campo.opciones?.includes(valor)) return "Elige una de las opciones.";
+  if (campo.tipo === "numero" && !/^\d+$/.test(valor)) return "Escribe solo el número.";
+  switch (campo.origen?.tipo) {
+    case "issn":
+      return /^\d{4}-\d{3}[\dXx]$/.test(valor) ? null : "El ISSN tiene la forma 1234-567X.";
+    case "isbn":
+      return /^(\d{9}[\dXx]|\d{13})$/.test(valor.replace(/[ -]/g, "")) ? null : "El ISBN tiene 10 o 13 dígitos.";
+    case "doi":
+      return /^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)?10\.\d{4,9}\/\S+$/i.test(valor) ? null : "El DOI empieza por 10. y lleva una barra.";
+    case "url":
+      return /^https?:\/\/\S+$/i.test(valor) ? null : "El enlace empieza por https://.";
+    default:
+      return null;
+  }
 }
 
 export type Estado = "pendiente" | "preparado" | "reportado" | "actualizar";
@@ -326,58 +353,22 @@ export const ETIQUETA_ESTADO: Record<Estado, string> = {
   actualizar: "Actualizar",
 };
 
-export interface EntradaEstado {
-  tipo: string;
-  campos: Record<string, string>;
-  evidencias: number;
-  reportadoEn: Date | null;
-  cambiadoTrasReporte: boolean;
-}
-
 export interface Faltante {
   clave: string;
   etiqueta: string;
 }
 
-/** Lo que le falta a un registro para quedar listo para CvLAC. */
-export function faltantes(entrada: Pick<EntradaEstado, "tipo" | "campos" | "evidencias">, hoy: Date = new Date()): Faltante[] {
-  const tp = tipoPorClave(entrada.tipo);
-  if (!tp) return [];
-  const salida: Faltante[] = tp.campos
-    .filter((c) => {
-      const valor = (entrada.campos[c.clave] ?? "").trim();
-      return (c.requerido && !valor) || problemaDeFormato(c, valor, hoy) !== null;
-    })
-    .map((c) => ({ clave: c.clave, etiqueta: c.etiqueta }));
-  if (tp.requiereSoporte && entrada.evidencias === 0) salida.push({ clave: "_soporte", etiqueta: "Soporte adjunto" });
-  return salida;
+/** Clave con la que las pantallas nombran el soporte. */
+export const SOPORTE = "_soporte";
+
+/** Si conviene pedir el soporte: el tipo lo lleva y aún no hay ninguno. */
+export function esperaSoporte(r: { tipo: string; evidencias: number }): boolean {
+  return r.evidencias === 0 && Boolean(tipoPorClave(r.tipo)?.requiereSoporte);
 }
 
-/**
- * Ciclo de vida: pendiente → preparado → reportado → actualizar.
- *
- * `actualizar` aparece cuando el registro cambió después de marcarlo como
- * reportado: CvLAC todavía muestra la versión anterior.
- */
-export function calcularEstado(entrada: EntradaEstado, hoy: Date = new Date()): Estado {
-  if (entrada.reportadoEn) return entrada.cambiadoTrasReporte ? "actualizar" : "reportado";
-  return faltantes(entrada, hoy).length === 0 ? "preparado" : "pendiente";
-}
-
-/** Año del registro: el del primer campo de fecha que tenga valor. */
-export function anioDe(tipoClave: string, campos: Record<string, string>): number | null {
-  const tp = tipoPorClave(tipoClave);
-  if (!tp) return null;
-  for (const c of tp.campos) {
-    const valor = campos[c.clave];
-    if (c.tipo === "mes" && valor && PATRON_MES.test(valor)) return Number(valor.slice(0, 4));
-  }
-  return null;
-}
-
-/** Código visible del registro, p. ej. `CV-0007`. */
-export function codigoRegistro(numero: number): string {
-  return `CV-${String(numero).padStart(4, "0")}`;
+/** Código corto y estable de un registro, p. ej. `CV-3F0A`. Sale de su id: no se guarda. */
+export function codigoRegistro(id: string): string {
+  return `CV-${id.replaceAll("-", "").slice(0, 4).toUpperCase()}`;
 }
 
 /** Totales y avance para el resumen del investigador. */

@@ -1,168 +1,63 @@
-# Contratos de la trayectoria para Frontend
+# Contratos de la trayectoria para las pantallas
 
-Operaciones de registros, evidencias, recordatorios y Excel. Las Server Actions
-viven en `src/features/<modulo>/acciones.ts`; lo que mueve archivos va por rutas
-de API. La forma de respuesta, los códigos de error y su estado HTTP son los de
+Lo que usan las pantallas para registros, soportes, recordatorios y Excel. La
+forma de respuesta y los códigos de error son los de
 [Contratos de identidad](contratos-identidad.md#forma-de-respuesta).
 
-**Ninguna operación recibe el propietario.** Sale de la sesión. Un `usuarioId`
-o `investigadorId` enviado por el navegador se ignora. Un recurso de otra
+**Ninguna operación recibe el propietario:** sale de la sesión. Lo de otra
 persona responde `NO_ENCONTRADO`.
-
----
 
 ## 1. Registros · `features/registros/acciones.ts`
 
-### `RegistroVista`
+Una vista sobre las tablas de cada categoría
+([ADR-0009](adr/0009-un-solo-modelo-de-datos.md)). El detalle de cada una está en
+sus contratos: [publicaciones](contratos-publicaciones.md),
+[formación, experiencia, proyectos e idiomas](contratos-entrega2.md) y
+[productos](contratos-entrega5.md).
 
-| Campo | Tipo | Nota |
-|---|---|---|
-| `id` | `uuid` | |
-| `codigo` | `string` | Consecutivo visible, p. ej. `CV-0007` |
-| `tipo` | `string` | Clave del catálogo (`art`, `soft`, `pon`, `fa`…) |
-| `familia` | `"gnc" \| "dti" \| "asc" \| "frh" \| "per"` | Derivada del tipo |
-| `titulo` | `string` | Copia del campo título del tipo |
-| `anio` | `number \| null` | Año del primer campo de fecha con valor |
-| `campos` | `Record<string,string>` | Solo claves del catálogo, sin vacíos |
-| `estado` | `"pendiente" \| "preparado" \| "reportado" \| "actualizar"` | Calculado, no guardado |
-| `faltantes` | `{ clave, etiqueta }[]` | `clave = "_soporte"` si falta la evidencia |
-| `evidencias` | `number` | Soportes vinculados |
-| `reportadoEn` | `string \| null` | ISO 8601 |
-| `origen` | `"manual" \| "importado"` | |
-| `creadoEn`, `actualizadoEn` | `string` | ISO 8601 |
-
-### Operaciones
-
-| Operación | Entrada | Éxito | Errores propios |
-|---|---|---|---|
-| `listarRegistros()` | — | `{ registros }`, más recientes primero | — |
-| `obtenerRegistro` | `{ id }` | `{ registro }` | `NO_ENCONTRADO` |
-| `crearRegistro` | `{ tipo, campos }` | `{ registro }` | `VALIDACION` en `tipo` o `campos.<clave>` |
-| `actualizarRegistro` | `{ id, campos }` | `{ registro }` | `VALIDACION`; `CONFLICTO` si se vacía el título |
-| `eliminarRegistro` | `{ id }` | `{ eliminado: true }` | `NO_ENCONTRADO` |
-| `marcarReportado` | `{ id }` | `{ registro }` en `reportado` | `CONFLICTO` si está `pendiente` |
-| `deshacerReporte` | `{ id }` | `{ registro }` con estado recalculado | `NO_ENCONTRADO` |
-| `importarRegistros` | `{ filas: { tipo, campos }[] }` (1 a 200) | `{ importados }` | `VALIDACION` en `filas.<N>.campos.<clave>` |
-
-Reglas de `campos`:
-
-- Un campo ausente en `actualizarRegistro` conserva su valor; uno vacío se
-  borra. Un campo vacío **no es error**: queda como faltante.
-- Cada valor hasta 500 caracteres. Las fechas de tipo «mes» son `AAAA-MM` y no
-  pueden ser futuras. El ISSN debe tener el formato `0000-0000`. Un formato
-  inválido no impide guardar: el campo aparece como faltante.
-- Editar un registro `reportado` lo pasa a `actualizar`.
-- La importación es atómica por lote: si una fila falla, no se guarda ninguna
-  del lote.
-
-Los tipos, sus campos y su ruta en CvLAC están en
-`src/features/registros/catalogo.ts` (26 tipos en 5 familias). La pantalla
-**Guía** los muestra.
-
----
-
-## 2. Evidencias
-
-### `EvidenciaVista`
-
-| Campo | Tipo |
+| Campo de `RegistroVista` | Nota |
 |---|---|
-| `id` | `uuid` |
-| `nombre` | `string` (limpio) |
-| `tipoMime` | `application/pdf`, `image/png` o `image/jpeg` |
-| `tamano` | `number` en bytes |
-| `clase` | `Producto (PDF)`, `Certificado`, `Acta o lista`, `Documento técnico`, `Imagen` o `Documento` |
-| `registroId`, `registroCodigo`, `registroTitulo` | `string \| null` |
-| `creadoEn` | ISO 8601 |
+| `id`, `codigo` | El código (`CV-3F0A`) sale del id: no se guarda |
+| `clase` | Tabla en la que vive; se usa para ligar soportes y recordatorios |
+| `tipo`, `familia` | Clave del catálogo y una de las cinco familias de pantalla |
+| `titulo`, `anio`, `campos` | Todo texto. Listas y opciones múltiples, un valor por línea |
+| `estado` | `pendiente`, `preparado`, `reportado` o `actualizar` |
+| `faltantes` | Lo que CvLAC marca con asterisco |
+| `recomendados` | Lo que conviene; `_soporte` si no hay ninguno |
+| `padreId`, `hijos` | Una ponencia va dentro de su evento |
+| `evidencias`, `reportadoEn`, `creadoEn`, `actualizadoEn` | |
 
-### `POST /api/evidencias`
-
-`multipart/form-data` con `archivo` (obligatorio), `registroId` y `clase`
-(opcionales).
-
-| Respuesta | HTTP |
-|---|---|
-| `{ ok: true, datos: { evidencia, recordatoriosCerrados } }` | 201 |
-| `VALIDACION`: vacío, más de 4 MB o formato distinto de PDF/PNG/JPEG | 422 |
-| `NO_AUTENTICADO` | 401 |
-| `NO_ENCONTRADO`: el `registroId` no es propio | 404 |
-
-El formato se decide por la firma de bytes, no por la extensión. Si llega con
-`registroId`, se completan los recordatorios con motivo `soporte` de ese
-registro.
-
-### `GET /api/evidencias/{id}`
-
-Descarga el archivo propio. Con `?ver=1` se sirve `inline` para la vista
-previa. Siempre `Cache-Control: private, no-store`. Uno ajeno responde 404.
-
-### Server Actions · `features/evidencias/acciones.ts`
-
-| Operación | Entrada | Éxito |
+| Operación | Entrada | Notas |
 |---|---|---|
-| `listarEvidencias()` | — | `{ evidencias }` |
-| `vincularEvidencia` | `{ id, registroId \| null }` | `{ evidencia, recordatoriosCerrados }` |
-| `eliminarEvidencia` | `{ id }` | `{ eliminada: true }` |
+| `listarRegistros()` | | Del cambio más reciente al más antiguo |
+| `obtenerRegistro`, `eliminarRegistro` | `{ id }` | Borrar incluye lo que contiene y sus archivos |
+| `crearRegistro` | `{ tipo, campos }` | En lo que va dentro de otro, `campos.dentro` es el nombre del evento: usa el propio que coincida o lo crea |
+| `actualizarRegistro` | `{ id, campos }` | Lo ausente no cambia; lo vacío se borra. Sin cambios no escribe |
+| `marcarReportado`, `deshacerReporte` | `{ id }` | |
+| `importarRegistros` | `{ filas }` (1 a 200) | Todas o ninguna. Errores en `filas.<N>.campos.<clave>` |
 
----
+Los errores de validación llegan como `campos.<clave>`.
 
-## 3. Recordatorios · `features/recordatorios/acciones.ts`
+## 2. Soportes · `features/evidencias`
 
-### `RecordatorioVista`
+El contrato es el de [Entrega 3](contratos-entrega3.md): `prepararSubida`, `PUT`
+directo al almacenamiento y `confirmarSubida`. Además:
 
-`{ id, titulo, nota, fecha (AAAA-MM-DD), motivo, registroId, registroCodigo,
-registroTitulo, completadoEn }`
+- `moverEvidencia(id, { registroTipo, registroId })` lo pasa a otro registro.
+- `GET /api/evidencias/{id}` lo descarga; con `?ver=1` lo muestra en la página.
 
-| Operación | Entrada | Regla |
-|---|---|---|
-| `listarRecordatorios()` | — | |
-| `crearRecordatorio` | `{ titulo, fecha, nota?, registroId?, motivo? }` | Título 1–200; nota hasta 1000; `motivo` ∈ `soporte`, `campos`, `reporte` |
-| `editarRecordatorio` | `{ id, titulo?, fecha? }` | |
-| `posponerRecordatorio` | `{ id, dias? }` | 1–365 días, 7 por defecto |
-| `completarRecordatorio` | `{ id }` | |
-| `reabrirRecordatorio` | `{ id }` | |
-| `eliminarRecordatorio` | `{ id }` | `{ eliminado: true }` |
+`vista.ts` da la forma plana que usan las pantallas.
 
-Todas, salvo listar y eliminar, devuelven `{ recordatorio }`.
+## 3. Recordatorios · `features/recordatorios`
 
-```mermaid
-stateDiagram-v2
-    [*] --> Abierto: crear
-    Abierto --> Abierto: posponer / editar
-    Abierto --> Hecho: completar
-    Abierto --> Hecho: llega el soporte<br/>(motivo «soporte»)
-    Hecho --> Abierto: reabrir
-    Abierto --> [*]: eliminar
-    Hecho --> [*]: eliminar
-```
-
-La pantalla agrupa los abiertos en **Vencidos** (fecha anterior a hoy),
-**Hoy** y **Próximos**.
-
----
+El contrato es el de [Entrega 3](contratos-entrega3.md), con un campo más:
+`motivo` (`soporte`, `campos`, `reporte` o nada). El recordatorio se completa solo
+cuando eso ocurre en su registro.
 
 ## 4. Excel
 
-| Ruta | Qué devuelve |
+| Ruta o función | Qué hace |
 |---|---|
-| `GET /api/registros/exportar` | `.xlsx` con formato: código, tipo, familia, título, año, estado, faltantes, evidencias y fecha de actualización |
-| `GET /api/registros/plantilla` | `.xlsx` «Mi producción» con las columnas sugeridas, dos filas de ejemplo ficticias y una guía de uso |
-
-La **importación no sube el archivo**. El navegador lo lee con
-`leerArchivoDeTabla` (`features/excel/libro.ts`), reconoce las columnas con
-`detectarColumnas` y arma las filas con `filasImportables`
-(`features/excel/importacion.ts`). Después llama a `importarRegistros` en lotes
-de 200.
-
-Columnas que se reconocen por su nombre o su contenido: título, tipo de
-producto, ISSN o ISBN, DOI o enlace, fecha o año, ciudad, revista/editorial/evento,
-autores, rol o cargo, soporte y notas (`DATOS` en `importacion.ts`). La persona puede corregir cualquier columna antes de importar.
-
----
-
-## 5. Lo que el Frontend no debe hacer
-
-- Enviar el propietario o confiar en él.
-- Calcular el estado o los faltantes por su cuenta: vienen en `RegistroVista`.
-- Mostrar «Copiar a CvLAC» mientras `faltantes` no esté vacío.
-- Subir el Excel al servidor: se procesa en el navegador.
+| `GET /api/registros/exportar` | Libro con los registros propios |
+| `GET /api/registros/plantilla` | Plantilla vacía |
+| `features/excel/importacion.ts` | Reconoce columnas y tipos en el navegador. `falta` dice qué pedir antes de guardar cada fila |

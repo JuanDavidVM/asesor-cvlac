@@ -3,7 +3,7 @@ import { deflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
 import { libroDeRegistros, libroPlantilla, nombreExportacion } from "@/features/excel/exportacion";
-import { detectarColumnas, filasImportables, inferirTipo, leerFecha } from "@/features/excel/importacion";
+import { detectarColumnas, filasImportables, inferirTipo, leerFecha, listaParaImportar } from "@/features/excel/importacion";
 import { escribirXlsx, indiceColumna, leerArchivoDeTabla, leerCsv, leerXlsx, letraColumna } from "@/features/excel/libro";
 
 /** Datos ficticios. */
@@ -70,39 +70,44 @@ describe("excel: detección de columnas", () => {
 
 describe("excel: interpretación de valores", () => {
   it("lee fechas en varios formatos y números de serie de Excel", () => {
-    expect(leerFecha("2025-03")).toEqual({ anio: 2025, mes: "2025-03" });
-    expect(leerFecha("14/05/2024")).toEqual({ anio: 2024, mes: "2024-05" });
-    expect(leerFecha("2023")).toEqual({ anio: 2023, mes: null });
-    expect(leerFecha("45383")).toEqual({ anio: 2024, mes: "2024-04" });
-    expect(leerFecha("sin fecha")).toEqual({ anio: null, mes: null });
+    expect(leerFecha("2025-03")).toEqual({ anio: 2025, mes: "2025-03", dia: null });
+    expect(leerFecha("14/05/2024")).toEqual({ anio: 2024, mes: "2024-05", dia: "2024-05-14" });
+    expect(leerFecha("2023")).toEqual({ anio: 2023, mes: null, dia: null });
+    expect(leerFecha("45383")).toEqual({ anio: 2024, mes: "2024-04", dia: "2024-04-01" });
+    expect(leerFecha("sin fecha")).toEqual({ anio: null, mes: null, dia: null });
   });
 
   it("traduce tipos escritos a mano al catálogo", () => {
-    expect(inferirTipo("Artículo")).toBe("art");
-    expect(inferirTipo("CAPÍTULO DE LIBRO")).toBe("cap");
-    expect(inferirTipo("Ponencia")).toBe("pon");
-    expect(inferirTipo("Diplomado")).toBe("fc");
-    expect(inferirTipo("Maestría")).toBe("fa");
-    expect(inferirTipo("Software")).toBe("soft");
+    expect(inferirTipo("Artículo")).toBe("articulo");
+    expect(inferirTipo("CAPÍTULO DE LIBRO")).toBe("capitulo_libro");
+    expect(inferirTipo("Ponencia")).toBe("evento_presentacion");
+    expect(inferirTipo("Diplomado")).toBe("formacion_complementaria");
+    expect(inferirTipo("Maestría")).toBe("formacion_academica");
+    expect(inferirTipo("Software")).toBe("software");
     expect(inferirTipo("cosa rara")).toBeNull();
   });
 
   it("convierte filas en registros con los campos del tipo", () => {
     const filas = filasImportables(OTRO_ORDEN, detectarColumnas(OTRO_ORDEN));
     expect(filas.map((f) => [f.fila, f.tipo])).toEqual([
-      [4, "art"],
-      [5, "cap"],
-      [6, "fc"],
+      [4, "articulo"],
+      [5, "capitulo_libro"],
+      [6, "formacion_complementaria"],
     ]);
-    expect(filas[0]?.campos).toEqual({ titulo: "Análisis ficticio de deserción", fecha: "2025-06", issn: "1234-5678", revista: "Revista Ficticia", autores: "A. Ficticia" });
-    expect(filas[1]?.campos).toMatchObject({ isbn: "978-958-0000-00-0", editorial: "Editorial Ficticia" });
-    expect(filas[1]?.avisos).toEqual(["Solo tenía el año 2026: falta el mes.", "Adjunta el soporte «capitulo.pdf» en Evidencias."]);
+    expect(filas[0]?.campos).toEqual({ titulo: "Análisis ficticio de deserción", fecha: "2025-06", issn: "1234-5678", revista: "Revista Ficticia", coautores: "A. Ficticia" });
+    expect(filas[1]?.campos).toMatchObject({ isbn: "978-958-0000-00-0", editorial: "Editorial Ficticia", fecha: "2026" });
+    // Al capítulo le falta su libro: se pide antes de importar.
+    expect(filas.map((f) => f.falta)).toEqual([[], ["libro"], []]);
+    expect(filas.map(listaParaImportar)).toEqual([true, false, true]);
+    const lista = filasImportables(OTRO_ORDEN, detectarColumnas(OTRO_ORDEN), null, { 5: { libro: "Un libro" } })[1]!;
+    expect([listaParaImportar(lista), lista.falta]).toEqual([true, ["libro"]]);
+    expect(filas[1]?.avisos).toEqual(["Solo tenía el año 2026: falta el mes.", "Adjunta el soporte «capitulo.pdf» cuando esté importado."]);
   });
 
   it("deja sin tipo lo que no reconoce, salvo que haya uno por defecto", () => {
     const hoja = [["Título", "Tipo"], ["Algo ficticio sin clasificar", "cosa rara"]];
     expect(filasImportables(hoja, detectarColumnas(hoja))[0]).toMatchObject({ tipo: null });
-    expect(filasImportables(hoja, detectarColumnas(hoja), "art")[0]).toMatchObject({ tipo: "art", campos: { titulo: "Algo ficticio sin clasificar" } });
+    expect(filasImportables(hoja, detectarColumnas(hoja), "articulo")[0]).toMatchObject({ tipo: "articulo", falta: ["revista", "fecha"], campos: { titulo: "Algo ficticio sin clasificar" } });
   });
 });
 
@@ -145,8 +150,8 @@ describe("excel: lectura y escritura", () => {
 describe("excel: exportación", () => {
   const hoy = new Date(2026, 11, 2, 10, 30);
   const registros = [
-    { codigo: "CV-0001", tipo: "art", familia: "gnc", titulo: "Artículo ficticio", anio: 2024, estado: "preparado" as const, faltantes: [], evidencias: 1, actualizadoEn: "2026-11-30T12:00:00.000Z" },
-    { codigo: "CV-0002", tipo: "pon", familia: "asc", titulo: "Ponencia ficticia", anio: null, estado: "pendiente" as const, faltantes: [{ etiqueta: "Fecha" }, { etiqueta: "Soporte adjunto" }], evidencias: 0, actualizadoEn: "2026-12-01T12:00:00.000Z" },
+    { codigo: "CV-0001", tipo: "articulo", familia: "gnc", titulo: "Artículo ficticio", anio: 2024, estado: "preparado" as const, faltantes: [], evidencias: 1, actualizadoEn: "2026-11-30T12:00:00.000Z" },
+    { codigo: "CV-0002", tipo: "evento_presentacion", familia: "asc", titulo: "Ponencia ficticia", anio: null, estado: "pendiente" as const, faltantes: [{ etiqueta: "Fecha" }, { etiqueta: "Soporte adjunto" }], evidencias: 0, actualizadoEn: "2026-12-01T12:00:00.000Z" },
   ];
 
   it("arma la hoja de registros con encabezados en la fila 4 y se puede reimportar", async () => {
@@ -156,14 +161,14 @@ describe("excel: exportación", () => {
     expect(rejilla[1]).toEqual(["Ana Ficticia · exportado el 2026-12-02 · 2 registros"]);
     expect(rejilla[3]).toEqual(["Código", "Título", "Tipo", "Familia", "Estado", "Año", "Completitud", "Evidencias", "Qué falta", "Actualizado"]);
     expect(rejilla[4]).toEqual(["CV-0001", "Artículo ficticio", "Artículo de investigación", "Nuevo conocimiento", "Preparado", "2024", "1", "1", "Nada", "2026-11-30"]);
-    expect(rejilla[5]?.slice(4, 9)).toEqual(["Pendiente", "", "0.67", "0", "Fecha, Soporte adjunto"]);
+    expect(rejilla[5]?.slice(4, 9)).toEqual(["Pendiente", "", "0.5", "0", "Fecha, Soporte adjunto"]);
 
     const d = detectarColumnas(rejilla);
     expect(d.filaEncabezados).toBe(3);
     const filas = filasImportables(rejilla, d);
     expect(filas.map((f) => [f.tipo, f.campos.titulo])).toEqual([
-      ["art", "Artículo ficticio"],
-      ["pon", "Ponencia ficticia"],
+      ["articulo", "Artículo ficticio"],
+      ["evento_presentacion", "Ponencia ficticia"],
     ]);
   });
 

@@ -2,27 +2,39 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { Icono } from "@/components/iconos";
 import { Logo } from "@/components/ui";
 import { cerrarSesion } from "@/features/auth/acciones";
 
+import { Preguntar, type Opcion } from "./preguntar";
+
 const SECCIONES = [
-  { href: "/inicio", nombre: "Inicio" },
-  { href: "/registros", nombre: "Registros" },
-  { href: "/trayectoria", nombre: "Mi trayectoria" },
-  { href: "/evidencias", nombre: "Evidencias" },
-  { href: "/recordatorios", nombre: "Recordatorios" },
-  { href: "/copiar", nombre: "Copiar a CvLAC" },
-  { href: "/guia", nombre: "Guía" },
+  { href: "/inicio", nombre: "Inicio", icono: "inicio" },
+  { href: "/registros", nombre: "Registros", icono: "registros" },
+  { href: "/copiar", nombre: "CvLAC", icono: "cvlac" },
+  { href: "/guia", nombre: "Guía", icono: "ayuda" },
 ];
 
-const ACCIONES = [
-  { href: "/registros/nuevo", nombre: "Nuevo registro", pista: "Crear" },
-  { href: "/importar", nombre: "Importar desde Excel", pista: "Excel" },
-  { href: "/api/registros/exportar", nombre: "Exportar mis registros a Excel", pista: "Descarga", descarga: true },
-  { href: "/perfil", nombre: "Mi perfil", pista: "Cuenta" },
+const ACCIONES: Opcion[] = [
+  { href: "/registros/nuevo", nombre: "Agregar un registro", icono: "mas" },
+  { href: "/importar", nombre: "Importar desde Excel", icono: "excel" },
+  { href: "/registros?vista=linea", nombre: "Línea de tiempo", icono: "registros" },
+  { href: "/registros?vista=soportes", nombre: "Soportes", icono: "archivo" },
+  { href: "/inicio?agenda=1", nombre: "Recordatorios", icono: "calendario" },
+  { href: "/guia?tema=cvlac", nombre: "Empezar en CvLAC desde cero", icono: "llave" },
+  { href: "/perfil", nombre: "Mi perfil", icono: "per" },
+  { href: "/api/registros/exportar", nombre: "Exportar a Excel", icono: "bajar", descarga: true },
 ];
+
+/** La escena de la guía que explica cada pantalla. */
+function escenaDe(ruta: string): string {
+  if (ruta.startsWith("/registros/nuevo") || ruta.startsWith("/importar")) return "/guia?paso=registrar";
+  if (ruta.startsWith("/registros")) return "/guia?paso=completar";
+  if (ruta.startsWith("/copiar")) return "/guia?paso=copiar";
+  return "/guia";
+}
 
 function iniciales(nombre: string): string {
   return (
@@ -35,28 +47,26 @@ function iniciales(nombre: string): string {
   );
 }
 
-/** Cabecera de la app: pestañas, buscador de acciones (Ctrl K) y menú de cuenta. */
-export function Cabecera({ nombre, correo }: { nombre: string; correo: string }) {
+/** Cabecera: tres secciones, agregar, buscar, ayuda y cuenta. En celular, la barra va abajo. */
+export function Cabecera({ nombre, correo, publica }: { nombre: string; correo: string; publica: boolean }) {
   const ruta = usePathname();
   const router = useRouter();
   const [menu, setMenu] = useState(false);
   const [paleta, setPaleta] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const cuenta = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const teclas = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaleta((v) => !v);
+        setPaleta(true);
       }
-      if (e.key === "Escape") {
-        setPaleta(false);
-        setMenu(false);
-      }
+      if (e.key === "Escape") setMenu(false);
     };
     const fuera = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false);
+      const t = e.target as Element;
+      if (!cuenta.current?.contains(t) && !t.closest("[data-abre-cuenta]")) setMenu(false);
     };
     window.addEventListener("keydown", teclas);
     window.addEventListener("mousedown", fuera);
@@ -78,7 +88,8 @@ export function Cabecera({ nombre, correo }: { nombre: string; correo: string })
     router.refresh();
   }
 
-  const activa = (href: string) => ruta === href || (href !== "/inicio" && ruta.startsWith(`${href}/`));
+  const agregando = ruta.startsWith("/registros/nuevo") || ruta.startsWith("/importar");
+  const activa = (href: string) => !agregando && (ruta === href || ruta.startsWith(`${href}/`));
 
   return (
     <>
@@ -92,39 +103,52 @@ export function Cabecera({ nombre, correo }: { nombre: string; correo: string })
           </Link>
           <nav aria-label="Secciones" className="pestanas">
             {SECCIONES.map((s) => (
-              <Link key={s.href} href={s.href} className="pestana" aria-current={activa(s.href) ? "page" : undefined}>
+              <Link key={s.href} href={s.href === "/guia" ? escenaDe(ruta) : s.href} className="pestana" aria-current={activa(s.href) ? "page" : undefined}>
                 {s.nombre}
               </Link>
             ))}
           </nav>
-          <button type="button" className="buscar" onClick={() => setPaleta(true)} aria-label="Buscar acciones (Ctrl K)">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <span>Buscar</span>
+          <button type="button" className="preguntar" onClick={() => setPaleta(true)} aria-label="Preguntar o buscar" aria-keyshortcuts="Control+K">
+            <Icono nombre="chispa" tamano={18} />
+            <span>Pregunta o busca</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <div className="cuenta" ref={menuRef}>
-            <button type="button" className="avatar" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)} title={nombre}>
+          <Link href="/registros/nuevo" className="btn btn-primario cabecera-agregar" aria-current={agregando ? "page" : undefined}>
+            <Icono nombre="mas" tamano={18} />
+            Agregar
+          </Link>
+          <div className="cuenta" ref={cuenta}>
+            <button type="button" className="avatar" data-abre-cuenta aria-haspopup="true" aria-expanded={menu} aria-label="Tu cuenta" onClick={() => setMenu((v) => !v)}>
               {iniciales(nombre)}
             </button>
             {menu ? (
-              <div className="menu" role="menu">
+              <div className="menu">
                 <div className="menu-quien">
                   <b>{nombre}</b>
                   <span>{correo}</span>
                 </div>
-                <Link role="menuitem" href="/perfil">
+                <Link href="/perfil">
+                  <Icono nombre="per" tamano={18} />
                   Mi perfil
                 </Link>
-                <Link role="menuitem" href="/importar">
-                  Importar desde Excel
-                </Link>
-                <a role="menuitem" href="/api/registros/exportar" download>
+                {publica ? (
+                  <Link href="/portada">
+                    <Icono nombre="publicar" tamano={18} />
+                    Publicaciones
+                  </Link>
+                ) : null}
+                {publica ? (
+                  <Link href="/seguimiento">
+                    <Icono nombre="grupo" tamano={18} />
+                    Seguimiento
+                  </Link>
+                ) : null}
+                <a href="/api/registros/exportar" download>
+                  <Icono nombre="bajar" tamano={18} />
                   Exportar a Excel
                 </a>
-                <button role="menuitem" type="button" onClick={salir} disabled={saliendo}>
+                <button type="button" onClick={salir} disabled={saliendo}>
+                  <Icono nombre="salir" tamano={18} />
                   {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
                 </button>
               </div>
@@ -132,65 +156,31 @@ export function Cabecera({ nombre, correo }: { nombre: string; correo: string })
           </div>
         </div>
       </header>
-      {paleta ? <Paleta cerrar={() => setPaleta(false)} /> : null}
+
+      <nav aria-label="Secciones, celular" className="barra-inferior">
+        {[SECCIONES[0]!, SECCIONES[1]!].map((s) => (
+          <EnlaceBarra key={s.href} {...s} activa={activa(s.href)} />
+        ))}
+        <Link href="/registros/nuevo" className="barra-agregar" aria-label="Agregar" aria-current={agregando ? "page" : undefined}>
+          <Icono nombre="mas" tamano={24} />
+        </Link>
+        <EnlaceBarra {...SECCIONES[2]!} activa={activa("/copiar")} />
+        <button type="button" data-abre-cuenta aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+          <Icono nombre="per" tamano={22} />
+          Cuenta
+        </button>
+      </nav>
+
+      {paleta ? <Preguntar opciones={[...SECCIONES, ...ACCIONES]} cerrar={() => setPaleta(false)} /> : null}
     </>
   );
 }
 
-function Paleta({ cerrar }: { cerrar: () => void }) {
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  const [sel, setSel] = useState(0);
-  const opciones = useMemo(() => {
-    const todas = [...SECCIONES.map((s) => ({ ...s, pista: "Ir a", descarga: false })), ...ACCIONES.map((a) => ({ descarga: false, ...a }))];
-    const n = q.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    return n ? todas.filter((o) => o.nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(n)) : todas;
-  }, [q]);
-
-  function ir(i: number) {
-    const o = opciones[i];
-    if (!o) return;
-    cerrar();
-    if (o.descarga) window.location.href = o.href;
-    else router.push(o.href);
-  }
-
+function EnlaceBarra({ href, nombre, icono, activa }: { href: string; nombre: string; icono: string; activa: boolean }) {
   return (
-    <>
-      <div className="velo" onClick={cerrar} aria-hidden="true" />
-      <div className="paleta" role="dialog" aria-modal="true" aria-label="Buscar acciones">
-        <input
-          autoFocus
-          className="paleta-entrada"
-          placeholder="¿A dónde quieres ir?"
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setSel(0);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault();
-              setSel((s) => Math.min(s + 1, opciones.length - 1));
-            } else if (e.key === "ArrowUp") {
-              e.preventDefault();
-              setSel((s) => Math.max(s - 1, 0));
-            } else if (e.key === "Enter") ir(sel);
-          }}
-          aria-label="Buscar"
-        />
-        <ul className="paleta-lista" role="listbox">
-          {opciones.map((o, i) => (
-            <li key={o.href} role="option" aria-selected={i === sel}>
-              <button type="button" onMouseEnter={() => setSel(i)} onClick={() => ir(i)}>
-                <span>{o.nombre}</span>
-                <small>{o.pista}</small>
-              </button>
-            </li>
-          ))}
-          {!opciones.length ? <li className="paleta-vacia">Nada coincide con «{q}».</li> : null}
-        </ul>
-      </div>
-    </>
+    <Link href={href} aria-current={activa ? "page" : undefined}>
+      <Icono nombre={icono} tamano={22} />
+      {nombre}
+    </Link>
   );
 }

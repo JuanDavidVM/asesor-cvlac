@@ -1,32 +1,38 @@
 import type { Metadata } from "next";
 
+import { hoyEnColombia } from "@/components/fechas";
 import { Aviso } from "@/components/ui";
 import { consultarPerfil } from "@/features/perfil/acciones";
 
-import { FormularioPerfil } from "./formulario";
+import { listarRegistros } from "@/features/registros/acciones";
+
+import { Perfil } from "./perfil";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 export const dynamic = "force-dynamic";
 
-export default async function PerfilPage() {
-  const r = await consultarPerfil();
+export default async function PerfilPage({ searchParams }: { searchParams: Promise<{ grupo?: string }> }) {
+  const [{ grupo }, r, reg] = await Promise.all([searchParams, consultarPerfil(), listarRegistros()]);
   return (
-    <div className="contenedor" style={{ maxWidth: 760 }}>
-      <div className="encabezado">
-        <div>
-          <h1>Mi perfil</h1>
-          <p>Los datos generales de tu CvLAC. Tu nombre y correo vienen de tu cuenta.</p>
-        </div>
-      </div>
+    <div className="contenedor">
       {r.ok ? (
-        <FormularioPerfil
+        <Perfil
+          registros={reg.ok ? reg.datos.registros : []}
+          hoy={hoyEnColombia()}
+          elegirGrupo={grupo === "1"}
           perfil={{
             nombre: r.datos.perfil.nombre,
             correo: r.datos.perfil.correo,
             tituloProfesional: r.datos.perfil.tituloProfesional ?? "",
             areaInvestigacion: r.datos.perfil.areaInvestigacion ?? "",
             institucion: r.datos.perfil.institucion ?? "",
+            grupo: r.datos.perfil.grupo ?? "",
+            comparte: r.datos.perfil.comparteAvanceEn !== null,
             resumen: r.datos.perfil.resumen ?? "",
+            nombreCitaciones: r.datos.perfil.nombreCitaciones ?? "",
+            areasConocimiento: r.datos.perfil.areasConocimiento.join("\n"),
+            aportes: r.datos.perfil.aportes ?? "",
+            enlaces: r.datos.perfil.enlaces,
           }}
         />
       ) : (

@@ -31,6 +31,7 @@ Ninguna operación redirige: la navegación es decisión del Frontend.
 | `SIN_PERMISO` | 403 | Hay sesión pero el recurso es de otra persona | Mostrar `mensaje` |
 | `NO_ENCONTRADO` | 404 | El registro no existe | Mostrar `mensaje` |
 | `CONFLICTO` | 409 | Choca con el estado actual, p. ej. correo ya registrado | Pintar `errores` |
+| `DEMASIADAS_PETICIONES` | 429 | Demasiadas escrituras seguidas de una cuenta (Entrega 4) | Mostrar `mensaje` |
 | `ERROR_INTERNO` | 500 / 503 | Fallo inesperado o servicio de identidad caído | Mostrar `mensaje`, ofrecer reintentar |
 
 ## Reglas de validación
@@ -88,6 +89,17 @@ Crea la cuenta. Neon envía un código de verificación al correo.
   anti-enumeración. La pantalla debe decir algo como "si ese correo está
   registrado, te llegará un código", nunca "no encontramos esa cuenta".
 - Solo falla con `VALIDACION` si el correo está mal escrito.
+
+### `comprobarCodigoRestablecimiento({ correo, codigo })`
+
+Comprueba el código **sin gastarlo**, para pedir la contraseña nueva solo cuando
+el código ya es correcto. La pantalla de recuperación va en tres pasos: pedir el
+código, comprobarlo y elegir la contraseña.
+
+- Éxito: `{ valido: true }`.
+- `VALIDACION` con `errores.codigo` si el código es incorrecto o expiró.
+- Es una ayuda de la pantalla: `restablecerContrasena` vuelve a comprobar el
+  código al final, y si venció entre tanto responde `errores.codigo`.
 
 ### `restablecerContrasena({ correo, codigo, contrasena })`
 

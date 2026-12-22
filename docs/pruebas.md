@@ -1,14 +1,16 @@
 # Estrategia de pruebas
 
-**Última actualización:** 2026-12-02 · **147 pruebas** (12 archivos) en verde.
+**Última actualización:** 2026-12-22 · **1.140 pruebas** en verde (951 de unidad y 189 de integración, en 49 archivos).
+
+En local, con la base en memoria, falla una: «si otra ejecución tiene el candado, esta no hace nada» (`avisos.test.ts`). Necesita dos conexiones a la vez y esa base solo tiene una; con PostgreSQL real, como en la CI, sí se puede comprobar.
 
 ## 1. Niveles
 
 ```mermaid
 flowchart TB
     M[Recorrido manual en navegador<br/>escritorio y 375 px, datos ficticios]
-    I[Integración · Vitest + PostgreSQL<br/>26 pruebas: aislamiento, transacciones, cascadas]
-    U[Unidad · Vitest<br/>121 pruebas: validaciones, catálogo, Excel, errores, sesión]
+    I[Integración · Vitest + PostgreSQL<br/>aislamiento, permisos, transacciones, cascadas]
+    U[Unidad · Vitest<br/>validaciones, catálogo, Excel, CvLAC, asistente, sesión]
     M --- I --- U
 ```
 
@@ -21,20 +23,18 @@ flowchart TB
 
 ## 2. Archivos
 
-| Archivo | Pruebas | Tema |
-|---|---|---|
-| `unidad/auth-errores.test.ts` | 39 | Traducción de errores del servicio de identidad |
-| `unidad/auth-validaciones.test.ts` | 17 | Nombre, correo, contraseña y código |
-| `unidad/auth-sesion.test.ts` | 6 | Puerto de sesión y correo sin verificar |
-| `unidad/excel.test.ts` | 15 | Escritura y lectura de `.xlsx`/`.csv`, detección de columnas, fechas |
-| `unidad/registros-catalogo.test.ts` | 14 | Catálogo, faltantes, estado, formatos |
-| `unidad/conexion.test.ts` | 11 | Cadenas de conexión y `-pooler` |
-| `unidad/entorno.test.ts` | 8 | Esquema de variables de entorno |
-| `unidad/perfil-validaciones.test.ts` | 6 | Campos del perfil |
-| `unidad/errores.test.ts` | 5 | Forma `Respuesta` |
-| `integracion/trayectoria.test.ts` | 13 | Registros, evidencias, recordatorios, importación y aislamiento |
-| `integracion/perfil.test.ts` | 10 | Perfil y aislamiento |
-| `integracion/base-de-datos.test.ts` | 3 | Conexión y migraciones |
+Un archivo por módulo. Los que conviene conocer:
+
+| Archivo | Tema |
+|---|---|
+| `unidad/inventario-operaciones.test.ts` | Toda operación exige sesión y respeta el límite, también las nuevas |
+| `unidad/grupos.test.ts` | Lectura de GrupLAC, requisitos de MinCiencias y comparación |
+| `unidad/cvlac.test.ts` | Lista para CvLAC; botón y extensión al día con su fuente |
+| `integracion/registros.test.ts` | La vista única: crear, editar, estados, importar, soportes y aislamiento |
+| `integracion/seguimiento.test.ts` | Quien administra solo ve a quien dio permiso, y nada de lo escrito |
+| `integracion/administradores.test.ts` | El primero desde la base, con el SQL de la guía; los demás desde la app; nadie se quita solo |
+| `integracion/grupos.test.ts` | Solo un administrador cambia grupos y semilleros; si GrupLAC falla, no se pierde nada |
+| `integracion/destacados.test.ts` | Rol de administrador en la portada |
 
 ## 3. Regla de aislamiento
 
@@ -68,10 +68,16 @@ local (o a un servidor PGlite en `127.0.0.1`). Las pruebas aplican las
 migraciones solas y **se niegan a correr contra un host remoto**. Ver
 [Operación](operacion.md#desarrollo-sin-credenciales-de-neon).
 
-En CI solo corren las de unidad, porque no hay base de datos.
+La CI corre las de integración contra `postgres:17`.
+
+### Asistentes de CvLAC
+
+`npm run prueba:marcador` y `npm run prueba:extension` abren Edge con una copia simulada de los formularios. Cubren: sin sesión, duplicado, llenado, símbolos que CvLAC daña, PDF de más de 2 MB, integrantes, sesión caída a la mitad, comprobación final y que nadie guarde por la persona.
 
 ## 5. Lo que falta probar
 
-- Recorrido completo con sesión real en Neon después de aplicar `0001_trayectoria`.
+- El bot en el CvLAC real.
+- La tarea semanal de GrupLAC desde GitHub Actions.
+- Recorrido completo con sesión real en Neon después de aplicar `0019` a `0022`.
 - Pruebas automatizadas de interfaz (hoy los recorridos son manuales).
 - Revisión de accesibilidad con lector de pantalla.

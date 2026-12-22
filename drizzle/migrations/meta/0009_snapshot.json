@@ -1,0 +1,931 @@
+{
+  "id": "102b1a9b-8c3e-4b3d-a2c3-42c4858f466a",
+  "prevId": "20d5c3df-f9c1-44bf-bc28-4eb255017557",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.experiencia": {
+      "name": "experiencia",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "propietario_id": {
+          "name": "propietario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "institucion": {
+          "name": "institucion",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_inicio": {
+          "name": "fecha_inicio",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_fin": {
+          "name": "fecha_fin",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dedicacion_horas": {
+          "name": "dedicacion_horas",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dedicacion_unidad": {
+          "name": "dedicacion_unidad",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "es_actual": {
+          "name": "es_actual",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "informacion_adicional": {
+          "name": "informacion_adicional",
+          "type": "varchar(4000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reportado_en": {
+          "name": "reportado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "experiencia_propietario_idx": {
+          "name": "experiencia_propietario_idx",
+          "columns": [
+            {
+              "expression": "propietario_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "experiencia_propietario_id_investigador_id_fk": {
+          "name": "experiencia_propietario_id_investigador_id_fk",
+          "tableFrom": "experiencia",
+          "tableTo": "investigador",
+          "columnsFrom": [
+            "propietario_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "experiencia_institucion_no_vacia": {
+          "name": "experiencia_institucion_no_vacia",
+          "value": "btrim(\"experiencia\".\"institucion\") <> ''"
+        },
+        "experiencia_horas_validas": {
+          "name": "experiencia_horas_validas",
+          "value": "\"experiencia\".\"dedicacion_horas\" between 1 and 999"
+        },
+        "experiencia_fecha_inicio_valida": {
+          "name": "experiencia_fecha_inicio_valida",
+          "value": "\"experiencia\".\"fecha_inicio\" ~ '^(19|20)[0-9]{2}-(0[1-9]|1[0-2])$'"
+        },
+        "experiencia_fecha_fin_valida": {
+          "name": "experiencia_fecha_fin_valida",
+          "value": "\"experiencia\".\"fecha_fin\" ~ '^(19|20)[0-9]{2}-(0[1-9]|1[0-2])$'"
+        },
+        "experiencia_fechas_en_orden": {
+          "name": "experiencia_fechas_en_orden",
+          "value": "\"experiencia\".\"fecha_fin\" >= \"experiencia\".\"fecha_inicio\""
+        },
+        "experiencia_actual_sin_fin": {
+          "name": "experiencia_actual_sin_fin",
+          "value": "not (\"experiencia\".\"es_actual\" and \"experiencia\".\"fecha_fin\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.formacion": {
+      "name": "formacion",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "propietario_id": {
+          "name": "propietario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clase": {
+          "name": "clase",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nivel": {
+          "name": "nivel",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "institucion": {
+          "name": "institucion",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "municipio": {
+          "name": "municipio",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "programa": {
+          "name": "programa",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "intensidad_horaria": {
+          "name": "intensidad_horaria",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_inicio": {
+          "name": "fecha_inicio",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_graduacion": {
+          "name": "fecha_graduacion",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "promedio": {
+          "name": "promedio",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tiempo_cursado": {
+          "name": "tiempo_cursado",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unidad_tiempo": {
+          "name": "unidad_tiempo",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "palabras_clave": {
+          "name": "palabras_clave",
+          "type": "varchar(100)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "areas_conocimiento": {
+          "name": "areas_conocimiento",
+          "type": "varchar(200)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sectores_aplicacion": {
+          "name": "sectores_aplicacion",
+          "type": "varchar(200)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reportado_en": {
+          "name": "reportado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "formacion_propietario_idx": {
+          "name": "formacion_propietario_idx",
+          "columns": [
+            {
+              "expression": "propietario_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "formacion_propietario_id_investigador_id_fk": {
+          "name": "formacion_propietario_id_investigador_id_fk",
+          "tableFrom": "formacion",
+          "tableTo": "investigador",
+          "columnsFrom": [
+            "propietario_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "formacion_clase_valida": {
+          "name": "formacion_clase_valida",
+          "value": "\"formacion\".\"clase\" in ('academica', 'complementaria')"
+        },
+        "formacion_titulo_no_vacio": {
+          "name": "formacion_titulo_no_vacio",
+          "value": "btrim(\"formacion\".\"titulo\") <> ''"
+        },
+        "formacion_institucion_no_vacia": {
+          "name": "formacion_institucion_no_vacia",
+          "value": "btrim(\"formacion\".\"institucion\") <> ''"
+        },
+        "formacion_intensidad_valida": {
+          "name": "formacion_intensidad_valida",
+          "value": "\"formacion\".\"intensidad_horaria\" between 1 and 168"
+        },
+        "formacion_tiempo_valido": {
+          "name": "formacion_tiempo_valido",
+          "value": "\"formacion\".\"tiempo_cursado\" > 0"
+        },
+        "formacion_fecha_inicio_valida": {
+          "name": "formacion_fecha_inicio_valida",
+          "value": "\"formacion\".\"fecha_inicio\" ~ '^(19|20)[0-9]{2}-(0[1-9]|1[0-2])$'"
+        },
+        "formacion_fecha_graduacion_valida": {
+          "name": "formacion_fecha_graduacion_valida",
+          "value": "\"formacion\".\"fecha_graduacion\" ~ '^(19|20)[0-9]{2}-(0[1-9]|1[0-2])$'"
+        },
+        "formacion_fechas_en_orden": {
+          "name": "formacion_fechas_en_orden",
+          "value": "\"formacion\".\"fecha_graduacion\" >= \"formacion\".\"fecha_inicio\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.enlace_academico": {
+      "name": "enlace_academico",
+      "schema": "",
+      "columns": {
+        "investigador_id": {
+          "name": "investigador_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar(2048)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "enlace_academico_investigador_id_investigador_id_fk": {
+          "name": "enlace_academico_investigador_id_investigador_id_fk",
+          "tableFrom": "enlace_academico",
+          "tableTo": "investigador",
+          "columnsFrom": [
+            "investigador_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "enlace_academico_investigador_id_tipo_pk": {
+          "name": "enlace_academico_investigador_id_tipo_pk",
+          "columns": [
+            "investigador_id",
+            "tipo"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "enlace_academico_url_web": {
+          "name": "enlace_academico_url_web",
+          "value": "\"enlace_academico\".\"url\" ~ '^https?://'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.investigador": {
+      "name": "investigador",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "titulo_profesional": {
+          "name": "titulo_profesional",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "area_investigacion": {
+          "name": "area_investigacion",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "institucion": {
+          "name": "institucion",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resumen": {
+          "name": "resumen",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nombre_citaciones": {
+          "name": "nombre_citaciones",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "areas_conocimiento": {
+          "name": "areas_conocimiento",
+          "type": "varchar(200)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "investigador_id_user_id_fk": {
+          "name": "investigador_id_user_id_fk",
+          "tableFrom": "investigador",
+          "tableTo": "user",
+          "schemaTo": "neon_auth",
+          "columnsFrom": [
+            "id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.linea_investigacion": {
+      "name": "linea_investigacion",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "propietario_id": {
+          "name": "propietario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "activa": {
+          "name": "activa",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "objeto": {
+          "name": "objeto",
+          "type": "varchar(2000)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "linea_investigacion_propietario_idx": {
+          "name": "linea_investigacion_propietario_idx",
+          "columns": [
+            {
+              "expression": "propietario_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "linea_investigacion_propietario_id_investigador_id_fk": {
+          "name": "linea_investigacion_propietario_id_investigador_id_fk",
+          "tableFrom": "linea_investigacion",
+          "tableTo": "investigador",
+          "columnsFrom": [
+            "propietario_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "linea_investigacion_nombre_no_vacio": {
+          "name": "linea_investigacion_nombre_no_vacio",
+          "value": "btrim(\"linea_investigacion\".\"nombre\") <> ''"
+        },
+        "linea_investigacion_objeto_no_vacio": {
+          "name": "linea_investigacion_objeto_no_vacio",
+          "value": "btrim(\"linea_investigacion\".\"objeto\") <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.publicacion": {
+      "name": "publicacion",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "propietario_id": {
+          "name": "propietario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anio": {
+          "name": "anio",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mes": {
+          "name": "mes",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "coautores": {
+          "name": "coautores",
+          "type": "varchar(200)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "palabras_clave": {
+          "name": "palabras_clave",
+          "type": "varchar(100)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "areas_conocimiento": {
+          "name": "areas_conocimiento",
+          "type": "varchar(200)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reconocimientos": {
+          "name": "reconocimientos",
+          "type": "varchar(300)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "doi": {
+          "name": "doi",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar(2048)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "varchar(4000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo_articulo": {
+          "name": "tipo_articulo",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revista": {
+          "name": "revista",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issn": {
+          "name": "issn",
+          "type": "varchar(9)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "volumen": {
+          "name": "volumen",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fasciculo": {
+          "name": "fasciculo",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "serie": {
+          "name": "serie",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pagina_inicial": {
+          "name": "pagina_inicial",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pagina_final": {
+          "name": "pagina_final",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "idioma": {
+          "name": "idioma",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "editorial": {
+          "name": "editorial",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "isbn": {
+          "name": "isbn",
+          "type": "varchar(17)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "libro": {
+          "name": "libro",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "numero_paginas": {
+          "name": "numero_paginas",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "edicion": {
+          "name": "edicion",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "medio_publicacion": {
+          "name": "medio_publicacion",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "disciplinas": {
+          "name": "disciplinas",
+          "type": "varchar(200)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "medio_divulgacion": {
+          "name": "medio_divulgacion",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "evento": {
+          "name": "evento",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "modalidad": {
+          "name": "modalidad",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo_evento": {
+          "name": "tipo_evento",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ambito": {
+          "name": "ambito",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_inicio": {
+          "name": "fecha_inicio",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_fin": {
+          "name": "fecha_fin",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "roles": {
+          "name": "roles",
+          "type": "varchar(30)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "institucion": {
+          "name": "institucion",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "proyecto": {
+          "name": "proyecto",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ciudad": {
+          "name": "ciudad",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reportado_en": {
+          "name": "reportado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "publicacion_propietario_idx": {
+          "name": "publicacion_propietario_idx",
+          "columns": [
+            {
+              "expression": "propietario_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "publicacion_propietario_id_investigador_id_fk": {
+          "name": "publicacion_propietario_id_investigador_id_fk",
+          "tableFrom": "publicacion",
+          "tableTo": "investigador",
+          "columnsFrom": [
+            "propietario_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "publicacion_titulo_no_vacio": {
+          "name": "publicacion_titulo_no_vacio",
+          "value": "btrim(\"publicacion\".\"titulo\") <> ''"
+        },
+        "publicacion_anio_valido": {
+          "name": "publicacion_anio_valido",
+          "value": "\"publicacion\".\"anio\" between 1900 and 2100"
+        },
+        "publicacion_mes_valido": {
+          "name": "publicacion_mes_valido",
+          "value": "\"publicacion\".\"mes\" between 1 and 12"
+        },
+        "publicacion_paginas_validas": {
+          "name": "publicacion_paginas_validas",
+          "value": "\"publicacion\".\"numero_paginas\" > 0"
+        },
+        "publicacion_fechas_validas": {
+          "name": "publicacion_fechas_validas",
+          "value": "\"publicacion\".\"fecha_fin\" >= \"publicacion\".\"fecha_inicio\""
+        },
+        "publicacion_requeridos_por_tipo": {
+          "name": "publicacion_requeridos_por_tipo",
+          "value": "case \"publicacion\".\"tipo\"\n        when 'articulo' then \"publicacion\".\"revista\" is not null\n        when 'libro' then \"publicacion\".\"editorial\" is not null\n        when 'capitulo_libro' then \"publicacion\".\"libro\" is not null\n        when 'ponencia' then \"publicacion\".\"evento\" is not null\n        when 'investigacion' then true\n        else false\n      end"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

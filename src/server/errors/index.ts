@@ -12,6 +12,7 @@ export type CodigoError =
   | "SIN_PERMISO"
   | "NO_ENCONTRADO"
   | "CONFLICTO"
+  | "DEMASIADAS_PETICIONES"
   | "ERROR_INTERNO";
 
 /** Errores de campo, indexados por nombre de campo del formulario. */
@@ -77,6 +78,13 @@ export class ErrorConflicto extends ErrorApp {
   }
 }
 
+/** Demasiadas escrituras seguidas de una misma cuenta. */
+export class ErrorDemasiadasPeticiones extends ErrorApp {
+  constructor(mensaje = "Hiciste muchos cambios seguidos. Espera un minuto y vuelve a intentarlo.") {
+    super("DEMASIADAS_PETICIONES", mensaje, 429);
+  }
+}
+
 /** Forma única de respuesta de error hacia Frontend. */
 export interface RespuestaError {
   ok: false;
@@ -97,6 +105,29 @@ export function exito<T>(datos: T): RespuestaExito<T> {
 }
 
 /**
+ * Lo que se registra de un error inesperado: tipo, mensaje y datos técnicos de
+ * PostgreSQL (código, restricción, tabla), nunca los valores.
+ *
+ * Un error de consulta de Drizzle lleva en su mensaje los parámetros, que
+ * incluyen lo que escribió la persona, y `pg` añade en `detail` valores de la
+ * fila. Por eso se toma el mensaje de la causa y no el del envoltorio.
+ */
+export function resumenParaRegistro(error: unknown): Record<string, unknown> {
+  if (!(error instanceof Error)) return { tipo: typeof error };
+
+  const causa = error.cause instanceof Error ? error.cause : undefined;
+  const base = causa ?? error;
+  const resumen: Record<string, unknown> = { tipo: error.name, mensaje: base.message };
+  if (causa) resumen.causa = causa.name;
+  for (const clave of ["code", "constraint", "table", "column", "routine"]) {
+    const valor = (base as unknown as Record<string, unknown>)[clave];
+    if (typeof valor === "string") resumen[clave] = valor;
+  }
+  if (base.stack) resumen.pila = base.stack.split("\n").slice(1, 6).join("\n");
+  return resumen;
+}
+
+/**
  * Convierte cualquier excepción en una respuesta segura para el cliente.
  *
  * Los errores que no son `ErrorApp` se registran en el servidor y se devuelven
@@ -112,7 +143,7 @@ export function aRespuestaError(error: unknown): RespuestaError {
     };
   }
 
-  console.error("[error-no-controlado]", error);
+  console.error("[error-no-controlado]", resumenParaRegistro(error));
 
   return {
     ok: false,

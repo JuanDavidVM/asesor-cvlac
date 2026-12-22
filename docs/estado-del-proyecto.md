@@ -4,9 +4,9 @@ Documento de contexto para retomar el desarrollo del Backend en una sesión
 nueva. Resume lo construido, las decisiones tomadas con su razón, los hallazgos
 que corrigieron suposiciones equivocadas, y lo que sigue.
 
-**Última actualización:** 2026-12-02
-**Rama de trabajo:** `feature/trayecta-portada` (PR #15; incluye la de `feature/trayecta-app`, PR #14)
-**Responsable:** B · Backend
+**Última actualización:** 2026-12-22
+**Rama de trabajo:** `feature/trayecta`
+**Responsables:** A · Frontend y B · Backend
 
 ---
 
@@ -34,48 +34,80 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 
 ### Entregas
 
-- **Entrega 1:** cuenta, perfil y publicaciones. Hecha.
-- **Entrega 2:** formación, proyectos, contribuciones y experiencia. Hecha por catálogo de tipos ([ADR-0005](adr/0005-catalogo-de-tipos-y-estado-calculado.md)).
-- **Entrega 3:** evidencias, recordatorios, Excel, trayectoria y copia a CvLAC. Hecha en local.
-- **Entrega 4 (piloto):** aplicar `0001_trayectoria` en Neon, probar con sesión real, vista GrupLAC.
+- **Entrega 1:** cuenta, perfil y publicaciones (cerrada)
+- **Entrega 2:** formación académica y complementaria, experiencia, proyectos,
+  aportes e idiomas (backend en Neon; pantallas en revisión)
+- **Entrega 3** (en curso): recordatorios, evidencias y aviso por correo
+
+---
 
 ## 2. Estado por etapa
 
 | Etapa | Alcance | Estado |
 |---|---|---|
-| 0 | Base Next.js, documentación, backlog, ADR-0001 | Completada |
-| 1.1 | Infraestructura: PostgreSQL, Drizzle, entorno, migraciones | Completada y verificada |
-| 1.2 | Registro, verificación, acceso, cierre, recuperación, rutas privadas | Completada; falta ver la salida del restablecimiento |
-| 1.3 | Perfil del investigador | Implementada, migración aplicada en Neon |
-| 1.4 | Registros con catálogo de tipos (HU-02, HU-04 a HU-08) | **Implementada en local** |
-| 1.5 | Checklist y estado calculado (HU-10) | **Implementada en local** |
-| 1.6 | Aislamiento entre dos cuentas | **Pruebas de integración en verde** |
-| 3 | Evidencias, recordatorios, Excel, trayectoria, copiar a CvLAC, portada | **Implementada en local** |
-| Piloto | `0001_trayectoria` en Neon, sesión real, GrupLAC | **Pendiente: aprobación de la migración** |
+| 0 | Base Next.js, documentación, backlog, ADR-0001 | Completada (previa) |
+| **1.1** | Infraestructura: PostgreSQL, Drizzle, entorno, migraciones | **Completada y verificada** |
+| **1.2** | Registro, verificación, acceso, cierre, recuperación, rutas privadas | **Completada** |
+| **1.3** | Perfil del investigador | **Completada** |
+| **1.4** | Publicaciones e investigaciones (HU-02) | **Completada** |
+| **1.5** | Checklist de publicaciones (HU-10) | **Completada** |
+| **1.6** | Seguridad y pruebas, incluido aislamiento entre dos cuentas | **Completada** |
+| **2.1–2.4** | Formación, experiencia, proyectos, aportes e idiomas (backend) | **Completadas** |
+| **2.5** | Pantallas de la Entrega 2 | **Completada** |
+| **3.1** | Recordatorios (backend) | **Completada** |
+| **3.2** | Evidencias (backend) | **Completada** |
+| **3.3** | Aviso por correo de recordatorios | **Completada** |
+| **3.4** | Pantallas de la Entrega 3 | **Completada** |
+| **4.1** | Aislamiento y cuotas | **Completada** |
+| **4.2** | Despliegue en Vercel | **Completada** |
+| **4.3** | Respaldos y recuperación | **Completada** |
+| **4.4** | Correo de identidad por SMTP de Brevo | **Completada** |
+| **4.5** | CORS del bucket de evidencias | **Completada** |
+| **4.6** | Tratamiento de datos personales (Ley 1581) | **Completada** |
+| **4.7** | Guía del piloto | **Completada** |
+| **Mejora** | Calendario de recordatorios y «Añadir a mi calendario» | **Completada** |
+| **5.0** | Referencia de los formularios de CvLAC que faltan | **Completada** |
+| **5.1** | Catálogo de productos y evento científico | **Completada** |
+| **5.2** | Resto de la producción bibliográfica | **Completada** |
+| **Mejora** | Exportar el evento científico para el bot de carga a CvLAC | **Completada** |
+| **5.3** | Actividades de formación y como evaluador | **Completada** |
+| **5.4** | Circulación de conocimiento y divulgación pública de la ciencia | **Completada** |
+| **5.5** | Producción técnica y tecnológica | **Completada** |
+| **5.6** | Apropiación social del conocimiento | **Completada** |
+| **5.7** | Investigación + creación, estancia posdoctoral, demás trabajos y reconocimientos | **Completada** |
+| **Mejora** | Exportar el desarrollo web para el bot de carga | **Completada** |
+| **Mejora** | Quitar de `publicacion` las columnas del evento | **Completada** |
 
-**Verificación actual:** 147 pruebas en verde (121 de unidad + 26 de integración),
-`tsc --noEmit` limpio, `next build` correcto con 22 rutas.
+**Verificación actual:** en [pruebas.md](pruebas.md).
 
-Sobre la 1.2: el flujo de registro, verificación por código, inicio automático,
-acceso y cierre de sesión se ejecutó contra Neon real y pasó entero. El
-restablecimiento de contraseña quedó sin confirmar por salida de terminal, pero
-la credencial de la cuenta en `neon_auth.account` se actualizó el 2026-11-25 a
-las 03:11 UTC, lo que es consistente con un restablecimiento correcto. Conviene
-pedir esa salida o volver a ejecutarlo para cerrarla formalmente.
-
-### Actualización 2026-12-02 — app Trayecta (`feature/trayecta-app`)
-
-- Registros de trayectoria (catálogo por familia y tipo, checklist de campos faltantes, estados pendiente/preparado/reportado/actualizar).
-- Evidencias (subida, vista previa `?ver=1`, vínculo con registro) y recordatorios (vencidos, hoy, próximos; se cierran solos al subir el soporte).
-- Excel: exportar registros, plantilla e importación con mapeo de columnas en el navegador (`importarRegistros` por lotes de 200).
-- Pantallas privadas: Inicio, Registros, Nuevo registro, Importar, Evidencias, Recordatorios, Mi trayectoria, Copiar a CvLAC, Guía, Perfil. Públicas: Crear cuenta, Verificar correo, Recuperar contraseña. `/` redirige según la sesión.
-- **Migración `0001_trayectoria` pendiente de aprobación de Juan antes de aplicarse en Neon.** Sin ella las pantallas privadas fallan contra Neon.
-- Pendiente: tarjeta del grupo GrupLAC (requiere tabla y migración nuevas).
-- Portada pública de la maqueta en `/` para quien no tiene sesión (`src/app/_portada`).
-- Documentación completa: [requisitos](requisitos.md), [proceso](proceso-de-desarrollo.md), [arquitectura](arquitectura.md), [pantallas](pantallas-y-navegacion.md), [contratos](contratos-trayectoria.md), [pruebas](pruebas.md) y ADR 0003 a 0005.
-- Verificación: `tsc` limpio, 147 pruebas en verde, `next build` con 22 rutas.
+El 2026-12-01 Juan confirmó que probó sin problemas el restablecimiento de
+contraseña y el perfil con una sesión real.
 
 ---
+
+### 2026-12-22: interfaz Trayecta sobre este backend (`feature/trayecta`)
+
+Las pantallas nuevas leen y escriben en las tablas de este documento
+([ADR-0009](adr/0009-un-solo-modelo-de-datos.md)). Reemplazan a las de las
+entregas 1 a 5, que redirigen a su lugar de hoy. Los datos existentes sirven tal
+como están.
+
+| Se añadió | Dónde se explica |
+|---|---|
+| Bot de CvLAC como botón y como extensión, con el mismo código | [Llevar a CvLAC](asistente-cvlac.md) |
+| Grupos y semilleros de Unicamacho, al día desde GrupLAC | [ADR-0011](adr/0011-grupos-desde-gruplac.md) |
+| Camino a Junior, Asociado y Sénior, con requisitos oficiales | [ADR-0011](adr/0011-grupos-desde-gruplac.md) |
+| Seguimiento para quien administra, con permiso de cada persona | [ADR-0010](adr/0010-seguimiento-con-permiso.md) |
+| Recordatorios a Google, Outlook y Apple; edición, nota y aviso en la agenda | [Manual](manual-de-uso.md#8-recordatorios-y-calendario) |
+| Manual de uso, también en PDF | [Manual](manual-de-uso.md) |
+
+**Pendiente**
+
+- Aprobar y aplicar `0019` a `0022`, y publicar ([paso a paso](publicar.md)).
+- Poner al primer administrador y revisar el texto nuevo de `/privacidad`.
+- Probar el bot en el CvLAC real: hasta ahora solo contra una copia simulada.
+- Publicar la extensión en la tienda de Chrome (exige cuenta de desarrollador).
+- Asignar grupo a cinco semilleros: AthenIA, SETIAS, SIAP, IDEAS y SEMOSIMA.
 
 ## 3. Entorno
 
@@ -92,9 +124,9 @@ pedir esa salida o volver a ejecutarlo para cerrarla formalmente.
 Región elegida por ruta de red desde Colombia y por coincidir con la región por
 defecto de Vercel, para que la aplicación quede cerca de la base de datos.
 
-Mientras no haya datos reales, `main` hace de entorno de desarrollo. Antes del
-piloto hay que crear una rama de revisión aparte. **Cada rama de Neon recibe su
-propio entorno de identidad aislado**, con su propia `NEON_AUTH_BASE_URL`.
+Desde el 2026-12-16 el desarrollo usa la rama `revision` y `main` es
+producción. **Cada rama de Neon recibe su propio entorno de identidad aislado**,
+con su propia `NEON_AUTH_BASE_URL`; ver [operacion.md](operacion.md#rama-de-revisión).
 
 ### Identidad: configuración aplicada
 
@@ -105,14 +137,14 @@ propio entorno de identidad aislado**, con su propia `NEON_AUTH_BASE_URL`.
 | Verificación de correo | **Obligatoria, por código OTP** |
 | Inicio automático tras verificar | Sí |
 | Revocar sesiones al restablecer contraseña | Sí |
-| `allow_localhost` | `true` — **desactivar antes de producción** |
-| `trusted_origins` | Vacío — **registrar la URL real antes del piloto** |
+| `allow_localhost` | `false` en `main` (2026-12-16); `true` en `revision` |
+| `trusted_origins` | `https://asesor-cvlac.vercel.app` (2026-12-16) |
 
 El proveedor de correo compartido de Neon (`auth@mail.myneon.app`) **no admite
 enlaces de verificación, solo códigos**. Esto condicionó el diseño: hay que usar
 los endpoints de OTP, no los del flujo por enlace. Para enlaces con dominio
-propio hace falta configurar SMTP propio, que conviene antes del piloto por
-entregabilidad.
+propio hacía falta SMTP propio: desde el 2026-12-16 se envía por el SMTP de
+Brevo (etapa 4.4), aunque se siguen usando códigos.
 
 El plugin de organizaciones viene activo por defecto y crea `organization`,
 `member` e `invitation` en `neon_auth`. No está en el alcance de las entregas 1
@@ -199,13 +231,15 @@ Sin este puerto, las pruebas obligatorias de aislamiento entre dos cuentas
 quedarían bloqueadas. Las reglas de propiedad viven en la capa de consultas, que
 es exactamente lo que esas pruebas deben demostrar.
 
-### 4.4 Sin middleware, a propósito
+### 4.4 Middleware solo como capa adicional
 
-Next 16 acepta `middleware.ts` y `proxy.ts`, y `@neon/auth` ofrece
-`auth.middleware()`. **No se usa.** Aporta redirección temprana y refresco de
-sesión, pero solo ve la cookie, así que no puede ser la frontera de seguridad.
-Además, configurar sus rutas públicas exigiría adivinar un mapa de rutas que el
-Frontend aún no tiene.
+`src/proxy.ts` usa `auth.middleware()` de `@neon/auth` desde el 2026-12-11. Se
+añadió porque sin él la renovación de la cookie de sesión fallaba al dibujar una
+página privada («Cookies can only be modified in a Server Action or Route
+Handler»): `@neon/auth` renueva su copia de la sesión cada poco y Next no deja
+escribir cookies en un Server Component. Las rutas públicas se listan una a una.
+
+Solo ve la cookie, así que **no es la frontera de seguridad**.
 
 La frontera real es server-side: el layout de `(privado)` más la comprobación
 que cada operación hace por su cuenta. Se puede añadir el middleware más
@@ -355,23 +389,16 @@ Component module`.
 
 ## 6. Mapa del código
 
+> Es el de la Entrega 1. El de hoy está en [arquitectura.md](arquitectura.md#3-estructura-del-código).
+
 ```
 src/
   app/
-    page.tsx                entrada: portada sin sesión, inicio con sesión
-    _portada/               portada pública (de la maqueta)
-    (publico)/              acceso, crear-cuenta, verificar-correo, recuperar
     (privado)/              grupo de rutas: no aparece en la URL
       layout.tsx            frontera de seguridad: exige sesión verificada
-      cabecera.tsx          pestañas, Ctrl K y menú de cuenta
-      inicio, registros, importar, evidencias, recordatorios,
-      trayectoria, copiar, guia, perfil
-      panel/page.tsx        redirige a /inicio
+      panel/page.tsx        recurso privado mínimo (marcador, Frontend lo reemplaza)
     api/auth/[...path]/
       route.ts              proxy HTTP de Managed Better Auth, init perezosa
-    api/evidencias/         subida (POST) y descarga (GET /{id})
-    api/registros/          exportar y plantilla en .xlsx
-  components/ui.tsx         piezas compartidas de interfaz
   features/
     auth/
       acciones.ts           8 Server Actions: ES el contrato con Frontend
@@ -379,17 +406,21 @@ src/
       analizar.ts           valida y agrupa errores por campo
     perfil/
       acciones.ts           2 Server Actions: contrato con Frontend
-      operaciones.ts        sesión y validación, dependencias inyectables
+      operaciones.ts        validación y conexión con los casos de uso
       casos-de-uso.ts       leer y guardar, por { db, usuarioId }
       validaciones.ts       esquema Zod
       limites.ts            longitudes máximas
-    registros/              catálogo de 26 tipos, checklist, estado, CRUD, importación
-    evidencias/             soportes en bytea, firma de bytes, cierre de recordatorios
-    recordatorios/          crear, posponer, completar, reabrir
-    excel/                  lector y escritor propios de .xlsx y .csv
-    comun/contexto.ts       dependencias y contexto { db, usuarioId }
+    publicaciones/
+      acciones.ts           6 Server Actions: contrato con Frontend
+      operaciones.ts        validación y conexión con los casos de uso
+      casos-de-uso.ts       CRUD y marca, filtrados siempre por propietario
+      checklist.ts          reglas versionadas y estados
+      validaciones.ts       esquema Zod por tipo
+      tipos.ts              tipos y longitudes máximas
+    comun/texto.ts          campos de texto compartidos
   server/
     solo-servidor.ts        guarda de módulo compatible con Node
+    operacion.ts            envoltura de operaciones privadas: sesión y errores
     env.ts                  validación de entorno, falla con el nombre
     auth/
       instancia.ts          createNeonAuth, singleton
@@ -401,9 +432,10 @@ src/
     db/
       connection.ts         fábricas sin estado, usables en scripts y pruebas
       client.ts             singleton de la aplicación
+      errores.ts            lectura de errores de PostgreSQL
       migrate.ts            ejecutor de migraciones
       neon-auth.ts          declaración de neon_auth.user (FUERA de schema/)
-      schema/               solo tablas de public: investigador, registro, evidencia, recordatorio
+      schema/               solo tablas de public: investigador, publicacion
     errors/index.ts         taxonomía y forma única de respuesta
 
 scripts/
@@ -411,7 +443,10 @@ scripts/
   preparar-neon-auth-local.ts  emula neon_auth.user en local
   verificar-auth.ts          ejercita los flujos reales contra Neon
 
-drizzle/migrations/          0000_perfil_investigador, 0001_trayectoria (pendiente en Neon)
+drizzle/migrations/          0000 perfil, 0001 publicacion, 0002 reportado_en,
+                             0003 campos de CvLAC, 0004 quita paginas y numero,
+                             0005 perfil ampliado y líneas de investigación,
+                             0006 detalle de productos, 0007 quita autores
 ```
 
 ### Comandos
@@ -491,30 +526,201 @@ reservado para uso futuro" antes de llegar al script.
 
 ---
 
-## 9. Lo que sigue
+## 9. Etapas 1.3 y 1.4, y lo que sigue
 
-1. Juan revisa y aprueba `drizzle/migrations/0001_trayectoria.sql`; se aplica en
-   Neon con `npm run db:migrate` y se comprueba con `npm run db:verify`.
-2. Recorrido completo con sesión real en Neon y dos cuentas.
-3. Vínculo de contribuciones con un proyecto propio (HU-06).
-4. Vista del grupo GrupLAC (HU-16): tabla y migración nuevas.
-5. Antes del piloto: desactivar `allow_localhost`, registrar `trusted_origins`,
-   crear rama de revisión en Neon.
+**1.3 Perfil.** Tabla `public.investigador`; contrato en
+[contratos-perfil.md](contratos-perfil.md). Migración `0000_perfil_investigador`
+aplicada en la rama `main` de Neon el 2026-12-01.
 
-### Etapa 1.3 (histórico)
+**1.4 Publicaciones.** Decisiones de Juan (2026-12-01): cinco tipos (artículo,
+libro, capítulo, ponencia e investigación), mínimo obligatorio al guardar y una
+sola tabla `publicacion` que apunta a `investigador(id)`. Contrato en
+[contratos-publicaciones.md](contratos-publicaciones.md). Crear una publicación
+asegura la fila de `investigador` en la misma transacción. Migración
+`0001_publicacion` aplicada en la rama `main` de Neon el 2026-12-07.
 
-Perfil en `public.investigador`: `titulo_profesional`, `area_investigacion`,
-`institucion` y `resumen`, todos opcionales. Contrato en
-[contratos-perfil.md](contratos-perfil.md). Aislamiento entre dos cuentas
-ficticias probado en `tests/integracion/perfil.test.ts`.
+**Ajuste a CvLAC real (2026-12-11).** Juan aportó capturas de los
+formularios de CvLAC; lo verificado está en
+[referencia-cvlac.md](referencia-cvlac.md). Decisión de Juan: el modelo que
+sigue es el de `main`; la rama `feature/trayecta` es referencia del Frontend y
+se adaptará después. Cambios: páginas inicial y final, tipo de artículo,
+disciplinas, medio de publicación del libro, el evento con fechas, rol e
+institución, y el informe de investigación ya no exige institución. El
+checklist distingue lo obligatorio en CvLAC de lo recomendado. Las migraciones
+0003 y 0004 se aplicaron en la rama `main` de Neon con la tabla vacía, antes de
+fusionar la rama `feature/publicaciones-cvlac`: hasta esa fusión, el código de
+`main` no funciona contra Neon.
 
-La migración `0000_perfil_investigador` se aplicó en la rama `main` de Neon el
-2026-12-01 y la lectura se comprobó allí. Para cerrarla falta ejercitar las
-operaciones con una sesión real.
+**Perfil ampliado (2026-12-11).** Con las capturas de datos generales: nombre en
+citaciones, áreas de conocimiento en orden, redes académicas e identificadores
+de autor (tabla `enlace_academico`, ORCID con dígito de control) y líneas de
+investigación (tabla `linea_investigacion`, CRUD propio). No se guarda la
+identificación personal de CvLAC.
 
-Las tablas de la trayectoria apuntan a `investigador(id)`. Como esa fila se crea
-al guardar el perfil, los casos de uso la crean (`asegurarInvestigador`) antes
-de insertar el primer registro o evidencia.
+**Detalle de productos (2026-12-11).** Con capturas de los pasos posteriores al
+guardado: `coautores` (lista que sustituye al texto `autores`),
+`palabrasClave`, `areasConocimiento` y `reconocimientos` por publicación, y la
+operación `listarPalabrasClave`. Checklist versión 3. Migraciones 0006 y 0007
+aplicadas en la rama `main` de Neon el 2026-12-11, con la tabla vacía; hasta
+fusionar `feature/productos-detalle-cvlac`, `main` no funciona contra Neon.
+
+**Pantallas de la Entrega 1 (2026-12-11).** Acceso, registro, verificación,
+recuperación, inicio, publicaciones y perfil sobre el backend de `main`, con el
+aspecto de la maqueta. Detalle en [pantallas-entrega1.md](pantallas-entrega1.md).
+
+**Recuperación de contraseña (2026-12-11).** Juan encontró que el código de
+recuperación fallaba: React reutilizaba el campo del correo como campo del código
+y el código terminaba en el campo de la contraseña, cuyo mínimo de 10 caracteres
+parecía un requisito del código. Ahora va en tres pasos con `key` por paso y la
+operación `comprobarCodigoRestablecimiento`. En la misma revisión: `src/proxy.ts`
+(ver 4.4) y `logging.serverFunctions: false` en `next.config.ts`, porque Next
+registraba en la terminal los argumentos de las acciones, contraseñas incluidas.
+Además, `iniciarSesion` toma la sesión de la respuesta del inicio
+(`sesionDeInicio`) en vez de releer las cookies, que dentro de una acción son las
+de la petición entrante: tras cambiar la contraseña mostraba «servicio no
+disponible» aunque ya había entrado. Juan probó el flujo completo y el
+aislamiento entre dos cuentas en pantalla.
+
+**Entrega 2 (desde 2026-12-11).** Decisiones de Juan: HU-06 sigue a CvLAC (un
+texto de aportes de hasta 4000 caracteres, no una lista clasificada); entran
+formación complementaria e idiomas, que no estaban en el backlog; las listas de
+CvLAC que no se han visto completas van como texto libre. Etapas: 2.1 formación,
+2.2 experiencia, 2.3 proyectos, 2.4 aportes e idiomas, 2.5 pantallas. El motor
+del checklist pasó a `features/comun/checklist.ts` y lo comparten todas las
+categorías. Contratos en [contratos-entrega2.md](contratos-entrega2.md).
+
+**2.1 Formación:** tabla `formacion` (migración `0008_formacion`, aplicada en la
+rama `main` de Neon el 2026-12-11).
+
+**2.2 Experiencia profesional:** tabla `experiencia` (migración
+`0009_experiencia`, aplicada en la rama `main` de Neon el 2026-12-11). Una experiencia actual no admite fecha
+de finalización, ni en la validación ni en la base.
+
+**2.3 Proyectos:** tabla `proyecto` con la institución principal (migración
+`0010_proyecto`, aplicada en la rama `main` de Neon el 2026-12-11). El fin previsto puede ser futuro; el valor
+es `bigint` en pesos.
+
+**2.4 Aportes e idiomas:** columna `investigador.aportes` y tabla `idioma`
+(migración `0011_aportes_idiomas`, aplicada en la rama `main` de Neon el 2026-12-11). La unicidad de un
+idioma usa una clave que calcula la aplicación (sin mayúsculas ni tildes), no
+`lower()` de PostgreSQL, que depende de la configuración regional de la base.
+
+**2.5 Pantallas:** pestaña Trayectoria con resumen y una sección por categoría,
+aportes en Mi perfil y un panel de trayectoria en Inicio. El formulario, la lista
+y los campos se comparten desde `src/components/registros/`. Probadas con sesión
+real el 2026-12-15 y a 375 px; detalle en
+[pantallas-entrega2.md](pantallas-entrega2.md). Sin migraciones.
+
+**Entrega 4, piloto (desde 2026-12-16).** Decisiones de Juan: la app se publica
+en Vercel, el correo de verificación sale por el SMTP de Brevo y se empieza por
+aislamiento y cuotas. Siguen despliegue, respaldos y SMTP. Contratos en
+[contratos-entrega4.md](contratos-entrega4.md).
+
+**4.1 Aislamiento y cuotas:** un inventario automático recorre todas las
+operaciones y acciones del servidor y comprueba que ninguna se salte la sesión
+ni el límite. Límite de 60 escrituras por minuto y cuenta, contado en la tabla
+`limite_escritura` (migración `0015_limite_escritura`, aplicada en la rama `main`
+de Neon el 2026-12-16 y probada allí con una escritura real), y cupos por cuenta
+al crear. Comprobado rompiendo el código a propósito
+en 14 puntos: las pruebas fallan en todos.
+
+**4.2 Despliegue:** proyecto `asesor-cvlac` en Vercel, conectado al repositorio
+el 2026-12-16; producción en `https://asesor-cvlac.vercel.app`. Variables no
+secretas cargadas; las credenciales las cargó Juan. Origen registrado en Neon
+Auth y `APP_URL` en GitHub. Probado con sesión real en producción el
+2026-12-16; detalle en [operacion.md](operacion.md#despliegue-en-vercel).
+
+**4.3 Respaldos:** decisión de Juan: copias cifradas a diario en GitHub Actions
+y, cuando quiera, en su equipo (`npm run respaldo`), además de la restauración a
+un momento de Neon (6 horas) y su instantánea manual antes de cada migración.
+Restauración probada contra Neon en una rama temporal el 2026-12-16 y primer
+respaldo diario de GitHub Actions en verde; ver
+[operacion.md](operacion.md#respaldos-y-recuperación).
+
+**4.4 Correo de identidad:** los códigos de verificación y de recuperación salen
+por el SMTP de Brevo desde el 2026-12-16, con el nombre «Trayecta»; correo de
+prueba recibido en la bandeja de entrada. Pendiente: remitente institucional en lugar de la dirección
+personal de Gmail ([operacion.md](operacion.md#correo-de-verificación)).
+
+**4.5 CORS del bucket:** el bucket `evidencias` admitía subidas desde cualquier
+origen. Desde el 2026-12-16 la regla de la rama `main` admite solo producción y
+`http://localhost:3000`, solo `PUT` y solo `content-type`; la rama `revision`
+la hereda. `npm run evidencias:cors` la muestra, la cambia y la comprueba como
+lo haría un navegador. Probado con un navegador en local y en producción;
+detalle en [operacion.md](operacion.md#almacenamiento-de-evidencias).
+
+**4.6 Datos personales:** decisiones de Juan: responsable el equipo del
+proyecto, autorización con casilla al registrarse más una pantalla para quien
+no la tenga, y copia de los datos y borrado de la cuenta desde la app. Tabla
+`autorizacion_datos` (migración `0016_autorizacion_datos`), política en
+`/privacidad` y «Mi cuenta y datos». Probado en la rama `revision` con una
+cuenta de prueba; detalle en [operacion.md](operacion.md#datos-personales-ley-1581).
+Migración aplicada en la rama `main` de Neon el 2026-12-17, con instantánea
+previa, y publicada en producción ese día.
+
+**4.7 Guía del piloto:** participantes, tareas cronometradas, cuestionario,
+registro de fallos y criterios para decidir si se amplía el alcance, en
+[guia-piloto.md](guia-piloto.md). El 2026-12-17 se borraron de producción las tres
+cuentas de prueba de la Entrega 1: solo queda la de Juan.
+
+**Entrega 3 (desde 2026-12-15).** Decisiones de Juan: las evidencias pertenecen
+a un registro y son PDF, JPG o PNG de hasta 5 MB; los recordatorios llevan
+título, fecha, nota y un registro opcional, con aviso por correo. En la rama
+`main` de Neon el almacenamiento de objetos está disponible y sin buckets.
+Etapas: 3.1 recordatorios, 3.2 evidencias, 3.3 aviso por correo, 3.4
+pantallas. Contratos en
+[contratos-entrega3.md](contratos-entrega3.md).
+
+**3.1 Recordatorios:** tabla `recordatorio` (migración `0012_recordatorio`,
+aplicada en la rama `main` de Neon el 2026-12-15). El registro ligado es una columna por categoría con clave
+foránea `on delete set null`, y una restricción impide llenar más de una; que
+sea del mismo propietario lo comprueba la aplicación, y la lectura solo une
+registros del mismo propietario.
+
+**3.2 Evidencias:** tabla `evidencia` (migración `0013_evidencia`, aplicada
+en la rama `main` de Neon el 2026-12-15) y bucket privado `evidencias`, creado
+ese día en la misma rama. El navegador sube directo al
+almacenamiento con una URL firmada para ese tamaño y ese tipo; al confirmar, el
+servidor compara tamaño, tipo y primeros bytes. La firma SigV4 está escrita en
+`src/server/almacen/firma.ts`, sin el SDK de AWS, y se prueba con el ejemplo
+publicado por AWS. Operación en [operacion.md](operacion.md).
+`npm run evidencias:verificar` contra Neon el 2026-12-15: la subida firmada
+funciona, una subida con otro tamaño y una firma alterada se rechazan (403), y
+consultar, leer el inicio, listar, descargar con nombre y borrar funcionan. El
+bucket quedó vacío.
+
+**3.3 Aviso por correo:** decisiones de Juan: Brevo, antelación por
+recordatorio (el mismo día, 1, 3 o 7 días antes) y envío diario desde GitHub
+Actions. Columnas `aviso_dias` y `avisado_en` en `recordatorio` (migración
+`0014_aviso_recordatorio`, aplicada en la rama `main` de Neon el 2026-12-16;
+`npm run recordatorios:avisar -- --simular` contra Neon respondió sin errores). Envío en
+`features/recordatorios/avisos.ts`, correo por la API de Brevo con `fetch`, sin
+dependencias. Juan creó la cuenta de Brevo y configuró los secretos de GitHub
+el 2026-12-16 ([operacion.md](operacion.md)).
+
+**3.4 Pantallas:** pestañas Evidencias y Recordatorios, panel de evidencias y
+recordatorios bajo el formulario de cada registro y «Próximos plazos» en Inicio.
+El navegador sube directo al bucket con la URL firmada. Probadas con sesión real
+el 2026-12-16 y a 375 px; detalle en
+[pantallas-entrega3.md](pantallas-entrega3.md). Sin migraciones.
+
+**Entrega 1 cerrada (2026-12-11).** Backend, pantallas y pruebas en `main`. Juan
+probó con sesión real el registro, la verificación, la recuperación, las
+publicaciones con su checklist y la marca de reportado, y el aislamiento entre
+dos cuentas en pantalla.
+
+**1.5 Checklist.** Estados pendiente, preparado y reportado, calculados al leer
+con reglas de `src/features/publicaciones/checklist.ts`. Marca manual
+`reportado_en` en la migración `0002_publicacion_reportada`, aplicada en la rama
+`main` de Neon el 2026-12-07. Las reglas son una primera versión: conviene contrastarlas con los
+formularios de CvLAC.
+
+**1.6 Seguridad.** Controles y pruebas en [seguridad.md](seguridad.md). La CI
+ejecuta las pruebas de integración contra `postgres:17`. Los errores inesperados
+se registran sin los valores que escribió la persona.
+
+**Para cerrar la Entrega 1:** ejecutar la CI en un PR, probar con
+sesión real y que el Frontend haga el recorrido de dos cuentas en pantalla.
 
 ### Antes de cerrar la Entrega 1
 
@@ -522,8 +728,9 @@ de insertar el primer registro o evidencia.
   solo lo suyo, A no puede modificar registros de B, B no puede borrar los de A,
   y las operaciones sin sesión se rechazan. El puerto de sesión existe
   precisamente para que esto sea ejecutable.
-- Desactivar `allow_localhost` y registrar `trusted_origins` antes del piloto.
-- Considerar SMTP propio, para enlaces de verificación y mejor entregabilidad.
+- `trusted_origins` registrado y `allow_localhost` desactivado en `main`
+  (2026-12-16). El entorno local usa la rama `revision`.
+- SMTP propio: hecho en la 4.4 (Brevo). Falta un remitente institucional.
 
 ---
 
@@ -531,12 +738,118 @@ de insertar el primer registro o evidencia.
 
 | Asunto | Detalle |
 |---|---|
-| Salida del restablecimiento | Nunca se vio en terminal. La evidencia en base de datos sugiere que funcionó |
 | `npm audit` | 4 avisos `moderate` en `esbuild`, transitivo de `drizzle-kit`, solo desarrollo. El arreglo automático baja drizzle-kit a 0.18.1, incompatible. Aceptado y documentado |
-| Middleware | Omitido a propósito. Reconsiderar cuando el Frontend tenga su mapa de rutas |
-| Rama de revisión en Neon | Crear antes del piloto, con su propia `NEON_AUTH_BASE_URL` |
+| Proxy de sesión | `src/proxy.ts` renueva la cookie. Si se añade una ruta pública, hay que listarla allí o redirigirá a `/acceso` |
+| Rama de revisión en Neon | Creada el 2026-12-16 (`revision`). Su identidad acepta `localhost`; la de `main` ya no |
 | Plugin de organizaciones | Activo por defecto en Neon, fuera de alcance. Sin efecto por ahora |
-| Migración `0001_trayectoria` | Escrita y probada en local. No aplicada en Neon hasta su aprobación |
-| Ruleset de GitHub | Una rama publicada no acepta más pushes; cada cambio posterior necesita rama y PR nuevos |
-| Pruebas de interfaz | Los recorridos de pantalla son manuales |
 | Tabla de errores | Vive de evidencia observada. Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo detecta |
+
+**Entrega 5, ampliación a todo CvLAC (desde 2026-12-18).** Decisiones de Juan:
+incorporar todas las categorías de CvLAC que faltan, incluido el evento
+científico como en CvLAC (el evento con sus productos dentro); modelarlas con un
+catálogo genérico (una tabla de productos y un catálogo en código con los campos
+de cada tipo) y seguir el orden de uso en la universidad: 1) motor del catálogo
+y evento científico; 2) resto de bibliográfica; 3) formación y evaluación; 4)
+circulación y divulgación; 5) técnica; 6) apropiación social; 7)
+investigación-creación y reconocimientos.
+
+**5.0 Referencia:** 66 formularios más documentados en
+[referencia-cvlac.md](referencia-cvlac.md) a partir de las capturas del
+2026-12-10, copiando solo su estructura. Faltan las opciones de casi todas las
+listas y los subformularios que CvLAC abre al guardar (entre ellos, los productos
+del evento): quedan en «Lo que las capturas no muestran».
+
+**5.1 Catálogo y evento:** tabla `producto` (migración `0017_producto_catalogo`,
+aplicada en `revision` y en `main` el 2026-12-18) y catálogo en código con el
+evento científico y sus tres productos; el evento deja de ser publicación.
+Pestaña Producción con lista por familia, formulario y checklist generados del
+catálogo, productos dentro del evento, evidencias y recordatorios ligados. 681
+pruebas en verde y 11 de 11 mutaciones detectadas. Contratos en
+[contratos-entrega5.md](contratos-entrega5.md).
+
+**5.2 Resto de bibliográfica:** once tipos más en el catálogo, sin migración:
+boletín, libro de creación, libro de divulgación, libro de formación, manual o
+guía, otra publicación divulgativa, otro artículo, otro capítulo, traducción,
+nota científica y traducción filológica. Artículo, capítulo, libro e informe de
+investigación siguen en Publicaciones; «Otro libro publicado» no se incluye
+porque CvLAC ya no deja crearlo. 687 pruebas en verde y 11 de 11 mutaciones
+detectadas.
+
+**5.3 Formación y evaluación (2026-12-20):** seis tipos más en el catálogo, sin
+migración: trabajo dirigido o tutoría, curso de corta duración dictado y
+asesoría al programa Ondas; jurado de trabajo de grado o tesis, par evaluador y
+participación en comité de evaluación. Los campos de año y mes también pueden
+exigir que el fin no vaya antes del inicio. «Par evaluador MinCiencias» no es un
+producto: depende de las áreas de actuación. 703 pruebas en verde y 14 de 14
+mutaciones detectadas.
+
+**5.4 Circulación y divulgación (2026-12-20):** doce tipos más en el catálogo,
+sin migración. Circulación: consultoría científico-tecnológica, documento de
+trabajo o policy brief, edición, informe técnico, nueva secuencia genética y red
+de conocimiento especializado; el evento científico sigue primero. Divulgación
+pública: desarrollo web, contenido digital audiovisual, de recursos gráficos y
+sonoro, estrategia o contenido transmedia y publicación editorial no
+especializada, con sus textos largos obligatorios y la certificación de alianza
+como soporte. La lista de Producción muestra hasta cuatro faltantes por
+producto. 708 pruebas en verde y 18 de 18 mutaciones detectadas.
+
+**5.5 Producción técnica (2026-12-20):** veinte tipos más en el catálogo, sin
+migración: carta o mapa, concepto técnico, diseño industrial, empresa de base
+tecnológica, circuito integrado, dos innovaciones, nueva raza, población
+mejorada, variedad vegetal, nuevo registro científico, planta piloto, producto
+nutracéutico, otro producto tecnológico, prototipo, norma, protocolo de
+vigilancia, reglamento técnico, signo distintivo y software. El motor admite
+campos condicionales: la información del registro de diseño industrial,
+circuito integrado y software solo aparece, se pide y se guarda con «El producto
+tiene: Registro». 714 pruebas en verde y 19 de 19 mutaciones detectadas.
+
+**5.6 Apropiación social (2026-12-20):** los cuatro procesos PASC en el
+catálogo, sin migración: cadenas productivas, asuntos de interés social
+(semilleros), insumos de política pública y trabajo con un centro de ciencia.
+Comparten fecha, medio de verificación, licencia, las 35 casillas de tipo de
+formato, proyecto y textos largos obligatorios, y cada uno adjunta su
+certificación. El botón de guardar ya no desborda el ancho del móvil con nombres
+de tipo largos. 718 pruebas en verde y 13 de 13 mutaciones detectadas.
+
+**5.7 Creación y otros datos (2026-12-20):** cierra el catálogo de la Entrega
+5, sin migración. Investigación + creación: empresa creativa y cultural, evento
+artístico, obra o producto, registro de acuerdo de licencia y taller,
+residencia o laboratorio de creación. Además, demás trabajos (producción
+técnica), estancia posdoctoral y reconocimiento o premio, en «Otros datos y
+reconocimientos». El catálogo queda con 62 tipos sueltos y los tres productos
+del evento. 723 pruebas en verde y 17 de 17 mutaciones detectadas.
+
+Lo que sigue en la Entrega 5 depende de capturas nuevas con una cuenta de
+prueba: las opciones de las listas que hoy son texto libre y los subformularios
+que CvLAC abre tras guardar (ver «Lo que las capturas no muestran» en
+[referencia-cvlac.md](referencia-cvlac.md#lo-que-las-capturas-no-muestran)).
+
+**Columnas del evento (2026-12-21):** con autorización de Juan, la migración
+`0018_quitar_columnas_evento` quita de `publicacion` las ocho columnas que usaba
+el evento antes de la Entrega 5 (`evento`, `modalidad`, `tipo_evento`, `ambito`,
+`fecha_inicio`, `fecha_fin`, `roles`, `institucion`) y la restricción
+`publicacion_fechas_validas`. Antes de generarla se comprobó que ninguna fila de
+`main` ni de `revision` tenía datos en ellas. Aplicada en `revision` y, después
+del despliegue del PR, en `main` el 2026-12-21 (ver [operacion.md](operacion.md)).
+Producción siguió sin errores.
+
+**Bot de carga, desarrollos web (2026-12-20):** la ficha del desarrollo web
+también descarga para el bot: una entrada de `desarrollos_web/datos.json` y lo
+que va en `config.json` de la cuenta. Autores y rutas de los PDF quedan siempre
+pendientes; los códigos que no se conocen no se inventan. La acción pasa a
+llamarse `descargarParaBot`. 728 pruebas en verde y 13 de 13 mutaciones
+detectadas. Detalle en [bot-cvlac.md](bot-cvlac.md#desarrollos-web-2026-12-20).
+
+**Bot de carga (2026-12-20):** Juan entregó `cvlac_bot`, scripts de Playwright
+que llenan CvLAC desde un Chrome del equipo de la persona, que inicia sesión
+ella misma. Decisión de Juan: Trayecta no entra a CvLAC; la ficha del evento
+científico descarga el JSON que lee el bot y señala lo que falta traducir a
+códigos de CvLAC. Con los códigos del bot, tipo de evento, participación de la
+institución y subtipo de presentación pasan a listas cerradas, y los
+coautores pasan al evento como integrantes. Sin migración. Detalle en
+[bot-cvlac.md](bot-cvlac.md).
+
+**Calendario (2026-12-18):** decisión de Juan: vista de mes de los recordatorios
+en la app y botón «Añadir a mi calendario» (`.ics` o Google Calendar), sin
+suscripción iCal. Sin migraciones; detalle en
+[pantallas-entrega3.md](pantallas-entrega3.md#calendario-y-añadir-a-mi-calendario-2026-12-18).

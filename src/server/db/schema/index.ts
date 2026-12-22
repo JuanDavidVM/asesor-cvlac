@@ -18,9 +18,27 @@ import "@/server/solo-servidor";
  *
  * Tablas de dominio por etapa:
  *  - Etapa 1.3: investigador (perfil; su id es el id del usuario de auth)
- *  - Trayectoria: registro (publicaciones, productos y perfil CvLAC en un
- *    catálogo de tipos), evidencia y recordatorio
+ *  - Etapa 1.4: publicaciones e investigaciones
+ *  - Entrega 2: formación, proyectos, contribuciones y experiencia
+ *  - Entrega 3: recordatorios y evidencias
+ *  - Entrega 4: límite de escrituras por cuenta y autorizaciones de tratamiento de datos
+ *  - Entrega 5: productos del catálogo genérico
+ *  - Portada: destacado (fotos y artículos que publica un administrador; es público)
+ *  - Administradores: administrador (el primero, desde la base; los demás, desde la app)
+ *  - Grupos: grupo (lo público de GrupLAC, sin nombres de personas)
  */
 
 export * from "./investigador";
-export * from "./trayectoria";
+export * from "./publicacion";
+export * from "./producto";
+export * from "./formacion";
+export * from "./experiencia";
+export * from "./proyecto";
+export * from "./idioma";
+export * from "./recordatorio";
+export * from "./evidencia";
+export * from "./limite-escritura";
+export * from "./autorizacion";
+export * from "./administrador";
+export * from "./destacado";
+export * from "./grupo";

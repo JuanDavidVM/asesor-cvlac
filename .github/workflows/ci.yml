@@ -15,6 +15,26 @@ jobs:
     name: Tipos, pruebas y build
     runs-on: ubuntu-latest
 
+    # PostgreSQL desechable para las pruebas de integración y de aislamiento
+    # entre cuentas. Mismo mayor que Neon. Sin datos ni credenciales reales.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: asesor_cvlac_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d asesor_cvlac_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/asesor_cvlac_test
+
     steps:
       - uses: actions/checkout@v4
 
@@ -29,9 +49,12 @@ jobs:
       - name: Comprobar tipos
         run: npm run typecheck
 
+      - name: Emular neon_auth en la base de pruebas
+        run: npm run db:auth-local -- --test
+
       - name: Pruebas
-        # Sin TEST_DATABASE_URL, las pruebas de integración se omiten.
-        # Las pruebas de unidad no necesitan base de datos ni credenciales.
+        # Las de integración aplican las migraciones a la base de pruebas y
+        # comprueban el aislamiento entre dos cuentas ficticias.
         run: npm test
 
       - name: Build de producción

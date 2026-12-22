@@ -1,42 +1,59 @@
 "use server";
 
-import type { Dependencias } from "@/features/comun/contexto";
-import type { RecordatorioVista } from "@/features/recordatorios/casos-de-uso";
+import type { Recordatorio } from "@/features/recordatorios/casos-de-uso";
 import {
+  ejecutarActualizarRecordatorio,
+  ejecutarBorrarRecordatorio,
   ejecutarCompletarRecordatorio,
+  ejecutarConsultarRecordatorio,
   ejecutarCrearRecordatorio,
-  ejecutarEditarRecordatorio,
-  ejecutarEliminarRecordatorio,
   ejecutarListarRecordatorios,
-  ejecutarPosponerRecordatorio,
-  ejecutarReabrirRecordatorio,
 } from "@/features/recordatorios/operaciones";
+import type { ResumenRecordatorios } from "@/features/recordatorios/tipos";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import { obtenerDb } from "@/server/db/client";
 import type { Respuesta } from "@/server/errors";
+import { refrescando } from "@/server/refrescar";
+import type { Dependencias } from "@/server/operacion";
 
-/** Operaciones de recordatorios. Contrato con el Frontend. */
-const d: Dependencias = { fuente: fuenteDeSesionNeon, obtenerDb };
-type R = Promise<Respuesta<{ recordatorio: RecordatorioVista }>>;
+/**
+ * Recordatorios (HU-09). Este archivo ES el contrato con el Frontend. El `id` y
+ * el registro ligado llegan del navegador y no dan acceso por sí mismos: cada
+ * consulta filtra por el propietario de la sesión.
+ */
+const dependencias: Dependencias = { fuente: fuenteDeSesionNeon, obtenerDb };
 
-export async function listarRecordatorios(): Promise<Respuesta<{ recordatorios: RecordatorioVista[] }>> {
-  return ejecutarListarRecordatorios(d);
+/** Sin filtro, todos; con `{ registroTipo, registroId }`, los ligados a ese registro. */
+export async function listarRecordatorios(
+  filtro?: unknown,
+): Promise<Respuesta<{ recordatorios: Recordatorio[]; resumen: ResumenRecordatorios }>> {
+  return ejecutarListarRecordatorios(dependencias, filtro);
 }
-export async function crearRecordatorio(entrada: unknown): R {
-  return ejecutarCrearRecordatorio(d, entrada);
+
+export async function consultarRecordatorio(id: string): Promise<Respuesta<{ recordatorio: Recordatorio }>> {
+  return ejecutarConsultarRecordatorio(dependencias, id);
 }
-export async function editarRecordatorio(entrada: unknown): R {
-  return ejecutarEditarRecordatorio(d, entrada);
+
+export async function crearRecordatorio(entrada: unknown): Promise<Respuesta<{ recordatorio: Recordatorio }>> {
+  return refrescando(ejecutarCrearRecordatorio(dependencias, entrada));
 }
-export async function posponerRecordatorio(entrada: unknown): R {
-  return ejecutarPosponerRecordatorio(d, entrada);
+
+/** Reemplaza el recordatorio completo; la marca de completado se conserva. */
+export async function actualizarRecordatorio(
+  id: string,
+  entrada: unknown,
+): Promise<Respuesta<{ recordatorio: Recordatorio }>> {
+  return refrescando(ejecutarActualizarRecordatorio(dependencias, id, entrada));
 }
-export async function completarRecordatorio(entrada: unknown): R {
-  return ejecutarCompletarRecordatorio(d, entrada);
+
+/** `entrada` es `{ completado: boolean }` o un `FormData` con `completado` en "true" o "false". */
+export async function completarRecordatorio(
+  id: string,
+  entrada: unknown,
+): Promise<Respuesta<{ recordatorio: Recordatorio }>> {
+  return refrescando(ejecutarCompletarRecordatorio(dependencias, id, entrada));
 }
-export async function reabrirRecordatorio(entrada: unknown): R {
-  return ejecutarReabrirRecordatorio(d, entrada);
-}
-export async function eliminarRecordatorio(entrada: unknown): Promise<Respuesta<{ eliminado: true }>> {
-  return ejecutarEliminarRecordatorio(d, entrada);
+
+export async function borrarRecordatorio(id: string): Promise<Respuesta<{ borrado: true }>> {
+  return refrescando(ejecutarBorrarRecordatorio(dependencias, id));
 }

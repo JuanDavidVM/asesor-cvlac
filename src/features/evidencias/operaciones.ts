@@ -3,75 +3,92 @@ import "@/server/solo-servidor";
 import { z } from "zod";
 
 import { analizar } from "@/features/auth/analizar";
-import { conSesion, type Dependencias } from "@/features/comun/contexto";
+import { TIPOS_REGISTRO } from "@/features/comun/registros";
 import {
-  eliminarEvidencia,
+  EVIDENCIA_NO_EXISTE,
+  borrarEvidencia,
+  confirmarSubida,
   leerArchivo,
+  leerEvidencia,
   listarEvidencias,
-  subirEvidencia,
-  vincularEvidencia,
-  type EvidenciaVista,
+  moverEvidencia,
+  prepararSubida,
+  urlDescarga,
 } from "@/features/evidencias/casos-de-uso";
-import { ErrorValidacion, type Respuesta } from "@/server/errors";
+import { esquemaSubida } from "@/features/evidencias/validaciones";
+import type { Almacen } from "@/server/almacen/almacen";
+import { analizarIdRecurso, escrituraPrivada, operacionPrivada, type Dependencias } from "@/server/operacion";
 
-type R<T> = Promise<Respuesta<T>>;
+/** Además de sesión y base, el almacenamiento de archivos. */
+export interface DependenciasEvidencias extends Dependencias {
+  obtenerAlmacen: () => Almacen;
+}
 
-const esquemaId = z.object({ id: z.uuid("La evidencia no es válida.") });
-const esquemaVincular = z.object({
-  id: z.uuid("La evidencia no es válida."),
-  registroId: z.uuid("El registro no es válido.").nullable(),
-});
-const esquemaSubida = z.object({
-  clase: z.string().max(32).optional(),
-  registroId: z
-    .union([z.uuid("El registro no es válido."), z.literal("")])
-    .optional()
-    .transform((v) => v || null),
-});
+const analizarId = (id: unknown) => analizarIdRecurso(id, EVIDENCIA_NO_EXISTE);
 
-export const ejecutarListarEvidencias = (d: Dependencias): R<{ evidencias: EvidenciaVista[] }> =>
-  conSesion(d, async (ctx) => ({ evidencias: await listarEvidencias(ctx) }));
+const MENSAJE_FILTRO = "El filtro lleva el tipo y el id de un registro.";
+const esquemaFiltro = z
+  .object(
+    { registroTipo: z.enum(TIPOS_REGISTRO, MENSAJE_FILTRO).optional(), registroId: z.uuid(MENSAJE_FILTRO).optional() },
+    MENSAJE_FILTRO,
+  )
+  .refine((f) => !f.registroTipo === !f.registroId, MENSAJE_FILTRO);
 
-/**
- * Subida desde un `FormData` con `archivo`, y opcionalmente `registroId` y
- * `clase`. Se recibe por un Route Handler, no por una Server Action, porque las
- * acciones limitan el cuerpo a 1 MB.
- */
-export const ejecutarSubirEvidencia = (
-  d: Dependencias,
-  formulario: FormData,
-): R<{ evidencia: EvidenciaVista; recordatoriosCerrados: number }> =>
-  conSesion(d, async (ctx) => {
-    const archivo = formulario.get("archivo");
-    if (!(archivo instanceof Blob) || typeof (archivo as File).name !== "string") {
-      throw new ErrorValidacion("Elige un archivo.", { archivo: ["Elige un archivo."] });
-    }
-    const otros = analizar(esquemaSubida, {
-      clase: formulario.get("clase") ?? undefined,
-      registroId: formulario.get("registroId") ?? undefined,
-    });
-    return subirEvidencia(ctx, {
-      nombre: (archivo as File).name,
-      contenido: new Uint8Array(await archivo.arrayBuffer()),
-      clase: otros.clase,
-      registroId: otros.registroId,
+export const ejecutarListarEvidencias = (dependencias: DependenciasEvidencias, filtro: unknown = {}) =>
+  operacionPrivada(dependencias, () => {
+    const filtroValido = analizar(esquemaFiltro, filtro ?? {});
+    return (contexto) => listarEvidencias(contexto, filtroValido);
+  });
+
+export const ejecutarConsultarEvidencia = (dependencias: DependenciasEvidencias, id: unknown) =>
+  operacionPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return async (contexto) => ({ evidencia: await leerEvidencia(contexto, idValido) });
+  });
+
+export const ejecutarPrepararSubida = (dependencias: DependenciasEvidencias, entrada: unknown) =>
+  escrituraPrivada(dependencias, () => {
+    const datos = analizar(esquemaSubida, entrada);
+    return (contexto) => prepararSubida(contexto, dependencias.obtenerAlmacen(), datos);
+  });
+
+export const ejecutarConfirmarSubida = (dependencias: DependenciasEvidencias, id: unknown) =>
+  escrituraPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return async (contexto) => ({
+      evidencia: await confirmarSubida(contexto, dependencias.obtenerAlmacen(), idValido),
     });
   });
 
-export const ejecutarVincularEvidencia = (
-  d: Dependencias,
-  entrada: unknown,
-): R<{ evidencia: EvidenciaVista; recordatoriosCerrados: number }> =>
-  conSesion(d, (ctx) => {
-    const { id, registroId } = analizar(esquemaVincular, entrada);
-    return vincularEvidencia(ctx, id, registroId);
+export const ejecutarDescargarEvidencia = (dependencias: DependenciasEvidencias, id: unknown) =>
+  operacionPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return async (contexto) => ({ url: await urlDescarga(contexto, dependencias.obtenerAlmacen(), idValido) });
   });
 
-export const ejecutarEliminarEvidencia = (d: Dependencias, entrada: unknown): R<{ eliminada: true }> =>
-  conSesion(d, (ctx) => eliminarEvidencia(ctx, analizar(esquemaId, entrada).id));
+const esquemaDestino = z.object(
+  { registroTipo: z.enum(TIPOS_REGISTRO, "Elige el registro de la lista."), registroId: z.uuid("Elige el registro de la lista.") },
+  "Elige el registro de la lista.",
+);
 
-export const ejecutarLeerArchivo = (
-  d: Dependencias,
-  entrada: unknown,
-): R<{ nombre: string; tipoMime: string; contenido: Buffer }> =>
-  conSesion(d, (ctx) => leerArchivo(ctx, analizar(esquemaId, entrada).id));
+export const ejecutarMoverEvidencia = (dependencias: DependenciasEvidencias, id: unknown, entrada: unknown) =>
+  escrituraPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    const destino = analizar(esquemaDestino, entrada);
+    return async (contexto) => ({ evidencia: await moverEvidencia(contexto, idValido, destino) });
+  });
+
+export const ejecutarDescargarArchivo = (dependencias: DependenciasEvidencias, id: unknown) =>
+  operacionPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return (contexto) => leerArchivo(contexto, dependencias.obtenerAlmacen(), idValido);
+  });
+
+export const ejecutarBorrarEvidencia = (dependencias: DependenciasEvidencias, id: unknown) =>
+  escrituraPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return async (contexto) => {
+      await borrarEvidencia(contexto, dependencias.obtenerAlmacen(), idValido);
+      return { borrada: true as const };
+    };
+  });

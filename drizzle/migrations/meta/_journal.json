@@ -12,8 +12,155 @@
     {
       "idx": 1,
       "version": "7",
-      "when": 1796231586759,
-      "tag": "0001_trayectoria",
+      "when": 1796168697603,
+      "tag": "0001_publicacion",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796653954742,
+      "tag": "0002_publicacion_reportada",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797009857406,
+      "tag": "0003_publicacion_campos_cvlac",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797009863954,
+      "tag": "0004_publicacion_quitar_campos",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797010773519,
+      "tag": "0005_perfil_cvlac",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797013670077,
+      "tag": "0006_publicacion_detalle_cvlac",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797013673244,
+      "tag": "0007_publicacion_quitar_autores",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797030057731,
+      "tag": "0008_formacion",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797037797240,
+      "tag": "0009_experiencia",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797038803833,
+      "tag": "0010_proyecto",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797039740306,
+      "tag": "0011_aportes_idiomas",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797387414548,
+      "tag": "0012_recordatorio",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797390306855,
+      "tag": "0013_evidencia",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797395588409,
+      "tag": "0014_aviso_recordatorio",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797449361197,
+      "tag": "0015_limite_escritura",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797482696984,
+      "tag": "0016_autorizacion_datos",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797632744898,
+      "tag": "0017_producto_catalogo",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797829554214,
+      "tag": "0018_quitar_columnas_evento",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797967654541,
+      "tag": "0019_portada_y_marcas",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797970698210,
+      "tag": "0020_grupo_y_seguimiento",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797971606060,
+      "tag": "0021_grupos_y_semilleros",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797972687167,
+      "tag": "0022_administradores",
       "breakpoints": true
     }
   ]

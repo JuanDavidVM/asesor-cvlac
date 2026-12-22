@@ -36,6 +36,8 @@ export const usuarioAuth = neonAuth.table("user", {
   correo: text("email").notNull(),
   correoVerificado: boolean("emailVerified").notNull(),
   imagen: text("image"),
+  /** Lo asigna Neon Auth. La app solo lo lee: ver `src/server/auth/rol.ts`. */
+  rol: text("role"),
   creadoEn: timestamp("createdAt", { withTimezone: true }).notNull(),
   actualizadoEn: timestamp("updatedAt", { withTimezone: true }).notNull(),
 });

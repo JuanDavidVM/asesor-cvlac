@@ -128,6 +128,15 @@ textarea {
   font-size: 13px;
 }
 
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
 /* ---------- Botones ---------- */
 
 .btn {
@@ -458,3 +467,10 @@ table.tabla {
 .desplazable {
   overflow-x: auto;
 }
+
+/* Autorización de datos: en crear cuenta y en la pantalla de autorización. */
+.casilla-datos label { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.casilla-datos input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--azul); }
+.casilla-datos .error-campo { margin: 6px 0 0 32px; }
+.autorizacion-borrar { margin-top: 20px; font-size: 14px; }
+.autorizacion-borrar summary { min-height: 44px; display: flex; align-items: center; color: var(--rojo); cursor: pointer; }

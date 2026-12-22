@@ -1,175 +1,195 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useState } from "react";
 
-import { Aviso } from "@/components/ui";
-import { faltantes, problemaDeFormato, tipoPorClave } from "@/features/registros/catalogo";
+import { Icono } from "@/components/iconos";
+import { camposVigentes, enLista, problemaDeFormato, tipoPorClave, type CampoCatalogo } from "@/features/registros/catalogo";
 
-export interface ResultadoGuardar {
-  ok: boolean;
-  mensaje?: string;
-  errores?: Record<string, string[]>;
+/** `campos.doi` → `doi`, como llegan los errores del servidor. */
+export function erroresPorCampo(errores: Record<string, string[]>): Record<string, string[]> {
+  return Object.fromEntries(Object.entries(errores).map(([k, v]) => [k.replace(/^campos\./, ""), v]));
 }
 
-/**
- * Formulario de un registro, igual para crear y para editar. Pinta los campos
- * del catálogo del tipo y, al lado, lo que CvLAC pide y aún falta.
- */
-export function FormularioRegistro({
+export function irAlCampo(tipo: string, clave: string) {
+  const el = document.getElementById(`f-${tipo}-${clave}`);
+  const grupo = el?.closest("details");
+  if (grupo) grupo.open = true;
+  el?.scrollIntoView({ block: "center" });
+  el?.focus({ preventScroll: true });
+}
+
+/** Los campos de un tipo. Lo que CvLAC pide va a la vista; lo opcional, en un grupo que se abre. */
+export function CamposRegistro({
   tipo,
-  inicial = {},
-  evidencias = 0,
-  textoGuardar,
-  onGuardar,
-  onCancelar,
-  lateral,
+  valores,
+  onCambio,
+  errores,
+  marcarFaltantes = false,
+  extras = false,
+  solo,
   enfocar,
+  editando = false,
+  sugerencias,
 }: {
   tipo: string;
-  inicial?: Record<string, string>;
-  evidencias?: number;
-  textoGuardar?: string;
-  onGuardar: (campos: Record<string, string>) => Promise<ResultadoGuardar>;
-  onCancelar?: () => void;
-  lateral?: React.ReactNode;
-  /** Campo a enfocar al abrir (p. ej. el que falta). */
-  enfocar?: string | null;
+  valores: Record<string, string>;
+  onCambio: (clave: string, valor: string) => void;
+  errores: Record<string, string[]>;
+  marcarFaltantes?: boolean;
+  /** Incluye los datos opcionales que CvLAC también pregunta. */
+  extras?: boolean;
+  /** Muestra únicamente estos campos (formulario por pasos). */
+  solo?: string[];
+  enfocar?: string;
+  /** Al editar no se ofrece lo que se fija al crear. */
+  editando?: boolean;
+  sugerencias?: Record<string, readonly string[]>;
 }) {
   const tp = tipoPorClave(tipo);
-  const [valores, setValores] = useState<Record<string, string>>(inicial);
-  const [errores, setErrores] = useState<Record<string, string[]>>({});
-  const [mensaje, setMensaje] = useState<string | null>(null);
-  const [pendiente, iniciar] = useTransition();
-
-  const ir = (clave: string) => {
-    const el = document.getElementById(`f-${tipo}-${clave}`) as HTMLInputElement | null;
-    el?.scrollIntoView({ block: "center", behavior: "smooth" });
-    el?.focus({ preventScroll: true });
-  };
-  useEffect(() => {
-    if (enfocar) ir(enfocar);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enfocar]);
-
-  const falta = useMemo(() => faltantes({ tipo, campos: valores, evidencias }), [tipo, valores, evidencias]);
-  if (!tp) return <Aviso tipo="error">Tipo de registro desconocido.</Aviso>;
-  const total = tp.campos.filter((c) => c.requerido).length + (tp.requiereSoporte ? 1 : 0);
-  const pct = total ? Math.round(((total - falta.length) / total) * 100) : 100;
-  const cambiado = tp.campos.some((c) => (valores[c.clave] ?? "") !== (inicial[c.clave] ?? ""));
-  const etiquetaBoton = textoGuardar ?? (falta.length ? "Guardar como pendiente" : "Guardar · listo para CvLAC");
-
-  function guardar(e: React.FormEvent) {
-    e.preventDefault();
-    setMensaje(null);
-    const campos: Record<string, string> = {};
-    for (const c of tp!.campos) campos[c.clave] = (valores[c.clave] ?? "").trim();
-    iniciar(async () => {
-      const r = await onGuardar(campos);
-      if (r.ok) {
-        setErrores({});
-        return;
-      }
-      const porCampo: Record<string, string[]> = {};
-      for (const [k, v] of Object.entries(r.errores ?? {})) porCampo[k.replace(/^campos\./, "")] = v;
-      setErrores(porCampo);
-      setMensaje(Object.keys(porCampo).length ? "Revisa los campos marcados." : (r.mensaje ?? "No se pudo guardar."));
-    });
-  }
-
+  if (!tp) return null;
+  const pinta = (c: CampoCatalogo) => (
+    <CampoRegistro
+      key={c.clave}
+      campo={c}
+      id={`f-${tipo}-${c.clave}`}
+      valor={valores[c.clave] ?? ""}
+      onCambio={(v) => onCambio(c.clave, v)}
+      errores={errores[c.clave]}
+      falta={marcarFaltantes && c.requerido && !(valores[c.clave] ?? "").trim()}
+      autoFocus={enfocar === c.clave}
+      sugerencias={sugerencias?.[c.clave]}
+    />
+  );
+  const vigentes = camposVigentes(tp, valores).filter((c) => !(editando && c.fijo));
+  const base = vigentes.filter((c) => !c.extra && (!solo || solo.includes(c.clave)));
+  const mas = extras ? vigentes.filter((c) => c.extra) : [];
+  const llenos = mas.filter((c) => valores[c.clave]).length;
   return (
-    <form onSubmit={guardar} className="registro-abierto" style={{ padding: 0, background: "transparent" }} noValidate>
-      <div className="panel">
-        <div className="rejilla-2">
-          {tp.campos.map((c) => {
-            const id = `f-${tipo}-${c.clave}`;
-            const v = valores[c.clave] ?? "";
-            const err = errores[c.clave] ?? (v && problemaDeFormato(c, v) ? [problemaDeFormato(c, v)!] : undefined);
+    <>
+      <div className="formulario">{base.map(pinta)}</div>
+      {mas.length ? (
+        <details className="mas-datos" open={mas.some((c) => errores[c.clave]?.length) || undefined}>
+          <summary>
+            <Icono nombre="mas" tamano={18} />
+            Más datos para CvLAC{llenos ? ` (${llenos} de ${mas.length})` : ""}
+          </summary>
+          <div className="formulario">{mas.map(pinta)}</div>
+        </details>
+      ) : null}
+    </>
+  );
+}
+
+const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+export function CampoRegistro({
+  campo: c,
+  id,
+  valor,
+  onCambio,
+  errores,
+  falta,
+  autoFocus,
+  sugerencias,
+}: {
+  campo: CampoCatalogo;
+  id: string;
+  valor: string;
+  onCambio: (v: string) => void;
+  errores: string[] | undefined;
+  falta: boolean;
+  autoFocus: boolean;
+  /** Lo que la persona ya registró, además de lo que propone el catálogo. */
+  sugerencias?: readonly string[] | undefined;
+}) {
+  const [tocado, setTocado] = useState(false);
+  const formato = tocado ? problemaDeFormato(c, valor.trim()) : null;
+  const err = errores?.length ? errores : formato ? [formato] : null;
+  const propuestas = [...new Set([...(sugerencias ?? []), ...(c.sugerencias ?? [])])];
+  const describe = [c.ayuda ? `${id}-a` : "", err ? `${id}-e` : ""].filter(Boolean).join(" ") || undefined;
+  const comunes = {
+    id,
+    className: "entrada",
+    value: valor,
+    autoFocus,
+    "aria-required": c.requerido || undefined,
+    "aria-invalid": err ? true : undefined,
+    "aria-describedby": describe,
+    onBlur: () => setTocado(true),
+    onChange: (e: { target: { value: string } }) => onCambio(e.target.value),
+  };
+  const [anio = "", mes = ""] = valor.split("-");
+  const elegidos = enLista(valor);
+  return (
+    <div className={`campo ${c.ancho ? "ancho-completo" : ""}`} data-falta={falta || undefined}>
+      {c.tipo === "varios" ? <span className="campo-nombre">{c.etiqueta}</span> : <label htmlFor={id}>{c.etiqueta}</label>}
+      {c.tipo === "opcion" ? (
+        <select {...comunes}>
+          <option value="">Sin elegir</option>
+          {c.opciones?.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      ) : c.tipo === "varios" ? (
+        <div className="varios" id={id} role="group" aria-label={c.etiqueta} tabIndex={-1}>
+          {c.opciones?.map((o) => {
+            const puesto = elegidos.includes(o);
             return (
-              <div key={c.clave} className={`campo ${c.ancho ? "ancho-completo" : ""}`}>
-                <label htmlFor={id}>
-                  {c.etiqueta}
-                  {c.requerido ? <span className="req" aria-hidden="true">*</span> : null}
-                </label>
-                <input
-                  id={id}
-                  className="entrada"
-                  type={c.tipo === "mes" ? "month" : "text"}
-                  value={v}
-                  onChange={(e) => setValores((s) => ({ ...s, [c.clave]: e.target.value }))}
-                  aria-invalid={err?.length ? true : undefined}
-                  aria-describedby={[c.ayuda ? `${id}-a` : "", err?.length ? `${id}-e` : ""].filter(Boolean).join(" ") || undefined}
-                  autoFocus={!enfocar && c.clave === tp.campoTitulo && !inicial[c.clave]}
-                />
-                {c.ayuda ? (
-                  <span id={`${id}-a`} className="ayuda">
-                    {c.ayuda}
-                  </span>
-                ) : null}
-                {err?.length ? (
-                  <span id={`${id}-e`} className="error-campo">
-                    {err.join(" ")}
-                  </span>
-                ) : null}
-              </div>
+              <button key={o} type="button" aria-pressed={puesto} onClick={() => onCambio((puesto ? elegidos.filter((x) => x !== o) : [...elegidos, o]).join("\n"))}>
+                {o}
+              </button>
             );
           })}
         </div>
-        {mensaje ? (
-          <div style={{ marginTop: 14 }}>
-            <Aviso tipo="error">{mensaje}</Aviso>
-          </div>
-        ) : null}
-        <div className="fila" style={{ marginTop: 18, justifyContent: "flex-end" }}>
-          {onCancelar ? (
-            <button type="button" className="btn btn-fantasma" onClick={onCancelar}>
-              Cancelar
-            </button>
-          ) : null}
-          <button type="submit" className="btn btn-primario" disabled={pendiente || (!cambiado && Object.keys(inicial).length > 0)}>
-            {pendiente ? "Guardando…" : etiquetaBoton}
-          </button>
+      ) : c.tipo === "mes" ? (
+        <div className="anio-mes">
+          <input {...comunes} value={anio} inputMode="numeric" maxLength={4} placeholder="Año" onChange={(e) => onCambio([e.target.value.replace(/\D/g, ""), mes].filter(Boolean).join("-"))} />
+          <select className="entrada" aria-label={`${c.etiqueta}: mes`} value={mes} disabled={anio.length !== 4} onChange={(e) => onCambio([anio, e.target.value].filter(Boolean).join("-"))}>
+            <option value="">Mes</option>
+            {MESES.map((m, i) => (
+              <option key={m} value={String(i + 1).padStart(2, "0")}>
+                {m}
+              </option>
+            ))}
+          </select>
         </div>
-      </div>
-      <aside className="panel" aria-label="Lo que pide CvLAC">
-        <div className="medidor">
-          <div className="barra" aria-hidden="true">
-            <span style={{ width: `${pct}%`, background: pct === 100 ? "var(--verde)" : "var(--azul)" }} />
-          </div>
-          <b style={{ color: "var(--tinta)" }}>{pct}%</b>
+      ) : c.tipo === "largo" || c.tipo === "lista" ? (
+        <textarea {...comunes} rows={c.tipo === "lista" ? Math.min(6, Math.max(2, elegidos.length + 1)) : 4} maxLength={c.tipo === "largo" ? 4000 : 10_000} />
+      ) : (
+        <input {...comunes} type={c.tipo === "fecha" ? "date" : "text"} inputMode={c.tipo === "numero" ? "numeric" : undefined} maxLength={c.tipo === "texto" ? 500 : undefined} list={propuestas.length ? `${id}-l` : undefined} />
+      )}
+      {c.tipo === "lista" && propuestas.some((o) => !elegidos.includes(o)) ? (
+        <div className="ya-usado" role="group" aria-label={`${c.etiqueta} que ya usaste`}>
+          <span>Ya usaste:</span>
+          {propuestas
+            .filter((o) => !elegidos.includes(o))
+            .slice(0, 6)
+            .map((o) => (
+              <button key={o} type="button" onClick={() => onCambio([...elegidos, o].join("\n"))}>
+                {o}
+              </button>
+            ))}
         </div>
-        <ul className="checklist">
-          {tp.campos
-            .filter((c) => c.requerido)
-            .map((c) => {
-              const ok = !falta.some((f) => f.clave === c.clave);
-              return (
-                <li key={c.clave}>
-                  <button type="button" className="item-check" onClick={() => ir(c.clave)} title={ok ? `Ver ${c.etiqueta}` : `Completar ${c.etiqueta}`}>
-                    <span className={`check ${ok ? "check-si" : "check-no"}`} aria-hidden="true">
-                      {ok ? "✓" : "!"}
-                    </span>
-                    <span>
-                      {c.etiqueta}
-                      <span className="sr-only">{ok ? ": completo" : ": falta, ir al campo"}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          {tp.requiereSoporte ? (
-            <li>
-              <span className={`check ${evidencias ? "check-si" : "check-no"}`} aria-hidden="true">
-                {evidencias ? "✓" : "!"}
-              </span>
-              <span>Soporte adjunto {evidencias ? `(${evidencias})` : "· súbelo abajo"}</span>
-            </li>
-          ) : null}
-        </ul>
-        <p className="sutil" style={{ marginTop: 12 }}>
-          En CvLAC: <span className="mono">{tp.rutaCvlac}</span>
-        </p>
-        {lateral}
-      </aside>
-    </form>
+      ) : null}
+      {propuestas.length && c.tipo === "texto" ? (
+        <datalist id={`${id}-l`}>
+          {propuestas.map((o) => (
+            <option key={o} value={o} />
+          ))}
+        </datalist>
+      ) : null}
+      {c.ayuda ? (
+        <span id={`${id}-a`} className="ayuda">
+          {c.ayuda}
+        </span>
+      ) : null}
+      {err ? (
+        <span id={`${id}-e`} className="error-campo">
+          {err.join(" ")}
+        </span>
+      ) : null}
+    </div>
   );
 }

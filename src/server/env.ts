@@ -14,6 +14,9 @@ import { z } from "zod";
  * en el navegador.
  */
 
+/** Una variable copiada vacía de `.env.example` cuenta como ausente. */
+const vacioAIndefinido = (valor: unknown) => (valor === "" ? undefined : valor);
+
 const esquemaEntorno = z.object({
   /** Cadena de conexión a PostgreSQL. En Neon, usar el endpoint con `-pooler`. */
   DATABASE_URL: z
@@ -50,6 +53,33 @@ const esquemaEntorno = z.object({
   APP_URL: z.string().url("debe ser una URL válida").default("http://localhost:3000"),
 
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+  /**
+   * Neon Object Storage, para las evidencias (Entrega 3). Opcionales: sin ellas
+   * la app funciona y solo fallan las operaciones de evidencias.
+   */
+  AWS_ENDPOINT_URL_S3: z.string().url("debe ser una URL válida").optional(),
+  AWS_REGION: z.string().min(1, "no puede estar vacía").optional(),
+  AWS_ACCESS_KEY_ID: z.string().min(1, "no puede estar vacía").optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().min(1, "no puede estar vacía").optional(),
+  EVIDENCIAS_BUCKET: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, "debe ser un nombre de bucket válido")
+    .optional(),
+
+  /** Brevo, para los avisos de recordatorios (Entrega 3). Opcionales. */
+  BREVO_API_KEY: z.string().min(1, "no puede estar vacía").optional(),
+  /** Dirección remitente verificada en Brevo. */
+  CORREO_REMITENTE: z.string().email("debe ser un correo válido").optional(),
+  CORREO_REMITENTE_NOMBRE: z.string().min(1).max(70).default("Trayecta"),
+
+  /**
+   * Política de tratamiento de datos (Ley 1581). Quién responde y a qué correo
+   * se escriben las consultas y reclamos. Fuera del repositorio porque son
+   * datos de personas; sin ellos, la página de la política lo dice.
+   */
+  RESPONSABLE_DATOS: z.preprocess(vacioAIndefinido, z.string().trim().min(3, "debe nombrar al responsable").max(300).optional()),
+  CONTACTO_DATOS: z.preprocess(vacioAIndefinido, z.string().email("debe ser un correo válido").optional()),
 });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;
@@ -109,6 +139,52 @@ export function obtenerEntornoAuth(): {
   return {
     baseUrl: entorno.NEON_AUTH_BASE_URL as string,
     cookieSecret: entorno.NEON_AUTH_COOKIE_SECRET as string,
+  };
+}
+
+/**
+ * Exige las variables del almacenamiento de evidencias, con el mismo criterio
+ * que auth: si faltan, la operación falla nombrándolas, sin degradarse.
+ */
+export function obtenerEntornoAlmacen(): {
+  origen: string;
+  region: string;
+  accesoId: string;
+  secreto: string;
+  bucket: string;
+} {
+  const e = obtenerEntorno();
+  const faltantes = (
+    ["AWS_ENDPOINT_URL_S3", "AWS_REGION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "EVIDENCIAS_BUCKET"] as const
+  ).filter((nombre) => !e[nombre]);
+  if (faltantes.length > 0) {
+    throw new Error(
+      `El almacenamiento de evidencias no está configurado. Faltan: ${faltantes.join(", ")}. ` +
+        "Crea el bucket y una credencial con storage:read y storage:write en la rama de Neon, y copia los valores a .env.local.",
+    );
+  }
+  return {
+    origen: e.AWS_ENDPOINT_URL_S3 as string,
+    region: e.AWS_REGION as string,
+    accesoId: e.AWS_ACCESS_KEY_ID as string,
+    secreto: e.AWS_SECRET_ACCESS_KEY as string,
+    bucket: e.EVIDENCIAS_BUCKET as string,
+  };
+}
+
+/** Exige la configuración de correo, nombrando lo que falta. */
+export function obtenerEntornoCorreo(): { apiKey: string; remitente: { correo: string; nombre: string } } {
+  const e = obtenerEntorno();
+  const faltantes = (["BREVO_API_KEY", "CORREO_REMITENTE"] as const).filter((nombre) => !e[nombre]);
+  if (faltantes.length > 0) {
+    throw new Error(
+      `El correo no está configurado. Faltan: ${faltantes.join(", ")}. ` +
+        "Crea una clave de API en Brevo, verifica la dirección remitente y copia los valores a .env.local.",
+    );
+  }
+  return {
+    apiKey: e.BREVO_API_KEY as string,
+    remitente: { correo: e.CORREO_REMITENTE as string, nombre: e.CORREO_REMITENTE_NOMBRE },
   };
 }
 

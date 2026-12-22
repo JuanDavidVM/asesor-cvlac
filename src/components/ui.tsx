@@ -2,17 +2,22 @@ import type { InputHTMLAttributes, ReactNode } from "react";
 
 import { ETIQUETA_ESTADO, type Estado } from "@/features/registros/catalogo";
 
-/** Logotipo de Trayecta: una línea que sube por hitos. */
-export function Logo({ claro = false }: { claro?: boolean }) {
-  const color = claro ? "#FFFFFF" : "var(--azul)";
+/** La marca: una T cuya barra termina en la esquina doblada de un documento. */
+export function Marca({ tamano = 26, claro = false }: { tamano?: number; claro?: boolean }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 9, fontWeight: 650, fontSize: 18, letterSpacing: "-0.02em" }}>
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-        <rect width="26" height="26" rx="8" fill={color} />
-        <path d="M6 18 L11 13 L14 15.5 L20 8" stroke={claro ? "var(--azul)" : "#FFFFFF"} strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="20" cy="8" r="2" fill={claro ? "var(--azul)" : "#FFFFFF"} />
-      </svg>
-      <span style={{ color: claro ? "#FFFFFF" : "var(--tinta)" }}>Trayecta</span>
+    <svg width={tamano} height={tamano} viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+      <rect width="26" height="26" rx="6.5" fill={claro ? "#FFFFFF" : "var(--azul)"} />
+      <path d="M5.5 6h11.2l3.8 3.8v1.4h-5.2V20h-4.6v-8.8H5.5z" fill={claro ? "var(--azul)" : "#FFFFFF"} />
+    </svg>
+  );
+}
+
+/** Logotipo de Trayecta: la marca y el nombre. */
+export function Logo({ claro = false }: { claro?: boolean }) {
+  return (
+    <span className="logo" style={{ color: claro ? "#FFFFFF" : "var(--tinta)" }}>
+      <Marca claro={claro} />
+      Trayecta
     </span>
   );
 }

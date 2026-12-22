@@ -1,28 +1,24 @@
 import type { Metadata } from "next";
 
 import { Aviso } from "@/components/ui";
+import { MARCADOR } from "@/features/cvlac/marcador.generado";
+import { listarEvidencias } from "@/features/evidencias/vista";
 import { listarRegistros } from "@/features/registros/acciones";
 
 import { Copiar } from "./copiar";
 
-export const metadata: Metadata = { title: "Copiar a CvLAC" };
+export const metadata: Metadata = { title: "CvLAC" };
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 export const dynamic = "force-dynamic";
 
 export default async function CopiarPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const { id } = await searchParams;
-  const r = await listarRegistros();
+  const [{ id, modo, hechos }, r, ev] = await Promise.all([searchParams, listarRegistros(), listarEvidencias()]);
+  // Llegan del marcador por la dirección: solo proponen. La persona confirma y el servidor comprueba de quién son.
+  const vistos = (hechos ?? "").split(",").filter((x) => UUID.test(x)).slice(0, 200);
   return (
     <div className="contenedor">
-      <div className="encabezado">
-        <div>
-          <h1>Copiar a CvLAC</h1>
-          <p>Abre CvLAC en otra pestaña, entra a la ruta indicada y copia cada campo en el mismo orden. Al terminar, márcalo como reportado.</p>
-        </div>
-        <a href="https://scienti.minciencias.gov.co/cvlac/" target="_blank" rel="noopener noreferrer" className="btn btn-secundario">
-          Abrir CvLAC
-        </a>
-      </div>
-      {r.ok ? <Copiar registros={r.datos.registros} idInicial={id ?? null} /> : <Aviso tipo="error">{r.mensaje}</Aviso>}
+      {r.ok ? <Copiar key={`${id}-${modo}-${hechos}`} registros={r.datos.registros} idInicial={id ?? null} evidencias={ev.ok ? ev.datos.evidencias : []} conAsistente={modo === "asistente"} marcador={MARCADOR} hechos={vistos} /> : <Aviso tipo="error">{r.mensaje}</Aviso>}
     </div>
   );
 }

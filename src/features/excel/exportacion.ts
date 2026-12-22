@@ -53,7 +53,7 @@ export function libroDeRegistros(registros: readonly RegistroExportable[], { fec
   registros.forEach((r, i) => {
     const banda = i % 2 === 1;
     const tipo = tipoPorClave(r.tipo);
-    const total = (tipo?.campos.filter((c) => c.requerido).length ?? 0) + (tipo?.requiereSoporte ? 1 : 0);
+    const total = (tipo?.campos.filter((c) => c.requerido).length ?? 0);
     const completitud = total ? Math.max(0, Math.round(((total - r.faltantes.length) / total) * 100) / 100) : 1;
     const falta = r.faltantes.map((f) => f.etiqueta).join(", ");
     filas.push([
@@ -112,7 +112,7 @@ export function libroDeRegistros(registros: readonly RegistroExportable[], { fec
 export function libroPlantilla(fecha: Date = new Date()): Uint8Array {
   const encabezados = ["Título", "Tipo de producto", "Revista, editorial o evento", "Año", "ISSN / ISBN", "DOI", "Autores", "Mi rol", "Soporte (archivo)", "Notas"];
   const ejemplos = [
-    ["Ejemplo: análisis ficticio de deserción", "Artículo", "Revista Ficticia", 2025, "1234-5678", "10.0000/ficticio", "A. Ficticia", "Autora principal", "articulo.pdf", "Borra esta fila"],
+    ["Ejemplo: análisis ficticio de deserción", "Artículo", "Revista Ficticia", 2025, "1234-5678", "10.0000/ficticio", "Ficticia, Ana", "Autora principal", "articulo.pdf", "Borra esta fila"],
     ["Ejemplo: ponencia ficticia en un encuentro", "Ponencia", "Encuentro ficticio de semilleros", 2026, "", "", "A. Ficticia", "Ponente", "certificado.pdf", "Borra esta fila"],
   ];
   const vacias = 40;
@@ -128,7 +128,7 @@ export function libroPlantilla(fecha: Date = new Date()): Uint8Array {
     "1. Escribe una fila por producto: artículo, ponencia, proyecto, curso, software o cargo.",
     "2. En «Tipo de producto» elige de la lista. Si escribes otro nombre, Trayecta intenta reconocerlo.",
     "3. Si pones el mes (por ejemplo 2025-08), el registro queda con la fecha que pide CvLAC.",
-    "4. En «Soporte» escribe el nombre del archivo. Los PDF se adjuntan después en Evidencias.",
+    "4. En «Soporte» escribe el nombre del archivo. Los PDF se adjuntan después, en cada registro.",
     "5. No importa el orden de las columnas: al importar puedes corregir lo que no se reconozca.",
     "6. Borra las filas de ejemplo antes de importar.",
   ];

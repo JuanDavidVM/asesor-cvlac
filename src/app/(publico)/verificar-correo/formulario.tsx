@@ -50,7 +50,7 @@ export function FormularioVerificacion({ correoInicial, nuevo }: { correoInicial
       <h1>Verifica tu correo</h1>
       <p className="bajada">Escribe el código que llegó a tu correo institucional.</p>
       {aviso ? (
-        <div style={{ marginTop: 20 }}>
+        <div className="acceso-aviso">
           <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>
         </div>
       ) : null}
@@ -72,7 +72,7 @@ export function FormularioVerificacion({ correoInicial, nuevo }: { correoInicial
           icono="codigo"
           inputMode="numeric"
           autoComplete="one-time-code"
-          maxLength={6}
+          maxLength={14}
           placeholder="000000"
           required
           autoFocus

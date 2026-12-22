@@ -1,0 +1,7 @@
+[
+  {
+    "id": 1,
+    "action": { "type": "upgradeScheme" },
+    "condition": { "urlFilter": "|http://scienti.minciencias.gov.co/", "resourceTypes": ["main_frame", "sub_frame"] }
+  }
+]

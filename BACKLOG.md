@@ -19,6 +19,8 @@ El valor del producto se valida cuando una persona identifica qué le falta y pr
 | HU-13 Copiar a CvLAC | 3 | Copia campo por campo en el orden de CvLAC y marca el registro como reportado; puede deshacerlo. | Hecha |
 | HU-14 Mi trayectoria | 3 | Ve sus registros en línea de tiempo y en mapa por año, y pone fecha a los que no tienen. | Hecha |
 | HU-15 Portada | 0 | Un visitante entiende qué es Trayecta y crea su cuenta. | Hecha |
-| HU-16 Grupo GrupLAC | 4 | Ve los grupos avalados y qué aporta su trayectoria al grupo. Requiere tabla y migración nuevas. | Pendiente |
+| HU-16 Grupos y semilleros | 4 | Ve los grupos avalados y sus semilleros, elige el suyo y sabe qué puede vincular. Se actualizan desde GrupLAC. | Hecha |
+| HU-20 Reconocimiento | 4 | Ve qué le falta para Investigador Junior, Asociado o Sénior, con los requisitos oficiales. | Hecha |
+| HU-21 Seguimiento | 4 | Quien administra ve a quién le falta algo, solo entre quienes lo autorizan, y les recuerda. | Hecha |
 
 Todo recurso privado debe quedar aislado por propietario. Consultar el [plan de trabajo](docs/plan-de-trabajo.md) para responsables y orden de implementación, y [Requisitos y trazabilidad](docs/requisitos.md) para ver qué pantalla, módulo y prueba cubre cada historia.

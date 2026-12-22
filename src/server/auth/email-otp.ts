@@ -28,10 +28,13 @@ import type { ErrorAuth } from "@/server/auth/errores";
  *
  *   send-verification-otp   { email, type }
  *   verify-email            { email, otp }
+ *   check-verification-otp  { email, type, otp }   comprueba sin consumir el código
  *   reset-password          { email, otp, password }
  *
  * Y los nombres de método de cliente que documenta ese mismo código:
- * `authClient.emailOtp.sendVerificationOtp`, `.verifyEmail`, `.resetPassword`.
+ * `authClient.emailOtp.sendVerificationOtp`, `.verifyEmail`, `.resetPassword`, y
+ * `.checkVerificationOtp`, que valida el código en modo «restore» (no lo gasta),
+ * para pedir la contraseña nueva solo cuando el código ya es correcto.
  */
 
 /** Valores admitidos por el campo `type`, según el plugin de Better Auth. */
@@ -45,6 +48,7 @@ interface RespuestaSdk {
 export interface ClienteCodigoCorreo {
   sendVerificationOtp(datos: { email: string; type: TipoCodigo }): Promise<RespuestaSdk>;
   verifyEmail(datos: { email: string; otp: string }): Promise<RespuestaSdk>;
+  checkVerificationOtp(datos: { email: string; type: TipoCodigo; otp: string }): Promise<RespuestaSdk>;
   resetPassword(datos: {
     email: string;
     otp: string;
@@ -52,7 +56,12 @@ export interface ClienteCodigoCorreo {
   }): Promise<RespuestaSdk>;
 }
 
-const METODOS_REQUERIDOS = ["sendVerificationOtp", "verifyEmail", "resetPassword"] as const;
+const METODOS_REQUERIDOS = [
+  "sendVerificationOtp",
+  "verifyEmail",
+  "checkVerificationOtp",
+  "resetPassword",
+] as const;
 
 /**
  * Devuelve el cliente de códigos OTP, comprobando que los métodos existan.

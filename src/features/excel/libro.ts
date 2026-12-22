@@ -118,7 +118,7 @@ function crc32(datos: Uint8Array): number {
 }
 
 /** ZIP sin compresión (método 0). Suficiente para libros de unos cientos de filas. */
-export function empaquetarZip(archivos: [nombre: string, contenido: string][], fecha: Date = new Date()): Uint8Array {
+export function empaquetarZip(archivos: [nombre: string, contenido: string | Uint8Array][], fecha: Date = new Date()): Uint8Array {
   const codificador = new TextEncoder();
   const dia = ((fecha.getFullYear() - 1980) << 9) | ((fecha.getMonth() + 1) << 5) | fecha.getDate();
   const hora = (fecha.getHours() << 11) | (fecha.getMinutes() << 5) | (fecha.getSeconds() >> 1);
@@ -128,7 +128,7 @@ export function empaquetarZip(archivos: [nombre: string, contenido: string][], f
 
   for (const [nombre, contenido] of archivos) {
     const nb = codificador.encode(nombre);
-    const datos = codificador.encode(contenido);
+    const datos = typeof contenido === "string" ? codificador.encode(contenido) : contenido;
     const crc = crc32(datos);
 
     const local = new DataView(new ArrayBuffer(30));

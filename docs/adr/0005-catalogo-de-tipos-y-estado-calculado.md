@@ -1,5 +1,7 @@
 # ADR-0005: Catálogo de tipos y estado calculado
 
+> **Reemplazada en parte** por [ADR-0009](0009-un-solo-modelo-de-datos.md): el estado se sigue calculando, pero ya no hay una tabla única ni un catálogo aparte.
+
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-02
 

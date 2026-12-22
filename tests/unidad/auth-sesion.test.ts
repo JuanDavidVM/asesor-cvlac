@@ -4,6 +4,7 @@ import {
   exigirSesion,
   exigirSesionVerificada,
   fuenteDeSesionFija,
+  sesionDeInicio,
   type Sesion,
 } from "@/server/auth/sesion";
 import { ErrorNoAutenticado } from "@/server/errors";
@@ -52,3 +53,28 @@ describe("exigirSesionVerificada", () => {
     ).rejects.toBeInstanceOf(ErrorNoAutenticado);
   });
 });
+
+describe("sesionDeInicio", () => {
+  it("toma la sesión del usuario que devuelve el inicio", () => {
+    expect(
+      sesionDeInicio({
+        token: "t",
+        user: { id: "u1", email: "ana@ejemplo.test", name: "Ana", emailVerified: true },
+      }),
+    ).toEqual({ usuarioId: "u1", correo: "ana@ejemplo.test", nombre: "Ana", correoVerificado: true });
+  });
+
+  it("no da por verificado lo que no viene como true", () => {
+    expect(sesionDeInicio({ user: { id: "u1", email: "a@b.test", emailVerified: "true" } })).toMatchObject({
+      correoVerificado: false,
+      nombre: "",
+    });
+  });
+
+  it("devuelve null si la forma no encaja", () => {
+    for (const data of [null, undefined, {}, { user: null }, { user: { email: "a@b.test" } }, { user: { id: "", email: "x" } }, "texto"]) {
+      expect(sesionDeInicio(data)).toBeNull();
+    }
+  });
+});
+

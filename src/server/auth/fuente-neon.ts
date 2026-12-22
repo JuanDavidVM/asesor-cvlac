@@ -1,5 +1,6 @@
 import "server-only";
 
+import { modoDemoActivo, SESION_DEMO } from "@/server/auth/demo";
 import { obtenerAuth } from "@/server/auth/instancia";
 import type { FuenteDeSesion, Sesion } from "@/server/auth/sesion";
 
@@ -16,7 +17,18 @@ import type { FuenteDeSesion, Sesion } from "@/server/auth/sesion";
  */
 export const fuenteDeSesionNeon: FuenteDeSesion = {
   async obtenerSesion(): Promise<Sesion | null> {
-    const { data, error } = await obtenerAuth().getSession();
+    if (modoDemoActivo()) return SESION_DEMO;
+    let respuesta: Awaited<ReturnType<ReturnType<typeof obtenerAuth>["getSession"]>>;
+    try {
+      respuesta = await obtenerAuth().getSession();
+    } catch (error) {
+      // Red de seguridad: si leer la sesión lanza en vez de devolver un error
+      // (p. ej. renovar la cookie durante el render), se trata como sin sesión.
+      // El proxy (src/proxy.ts) evita el caso habitual renovando antes.
+      console.error(`[auth] la lectura de la sesión falló: ${error instanceof Error ? error.name : typeof error}`);
+      return null;
+    }
+    const { data, error } = respuesta;
 
     if (error) {
       console.error(`[auth] no se pudo leer la sesión: ${error.code ?? ""} ${error.message}`);

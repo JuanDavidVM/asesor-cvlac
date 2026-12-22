@@ -25,11 +25,17 @@ export function analizar<T extends z.ZodType>(esquema: T, entrada: unknown): z.i
   throw new ErrorValidacion("Revisa los datos del formulario.", errores);
 }
 
-/** Convierte un FormData en objeto plano, para acciones invocadas desde un form. */
-export function desdeFormData(formData: FormData): Record<string, string> {
-  const salida: Record<string, string> = {};
-  for (const [clave, valor] of formData.entries()) {
-    if (typeof valor === "string") salida[clave] = valor;
+/**
+ * Convierte un FormData en objeto plano, para acciones invocadas desde un form.
+ * Una clave repetida (casillas de varias opciones) se convierte en lista; los
+ * archivos se descartan.
+ */
+export function desdeFormData(formData: FormData): Record<string, string | string[]> {
+  const salida: Record<string, string | string[]> = {};
+  for (const clave of new Set(formData.keys())) {
+    const valores = formData.getAll(clave).filter((valor) => typeof valor === "string");
+    if (valores.length === 1) salida[clave] = valores[0]!;
+    else if (valores.length > 1) salida[clave] = valores;
   }
   return salida;
 }

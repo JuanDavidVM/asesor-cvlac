@@ -6,50 +6,51 @@ import {
   ejecutarActualizarRegistro,
   ejecutarCrearRegistro,
   ejecutarDeshacerReporte,
-  ejecutarEliminarRegistro,
+  ejecutarBorrarRegistro,
   ejecutarImportarRegistros,
   ejecutarListarRegistros,
   ejecutarMarcarReportado,
-  ejecutarObtenerRegistro,
+  ejecutarConsultarRegistro,
 } from "@/features/registros/operaciones";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import { obtenerDb } from "@/server/db/client";
 import type { Respuesta } from "@/server/errors";
+import { refrescando } from "@/server/refrescar";
 
 /**
  * Operaciones de registros. Este archivo ES el contrato con el Frontend.
  * Ninguna recibe el propietario: sale de la sesión.
  */
-const d: Dependencias = { fuente: fuenteDeSesionNeon, obtenerDb };
+const dependencias: Dependencias = { fuente: fuenteDeSesionNeon, obtenerDb };
 
 export async function listarRegistros(): Promise<Respuesta<{ registros: RegistroVista[] }>> {
-  return ejecutarListarRegistros(d);
+  return ejecutarListarRegistros(dependencias);
 }
 
 export async function obtenerRegistro(entrada: unknown): Promise<Respuesta<{ registro: RegistroVista }>> {
-  return ejecutarObtenerRegistro(d, entrada);
+  return ejecutarConsultarRegistro(dependencias, entrada);
 }
 
 export async function crearRegistro(entrada: unknown): Promise<Respuesta<{ registro: RegistroVista }>> {
-  return ejecutarCrearRegistro(d, entrada);
+  return refrescando(ejecutarCrearRegistro(dependencias, entrada));
 }
 
 export async function actualizarRegistro(entrada: unknown): Promise<Respuesta<{ registro: RegistroVista }>> {
-  return ejecutarActualizarRegistro(d, entrada);
+  return refrescando(ejecutarActualizarRegistro(dependencias, entrada));
 }
 
 export async function eliminarRegistro(entrada: unknown): Promise<Respuesta<{ eliminado: true }>> {
-  return ejecutarEliminarRegistro(d, entrada);
+  return refrescando(ejecutarBorrarRegistro(dependencias, entrada));
 }
 
 export async function marcarReportado(entrada: unknown): Promise<Respuesta<{ registro: RegistroVista }>> {
-  return ejecutarMarcarReportado(d, entrada);
+  return refrescando(ejecutarMarcarReportado(dependencias, entrada));
 }
 
 export async function deshacerReporte(entrada: unknown): Promise<Respuesta<{ registro: RegistroVista }>> {
-  return ejecutarDeshacerReporte(d, entrada);
+  return refrescando(ejecutarDeshacerReporte(dependencias, entrada));
 }
 
 export async function importarRegistros(entrada: unknown): Promise<Respuesta<{ importados: number }>> {
-  return ejecutarImportarRegistros(d, entrada);
+  return refrescando(ejecutarImportarRegistros(dependencias, entrada));
 }

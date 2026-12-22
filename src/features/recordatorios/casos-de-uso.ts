@@ -1,141 +1,301 @@
 import "@/server/solo-servidor";
 
-import { and, asc, eq, sql } from "drizzle-orm";
-import { z } from "zod";
+import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 
-import { analizar } from "@/features/auth/analizar";
-import { asegurarInvestigador, type Contexto } from "@/features/comun/contexto";
-import { codigoRegistro } from "@/features/registros/catalogo";
-import { recordatorio, registro } from "@/server/db/schema";
-import { ErrorNoEncontrado } from "@/server/errors";
+import { fechaActualColombia } from "@/features/comun/fechas";
+import type { RegistroLigado, TipoRegistro } from "@/features/comun/registros";
+import {
+  estadoRecordatorio,
+  resumirRecordatorios,
+  type EstadoRecordatorio,
+  type Motivo,
+  type ResumenRecordatorios,
+} from "@/features/recordatorios/tipos";
+import type { DatosRecordatorio } from "@/features/recordatorios/validaciones";
+import { esViolacionClaveForanea } from "@/server/db/errores";
+import { REGISTROS, TIPOS, existeRegistroPropio, type Ejecutor, type Transaccion } from "@/server/db/registros";
+import {
+  experiencia,
+  formacion,
+  idioma,
+  producto,
+  investigador,
+  proyecto,
+  publicacion,
+  recordatorio,
+} from "@/server/db/schema";
+import { ErrorNoEncontrado, ErrorValidacion } from "@/server/errors";
+import type { Contexto } from "@/server/operacion";
+import { comprobarCupo } from "@/server/db/cupos";
 
-/** Recordatorios visibles dentro de la app (HU-09). */
-export interface RecordatorioVista {
+export interface Recordatorio {
   id: string;
   titulo: string;
-  nota: string | null;
   fecha: string;
-  motivo: string | null;
-  registroId: string | null;
-  registroCodigo: string | null;
-  registroTitulo: string | null;
-  completadoEn: string | null;
+  nota: string | null;
+  registro: RegistroLigado | null;
+  /** Días de antelación del aviso por correo, o `null` si no avisa. */
+  avisoDias: number | null;
+  avisadoEn: Date | null;
+  /** Qué lo completa solo, o `null`. */
+  motivo: Motivo | null;
+  estado: EstadoRecordatorio;
+  completadoEn: Date | null;
+  creadoEn: Date;
+  actualizadoEn: Date;
 }
 
-const NO_EXISTE = "El recordatorio no existe.";
-const PATRON_DIA = /^\d{4}-\d{2}-\d{2}$/;
+export const RECORDATORIO_NO_EXISTE = "El recordatorio no existe.";
+export const REGISTRO_NO_EXISTE = "El registro no existe.";
 
-const fecha = z
-  .string("Elige una fecha.")
-  .regex(PATRON_DIA, "Elige una fecha.")
-  .refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), "La fecha no es válida.");
+/** La columna de `recordatorio` que liga cada categoría. */
+const ENLACE = {
+  publicacion: recordatorio.publicacionId,
+  formacion: recordatorio.formacionId,
+  experiencia: recordatorio.experienciaId,
+  proyecto: recordatorio.proyectoId,
+  idioma: recordatorio.idiomaId,
+  producto: recordatorio.productoId,
+} as const;
 
-export const esquemaCrearRecordatorio = z.object({
-  titulo: z.string("Escribe qué hay que hacer.").trim().min(1, "Escribe qué hay que hacer.").max(200, "Máximo 200 caracteres."),
-  nota: z.string().trim().max(1000, "Máximo 1000 caracteres.").optional().transform((v) => v || null),
-  fecha,
-  registroId: z.union([z.uuid("El registro no es válido."), z.literal(""), z.null()]).optional().transform((v) => v || null),
-  motivo: z.enum(["soporte", "campos", "reporte"]).nullable().optional().transform((v) => v ?? null),
-});
+/** Lo ajeno es indistinguible de lo inexistente. */
+const propio = (usuarioId: string, id: string) =>
+  and(eq(recordatorio.id, id), eq(recordatorio.propietarioId, usuarioId));
 
-export const esquemaEditarRecordatorio = z.object({
-  id: z.uuid("El recordatorio no es válido."),
-  titulo: z.string().trim().min(1, "Escribe qué hay que hacer.").max(200).optional(),
-  fecha: fecha.optional(),
-});
-
-export const esquemaPosponer = z.object({
-  id: z.uuid("El recordatorio no es válido."),
-  dias: z.number().int().min(1).max(365).default(7),
-});
-
-/** Suma días a una fecha `AAAA-MM-DD` sin depender de la zona horaria. */
-export function sumarDias(dia: string, dias: number): string {
-  const d = new Date(`${dia}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + dias);
-  return d.toISOString().slice(0, 10);
-}
-
-export async function listarRecordatorios({ db, usuarioId }: Contexto): Promise<RecordatorioVista[]> {
-  const filas = await db
+/** Lectura con el título del registro ligado. Los joins exigen el mismo propietario. */
+function seleccionar(ejecutor: Ejecutor, donde: SQL | undefined) {
+  const consulta = ejecutor
     .select({
       id: recordatorio.id,
       titulo: recordatorio.titulo,
-      nota: recordatorio.nota,
       fecha: recordatorio.fecha,
+      nota: recordatorio.nota,
+      avisoDias: recordatorio.avisoDias,
+      avisadoEn: recordatorio.avisadoEn,
       motivo: recordatorio.motivo,
-      registroId: recordatorio.registroId,
-      numero: registro.numero,
-      registroTitulo: registro.titulo,
       completadoEn: recordatorio.completadoEn,
+      creadoEn: recordatorio.creadoEn,
+      actualizadoEn: recordatorio.actualizadoEn,
+      ...Object.fromEntries(TIPOS.map((t) => [`id_${t}`, ENLACE[t]])),
+      ...Object.fromEntries(TIPOS.map((t) => [`titulo_${t}`, REGISTROS[t].titulo])),
     })
     .from(recordatorio)
-    .leftJoin(registro, and(eq(registro.id, recordatorio.registroId), eq(registro.investigadorId, usuarioId)))
-    .where(eq(recordatorio.investigadorId, usuarioId))
-    .orderBy(asc(recordatorio.fecha), asc(recordatorio.creadoEn));
-  return filas.map(({ numero, completadoEn, ...f }) => ({
-    ...f,
-    registroCodigo: numero != null ? codigoRegistro(numero) : null,
-    completadoEn: completadoEn?.toISOString() ?? null,
-  }));
+    .leftJoin(publicacion, unir("publicacion"))
+    .leftJoin(formacion, unir("formacion"))
+    .leftJoin(experiencia, unir("experiencia"))
+    .leftJoin(proyecto, unir("proyecto"))
+    .leftJoin(idioma, unir("idioma"))
+    .leftJoin(producto, unir("producto"))
+    .where(donde);
+  return consulta;
 }
 
-async function vistaDe(ctx: Contexto, id: string): Promise<RecordatorioVista> {
-  const vista = (await listarRecordatorios(ctx)).find((r) => r.id === id);
-  if (!vista) throw new ErrorNoEncontrado(NO_EXISTE);
-  return vista;
+function unir(tipo: TipoRegistro) {
+  const r = REGISTROS[tipo];
+  return and(eq(r.id, ENLACE[tipo]), eq(r.propietario, recordatorio.propietarioId));
 }
 
-export async function crearRecordatorio(ctx: Contexto, entrada: unknown): Promise<RecordatorioVista> {
-  const datos = analizar(esquemaCrearRecordatorio, entrada);
-  if (datos.registroId) {
-    const [propio] = await ctx.db
-      .select({ id: registro.id })
-      .from(registro)
-      .where(and(eq(registro.id, datos.registroId), eq(registro.investigadorId, ctx.usuarioId)));
-    if (!propio) throw new ErrorNoEncontrado("El registro no existe.");
+type FilaLeida = Awaited<ReturnType<typeof seleccionar>>[number];
+
+function aRecordatorio(fila: FilaLeida, hoy: string): Recordatorio {
+  const datos = fila as FilaLeida & Record<string, string | null>;
+  let registro: RegistroLigado | null = null;
+  for (const tipo of TIPOS) {
+    const id = datos[`id_${tipo}`];
+    const titulo = datos[`titulo_${tipo}`];
+    if (id && titulo) registro = { tipo, id, titulo };
   }
-  await asegurarInvestigador(ctx.db, ctx.usuarioId);
-  const [creado] = await ctx.db
-    .insert(recordatorio)
-    .values({ investigadorId: ctx.usuarioId, ...datos })
-    .returning({ id: recordatorio.id });
-  return vistaDe(ctx, creado!.id);
+  const base = {
+    id: fila.id,
+    titulo: fila.titulo,
+    fecha: fila.fecha,
+    nota: fila.nota,
+    avisoDias: fila.avisoDias,
+    avisadoEn: fila.avisadoEn,
+    motivo: fila.motivo,
+    completadoEn: fila.completadoEn,
+    creadoEn: fila.creadoEn,
+    actualizadoEn: fila.actualizadoEn,
+  };
+  return { ...base, registro, estado: estadoRecordatorio(base, hoy) };
 }
 
-async function actualizarPropio(ctx: Contexto, id: string, cambios: Partial<typeof recordatorio.$inferInsert>): Promise<RecordatorioVista> {
-  const filas = await ctx.db
+export interface FiltroRecordatorios {
+  registroTipo?: TipoRegistro | undefined;
+  registroId?: string | undefined;
+}
+
+/**
+ * Primero lo pendiente, del plazo más cercano al más lejano (los vencidos
+ * quedan arriba); después lo completado, de lo más reciente a lo más antiguo.
+ * Con filtro, solo los ligados a ese registro.
+ */
+export async function listarRecordatorios(
+  { db, usuarioId }: Contexto,
+  filtro: FiltroRecordatorios = {},
+): Promise<{ recordatorios: Recordatorio[]; resumen: ResumenRecordatorios }> {
+  const condiciones = [eq(recordatorio.propietarioId, usuarioId)];
+  if (filtro.registroTipo && filtro.registroId) {
+    condiciones.push(eq(ENLACE[filtro.registroTipo], filtro.registroId));
+  }
+  const filas = await seleccionar(db, and(...condiciones)).orderBy(
+    sql`${recordatorio.completadoEn} is not null`,
+    sql`case when ${recordatorio.completadoEn} is null then ${recordatorio.fecha} end asc`,
+    desc(recordatorio.completadoEn),
+    asc(recordatorio.creadoEn),
+    asc(recordatorio.id),
+  );
+  const hoy = fechaActualColombia().iso;
+  const recordatorios = filas.map((f) => aRecordatorio(f, hoy));
+  return { recordatorios, resumen: resumirRecordatorios(recordatorios) };
+}
+
+async function leer(ejecutor: Ejecutor, usuarioId: string, id: string): Promise<Recordatorio> {
+  const [fila] = await seleccionar(ejecutor, propio(usuarioId, id));
+  if (!fila) throw new ErrorNoEncontrado(RECORDATORIO_NO_EXISTE);
+  return aRecordatorio(fila, fechaActualColombia().iso);
+}
+
+export async function leerRecordatorio({ db, usuarioId }: Contexto, id: string): Promise<Recordatorio> {
+  return leer(db, usuarioId, id);
+}
+
+/**
+ * Un registro ajeno se rechaza igual que uno inexistente: como error en el
+ * campo, para que el Frontend lo pinte junto al selector.
+ */
+async function comprobarRegistro(tx: Transaccion, usuarioId: string, datos: DatosRecordatorio) {
+  if (!datos.registroTipo || !datos.registroId) return;
+  if (!(await existeRegistroPropio(tx, usuarioId, datos.registroTipo, datos.registroId))) throw errorRegistro();
+}
+
+const errorRegistro = () =>
+  new ErrorValidacion("Revisa los datos del formulario.", { registroId: [REGISTRO_NO_EXISTE] });
+
+export async function crearRecordatorio(
+  { db, usuarioId }: Contexto,
+  datos: DatosRecordatorio,
+): Promise<Recordatorio> {
+  try {
+    return await db.transaction(async (tx) => {
+      await tx.insert(investigador).values({ id: usuarioId }).onConflictDoNothing();
+      await comprobarCupo(tx, usuarioId, "recordatorio", recordatorio, recordatorio.propietarioId);
+      await comprobarRegistro(tx, usuarioId, datos);
+      const [fila] = await tx
+        .insert(recordatorio)
+        .values({ ...aFila(datos), propietarioId: usuarioId })
+        .returning({ id: recordatorio.id });
+      if (!fila) throw new Error("La inserción no devolvió el recordatorio.");
+      return leer(tx, usuarioId, fila.id);
+    });
+  } catch (error) {
+    throw traducir(error);
+  }
+}
+
+/** Reemplaza el contenido completo; la marca de completado se conserva. */
+export async function actualizarRecordatorio(
+  { db, usuarioId }: Contexto,
+  id: string,
+  datos: DatosRecordatorio,
+): Promise<Recordatorio> {
+  try {
+    return await db.transaction(async (tx) => {
+      await comprobarRegistro(tx, usuarioId, datos);
+      const [fila] = await tx
+        .update(recordatorio)
+        .set({
+          ...aFila(datos),
+          // Otra fecha u otra antelación merecen un aviso nuevo.
+          avisadoEn: sql`case when ${recordatorio.fecha} = ${datos.fecha}::date
+            and ${recordatorio.avisoDias} is not distinct from ${datos.avisoDias ?? null}::smallint
+            then ${recordatorio.avisadoEn} end`,
+          actualizadoEn: sql`now()`,
+        })
+        .where(propio(usuarioId, id))
+        .returning({ id: recordatorio.id });
+      if (!fila) throw new ErrorNoEncontrado(RECORDATORIO_NO_EXISTE);
+      return leer(tx, usuarioId, fila.id);
+    });
+  } catch (error) {
+    throw traducir(error);
+  }
+}
+
+/**
+ * Si el registro se borra entre la comprobación y la escritura, la clave
+ * foránea falla: se responde igual que si no existiera. Si falla la de la
+ * cuenta, la cuenta ya no existe.
+ */
+function traducir(error: unknown): unknown {
+  if (!esViolacionClaveForanea(error)) return error;
+  const restriccion = (error as { constraint?: string }).constraint ?? "";
+  const esEnlace = TIPOS.some((t) => restriccion === `recordatorio_${t}_id_${t}_id_fk`);
+  return esEnlace ? errorRegistro() : new ErrorNoEncontrado("La cuenta no existe.");
+}
+
+/** Marca o desmarca como completado; volver a marcar conserva la fecha. */
+export async function completarRecordatorio(
+  { db, usuarioId }: Contexto,
+  id: string,
+  completado: boolean,
+): Promise<Recordatorio> {
+  return db.transaction(async (tx) => {
+    const [fila] = await tx
+      .update(recordatorio)
+      .set({ completadoEn: completado ? sql`coalesce(${recordatorio.completadoEn}, now())` : null })
+      .where(propio(usuarioId, id))
+      .returning({ id: recordatorio.id });
+    if (!fila) throw new ErrorNoEncontrado(RECORDATORIO_NO_EXISTE);
+    return leer(tx, usuarioId, fila.id);
+  });
+}
+
+/**
+ * Completa los recordatorios de un registro que esperaban lo que acaba de
+ * ocurrir. Quien llama ya comprobó que el registro es de la cuenta.
+ */
+export async function cerrarPorMotivo(
+  { db, usuarioId }: { db: Ejecutor; usuarioId: string },
+  tipo: TipoRegistro,
+  registroId: string,
+  motivo: Motivo,
+): Promise<number> {
+  const cerrados = await db
     .update(recordatorio)
-    .set(cambios)
-    .where(and(eq(recordatorio.id, id), eq(recordatorio.investigadorId, ctx.usuarioId)))
+    .set({ completadoEn: sql`now()` })
+    .where(
+      and(
+        eq(recordatorio.propietarioId, usuarioId),
+        eq(ENLACE[tipo], registroId),
+        eq(recordatorio.motivo, motivo),
+        isNull(recordatorio.completadoEn),
+      ),
+    )
     .returning({ id: recordatorio.id });
-  if (!filas.length) throw new ErrorNoEncontrado(NO_EXISTE);
-  return vistaDe(ctx, id);
+  return cerrados.length;
 }
 
-export async function editarRecordatorio(ctx: Contexto, entrada: unknown): Promise<RecordatorioVista> {
-  const { id, ...cambios } = analizar(esquemaEditarRecordatorio, entrada);
-  return actualizarPropio(ctx, id, cambios);
+export async function borrarRecordatorio({ db, usuarioId }: Contexto, id: string): Promise<void> {
+  const borrados = await db.delete(recordatorio).where(propio(usuarioId, id)).returning({ id: recordatorio.id });
+  if (borrados.length === 0) throw new ErrorNoEncontrado(RECORDATORIO_NO_EXISTE);
 }
 
-export async function posponerRecordatorio(ctx: Contexto, entrada: unknown): Promise<RecordatorioVista> {
-  const { id, dias } = analizar(esquemaPosponer, entrada);
-  const actual = await vistaDe(ctx, id);
-  const hoy = new Date().toISOString().slice(0, 10);
-  const base = actual.fecha < hoy ? hoy : actual.fecha;
-  return actualizarPropio(ctx, id, { fecha: sumarDias(base, dias) });
-}
-
-export const completarRecordatorio = (ctx: Contexto, id: string) =>
-  actualizarPropio(ctx, id, { completadoEn: sql`now()` as unknown as Date });
-
-export const reabrirRecordatorio = (ctx: Contexto, id: string) => actualizarPropio(ctx, id, { completadoEn: null });
-
-export async function eliminarRecordatorio(ctx: Contexto, id: string): Promise<{ eliminado: true }> {
-  const borrados = await ctx.db
-    .delete(recordatorio)
-    .where(and(eq(recordatorio.id, id), eq(recordatorio.investigadorId, ctx.usuarioId)))
-    .returning({ id: recordatorio.id });
-  if (!borrados.length) throw new ErrorNoEncontrado(NO_EXISTE);
-  return { eliminado: true };
+/** Fila completa: un enlace a lo sumo, los demás en `null`. */
+function aFila(datos: DatosRecordatorio) {
+  const enlace = (tipo: TipoRegistro) => (datos.registroTipo === tipo ? (datos.registroId ?? null) : null);
+  return {
+    titulo: datos.titulo,
+    fecha: datos.fecha,
+    nota: datos.nota ?? null,
+    avisoDias: datos.avisoDias ?? null,
+    // Sin registro no hay nada que esperar.
+    motivo: datos.registroId ? (datos.motivo ?? null) : null,
+    publicacionId: enlace("publicacion"),
+    formacionId: enlace("formacion"),
+    experienciaId: enlace("experiencia"),
+    proyectoId: enlace("proyecto"),
+    idiomaId: enlace("idioma"),
+    productoId: enlace("producto"),
+  };
 }

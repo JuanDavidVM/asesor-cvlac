@@ -1,5 +1,7 @@
 # ADR-0003: Evidencias guardadas en PostgreSQL
 
+> **Reemplazada** por [ADR-0009](0009-un-solo-modelo-de-datos.md): los archivos viven en Neon Object Storage.
+
 - **Estado:** Aceptada para la entrega actual
 - **Fecha:** 2026-12-02
 

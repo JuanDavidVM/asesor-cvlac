@@ -14,9 +14,12 @@ son los de [Contratos de identidad](contratos-identidad.md).
 | `areaInvestigacion` | texto o `null` | Sí | Hasta 200 caracteres |
 | `institucion` | texto o `null` | Sí | Hasta 200 caracteres |
 | `resumen` | texto o `null` | Sí | Hasta 2000 caracteres |
+| `grupo` | texto o `null` | Sí | Clave de un grupo de Unicamacho, o el nombre de otro. Vaciarlo retira el permiso de compartir |
+| `nombreCitaciones`, `areasConocimiento`, `aportes`, `enlaces` | | Sí | Como los pide CvLAC. Topes en `features/perfil/limites.ts` |
+| `comparteAvanceEn` | `Date` o `null` | No | Se cambia con `compartirAvance` ([contratos de grupos](contratos-grupos.md)) |
 | `actualizadoEn` | `Date` o `null` | No | `null` si aún no se ha guardado el perfil |
 
-Los cuatro campos editables son opcionales: se puede guardar un perfil
+Los campos editables son opcionales: se puede guardar un perfil
 incompleto. Se recortan los espacios de los extremos.
 
 ## `consultarPerfil()`

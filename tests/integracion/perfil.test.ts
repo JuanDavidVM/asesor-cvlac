@@ -1,30 +1,19 @@
-import { randomUUID } from "node:crypto";
-
 import { eq } from "drizzle-orm";
 import type { Pool } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 
 import { ejecutarActualizarPerfil, ejecutarConsultarPerfil } from "@/features/perfil/operaciones";
 import { fuenteDeSesionFija, type Sesion } from "@/server/auth/sesion";
-import { crearDb, crearPool, type BaseDeDatos } from "@/server/db/connection";
-import { aplicarMigraciones } from "@/server/db/migrate";
+import { crearDb, type BaseDeDatos } from "@/server/db/connection";
 import { investigador } from "@/server/db/schema";
+import { borrarCuenta, crearCuenta, describirConBase, prepararBase } from "./apoyo";
 
 /**
  * Perfil y aislamiento entre dos cuentas, contra una base real.
  *
- * Escribe en `neon_auth.user`, así que se niega a correr contra un host remoto.
  * Requiere `npm run db:auth-local -- --test` antes de la primera ejecución.
  */
-const urlPruebas = process.env.TEST_DATABASE_URL;
-const condicion = urlPruebas ? describe : describe.skip;
-
-function cuentaFicticia(nombre: string): Sesion {
-  const usuarioId = randomUUID();
-  return { usuarioId, nombre, correo: `${usuarioId}@ejemplo.test`, correoVerificado: true };
-}
-
-condicion("perfil del investigador", () => {
+describirConBase("perfil del investigador", () => {
   let pool: Pool;
   let db: BaseDeDatos;
   let ana: Sesion;
@@ -51,37 +40,20 @@ condicion("perfil del investigador", () => {
     expect(await actualizar(sesion, entrada)).toMatchObject({ ok: true });
   }
 
-  async function crearCuenta(sesion: Sesion) {
-    creadas.push(sesion.usuarioId);
-    await pool.query(
-      `insert into neon_auth."user" (id, name, email, "emailVerified") values ($1, $2, $3, true)`,
-      [sesion.usuarioId, sesion.nombre, sesion.correo],
-    );
-  }
-
-  const borrarCuenta = (id: string) =>
-    pool.query(`delete from neon_auth."user" where id = $1`, [id]);
-
   beforeAll(async () => {
-    const { hostname } = new URL(urlPruebas as string);
-    if (!["localhost", "127.0.0.1", "[::1]"].includes(hostname)) {
-      throw new Error("TEST_DATABASE_URL debe apuntar a una base local.");
-    }
-    await aplicarMigraciones(urlPruebas);
-    pool = crearPool(urlPruebas as string);
+    pool = await prepararBase();
     db = crearDb(pool);
   });
 
   beforeEach(async () => {
-    ana = cuentaFicticia("Ana Ficticia");
-    beto = cuentaFicticia("Beto Ficticio");
-    await crearCuenta(ana);
-    await crearCuenta(beto);
+    ana = await crearCuenta(pool, "Ana Ficticia");
+    beto = await crearCuenta(pool, "Beto Ficticio");
+    creadas.push(ana.usuarioId, beto.usuarioId);
   });
 
   afterAll(async () => {
     if (!pool) return;
-    for (const id of creadas) await borrarCuenta(id);
+    for (const id of creadas) await borrarCuenta(pool, id);
     await pool.end();
   });
 
@@ -92,7 +64,13 @@ condicion("perfil del investigador", () => {
       tituloProfesional: null,
       areaInvestigacion: null,
       institucion: null,
+      grupo: null,
       resumen: null,
+      nombreCitaciones: null,
+      areasConocimiento: [],
+      aportes: null,
+      enlaces: {},
+      comparteAvanceEn: null,
       actualizadoEn: null,
     });
     expect(await filasDe(ana)).toBe(0);
@@ -163,7 +141,7 @@ condicion("perfil del investigador", () => {
   });
 
   it("una sesión de una cuenta borrada recibe NO_ENCONTRADO", async () => {
-    await borrarCuenta(ana.usuarioId);
+    await borrarCuenta(pool, ana.usuarioId);
     const rechazo = { ok: false, codigo: "NO_ENCONTRADO" };
     expect(await consultar(ana)).toMatchObject(rechazo);
     expect(await actualizar(ana, { resumen: "x" })).toMatchObject(rechazo);
@@ -172,8 +150,68 @@ condicion("perfil del investigador", () => {
   it("borrar la cuenta borra su perfil y deja el ajeno", async () => {
     await guardar(ana, { resumen: "De Ana" });
     await guardar(beto, { resumen: "De Beto" });
-    await borrarCuenta(ana.usuarioId);
+    await borrarCuenta(pool, ana.usuarioId);
     expect(await filasDe(ana)).toBe(0);
     expect((await perfilDe(beto)).resumen).toBe("De Beto");
+  });
+
+  it("guarda nombre en citaciones y áreas en orden, y las borra con una lista vacía", async () => {
+    await guardar(ana, {
+      nombreCitaciones: "FICTICIA, ANA",
+      areasConocimiento: ["Educación", "Sociología", "Educación"],
+    });
+    expect(await perfilDe(ana)).toMatchObject({
+      nombreCitaciones: "FICTICIA, ANA",
+      areasConocimiento: ["Educación", "Sociología"],
+    });
+    await guardar(ana, { resumen: "Otro dato" });
+    expect((await perfilDe(ana)).areasConocimiento).toEqual(["Educación", "Sociología"]);
+    await guardar(ana, { areasConocimiento: [] });
+    expect((await perfilDe(ana)).areasConocimiento).toEqual([]);
+  });
+
+  it("los enlaces se crean, cambian y quitan uno a uno", async () => {
+    await guardar(ana, {
+      enlaces: { orcid: "0000-0002-1825-0097", google_scholar: "https://scholar.google.com/x" },
+    });
+    expect((await perfilDe(ana)).enlaces).toEqual({
+      orcid: "https://orcid.org/0000-0002-1825-0097",
+      google_scholar: "https://scholar.google.com/x",
+    });
+
+    const formulario = new FormData();
+    formulario.set("enlaces.google_scholar", "https://scholar.google.com/y");
+    formulario.set("enlaces.orcid", "");
+    await guardar(ana, formulario);
+    expect((await perfilDe(ana)).enlaces).toEqual({ google_scholar: "https://scholar.google.com/y" });
+  });
+
+  it("un enlace inválido no guarda nada del perfil", async () => {
+    const respuesta = await actualizar(ana, {
+      resumen: "No debe guardarse",
+      enlaces: { orcid: "0000-0002-1825-0098" },
+    });
+    expect(respuesta).toMatchObject({
+      ok: false,
+      codigo: "VALIDACION",
+      errores: { "enlaces.orcid": [expect.any(String)] },
+    });
+    expect(await filasDe(ana)).toBe(0);
+  });
+
+  it("los enlaces de una cuenta no se ven ni se tocan desde otra", async () => {
+    await guardar(beto, { enlaces: { orcid: "0000-0002-1825-0097" } });
+    await guardar(ana, { enlaces: { orcid: "", scopus: "https://www.scopus.com/a" } });
+    expect((await perfilDe(beto)).enlaces).toEqual({ orcid: "https://orcid.org/0000-0002-1825-0097" });
+    expect((await perfilDe(ana)).enlaces).toEqual({ scopus: "https://www.scopus.com/a" });
+  });
+
+  it("borrar la cuenta borra sus enlaces", async () => {
+    await guardar(ana, { enlaces: { linkedin: "https://linkedin.com/in/ana" } });
+    await borrarCuenta(pool, ana.usuarioId);
+    const { rows } = await pool.query("select count(*)::int as n from enlace_academico where investigador_id = $1", [
+      ana.usuarioId,
+    ]);
+    expect(rows[0].n).toBe(0);
   });
 });

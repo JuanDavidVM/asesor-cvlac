@@ -1,4 +1,4 @@
-import { PATRON_MES, tipoPorClave } from "@/features/registros/catalogo";
+import { CAMPO_PADRE, problemaDeFormato, tipoPorClave } from "@/features/registros/catalogo";
 
 /**
  * Reconoce una hoja de producción tal como la lleva cada investigador.
@@ -74,28 +74,37 @@ function datoPorEncabezado(texto: string): Dato | null {
 }
 
 const REGLAS_TIPO: [RegExp, string][] = [
-  [/articul|revista/, "art"],
-  [/capitul/, "cap"],
-  [/libro/, "lib"],
-  [/patente|modelo de utilidad/, "pat"],
-  [/software|\bapp\b|aplicacion movil/, "soft"],
-  [/prototip|diseno industrial|planta piloto/, "tec"],
-  [/norma|regulacion/, "norma"],
-  [/consultor|concepto tecnico/, "cons"],
-  [/tesis|trabajo de grado|monografia/, "tes"],
-  [/proyect/, "proy"],
-  [/ponenc|congreso|conferenc|simposio/, "pon"],
-  [/taller|foro|feria|jornada|evento|charla/, "taller"],
-  [/divulg|podcast|video|blog|cartilla/, "dig"],
-  [/informe/, "inf"],
-  [/maestr|doctor|especializ|pregrado|licenciatur|tecnolog[oi] en/, "fa"],
-  [/curso|diplomad|seminario|certificacion/, "fc"],
-  [/experienc|cargo|docente|coordinac|laboral/, "exp"],
-  [/idioma|ingles|frances/, "idi"],
-  [/premio|reconocimiento|distincion|mencion/, "rec"],
-  [/jurado|par evaluador|evaluacion de/, "jur"],
-  [/obra|creacion artistica/, "obra"],
-  [/red de|redes de conocimiento/, "red"],
+  [/capitul/, "capitulo_libro"],
+  [/articul|revista/, "articulo"],
+  [/cartilla|manual|guia/, "manual_guia"],
+  [/libro de (texto|formacion)/, "libro_formacion"],
+  [/libro/, "libro"],
+  [/software|\bapp\b|aplicacion movil/, "software"],
+  [/prototip/, "prototipo"],
+  [/diseno industrial/, "diseno_industrial"],
+  [/planta piloto/, "planta_piloto"],
+  [/norma|regulacion/, "norma_regulacion"],
+  [/concepto tecnico/, "concepto_tecnico"],
+  [/consultor/, "consultoria"],
+  [/jurado/, "jurado_trabajo_grado"],
+  [/par evaluador/, "par_evaluador"],
+  [/tesis|trabajo de grado|monografia/, "trabajo_dirigido"],
+  [/proyect/, "proyecto"],
+  [/poster/, "evento_poster"],
+  [/ponenc|conferenc/, "evento_presentacion"],
+  [/congreso|simposio|taller|foro|feria|jornada|evento|charla/, "evento_cientifico"],
+  [/podcast|radio/, "contenido_sonoro"],
+  [/video|documental/, "contenido_audiovisual"],
+  [/blog|sitio web|pagina web|desarrollo web/, "desarrollo_web"],
+  [/informe tecnico/, "informe_tecnico"],
+  [/informe/, "investigacion"],
+  [/maestr|doctor|especializ|pregrado|licenciatur|tecnolog[oi] en/, "formacion_academica"],
+  [/curso|diplomad|seminario|certificacion/, "formacion_complementaria"],
+  [/experienc|cargo|docente|coordinac|laboral/, "experiencia"],
+  [/idioma|ingles|frances/, "idioma"],
+  [/premio|reconocimiento|distincion|mencion/, "reconocimiento"],
+  [/obra|creacion artistica/, "obra_producto"],
+  [/red de|redes de conocimiento/, "red_conocimiento"],
 ];
 
 /** Clave de tipo del catálogo a partir de un texto como «Artículo» o «Ponencia», o `null`. */
@@ -109,21 +118,29 @@ export interface FechaLeida {
   anio: number | null;
   /** `AAAA-MM` si el valor traía mes; si solo traía año, `null`. */
   mes: string | null;
+  /** `AAAA-MM-DD` si traía el día completo. */
+  dia: string | null;
 }
 
 /** Interpreta años, `AAAA-MM`, `DD/MM/AAAA` y números de serie de fecha de Excel. */
 export function leerFecha(valor: unknown): FechaLeida {
   const s = String(valor ?? "").trim();
-  const mes = (a: number, m: number) => (m >= 1 && m <= 12 ? `${a}-${String(m).padStart(2, "0")}` : null);
+  const dos = (n: number) => String(n).padStart(2, "0");
+  const armar = (a: number, m: number, d?: number): FechaLeida => {
+    const mes = m >= 1 && m <= 12 ? `${a}-${dos(m)}` : null;
+    const dia = mes && d ? `${mes}-${dos(d)}` : null;
+    const existe = dia && new Date(`${dia}T00:00:00Z`).toISOString().startsWith(dia);
+    return { anio: a, mes, dia: existe ? dia : null };
+  };
   let r: RegExpMatchArray | null;
   if (/^\d{5}(\.\d+)?$/.test(s) && Number(s) > 20_000 && Number(s) < 80_000) {
     const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(s)) * 86_400_000);
-    return { anio: d.getUTCFullYear(), mes: mes(d.getUTCFullYear(), d.getUTCMonth() + 1) };
+    return armar(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
   }
-  if ((r = s.match(/((?:19|20)\d{2})[-/.](\d{1,2})(?!\d)/))) return { anio: Number(r[1]), mes: mes(Number(r[1]), Number(r[2])) };
-  if ((r = s.match(/(\d{1,2})[-/.](\d{1,2})[-/.]((?:19|20)\d{2})/))) return { anio: Number(r[3]), mes: mes(Number(r[3]), Number(r[2])) };
-  if ((r = s.match(/(?:19|20)\d{2}/))) return { anio: Number(r[0]), mes: null };
-  return { anio: null, mes: null };
+  if ((r = s.match(/((?:19|20)\d{2})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?(?!\d)/))) return armar(Number(r[1]), Number(r[2]), r[3] ? Number(r[3]) : undefined);
+  if ((r = s.match(/(\d{1,2})[-/.](\d{1,2})[-/.]((?:19|20)\d{2})/))) return armar(Number(r[3]), Number(r[2]), Number(r[1]));
+  if ((r = s.match(/(?:19|20)\d{2}/))) return { anio: Number(r[0]), mes: null, dia: null };
+  return { anio: null, mes: null, dia: null };
 }
 
 function datoPorContenido(valores: string[]): Dato | null {
@@ -210,13 +227,11 @@ export function detectarColumnas(rejilla: string[][], elegidas: Record<number, D
 }
 
 /** Campos del catálogo donde cae cada dato genérico, por orden de preferencia. */
-const DESTINOS: Record<Exclude<Dato, "titulo" | "tipo" | "fecha" | "soporte" | "notas">, string[]> = {
-  medio: ["revista", "editorial", "evento", "medio", "espacio", "institucion", "entidad", "oficina", "libro"],
-  issn: ["issn", "isbn"],
-  doi: ["doi", "url"],
-  autores: ["autores", "titular"],
-  rol: ["rol", "participacion", "cargo"],
-  ciudad: ["ciudad"],
+const DESTINOS: Record<Exclude<Dato, "titulo" | "tipo" | "fecha" | "soporte" | "notas" | "issn" | "doi">, string[]> = {
+  medio: ["revista", "editorial", CAMPO_PADRE, "institucion", "entidad", "espacioEvento", "institucionSolicitante", "institucionFinanciadora", "medioVerificacion", "lugar", "libro"],
+  autores: ["coautores", "integrantes", "investigadores", "participantes", "orientados"],
+  rol: ["participacion", "rol", "tipoOrientacion", "informacionAdicional"],
+  ciudad: ["ciudad", "municipio"],
 };
 
 export interface FilaImportable {
@@ -224,16 +239,26 @@ export interface FilaImportable {
   fila: number;
   tipo: string | null;
   campos: Record<string, string>;
+  /** Sin estos datos no se puede guardar: la persona los completa antes de importar. */
+  falta: string[];
   /** Lo que no se pudo pasar y conviene revisar después. */
   avisos: string[];
 }
+
+const enUna = (v: string) => v.split(/\s*[;\n]\s*/).filter(Boolean).join("\n");
 
 /**
  * Convierte las filas de datos en registros listos para `importarRegistros`.
  * Una fila sin título se omite. Si no se reconoce el tipo, se usa
  * `tipoPorDefecto` (o queda `null` para que el investigador lo elija).
+ * `completados` lleva, por número de fila, lo que la persona escribió a mano.
  */
-export function filasImportables(rejilla: string[][], deteccion: Deteccion, tipoPorDefecto: string | null = null): FilaImportable[] {
+export function filasImportables(
+  rejilla: string[][],
+  deteccion: Deteccion,
+  tipoPorDefecto: string | null = null,
+  completados: Record<number, Record<string, string>> = {},
+): FilaImportable[] {
   const columnaDe = new Map<Dato, number>();
   for (const c of deteccion.columnas) if (c.dato) columnaDe.set(c.dato, c.indice);
 
@@ -249,33 +274,61 @@ export function filasImportables(rejilla: string[][], deteccion: Deteccion, tipo
 
     const tipoClave = inferirTipo(valor("tipo")) ?? inferirTipo(titulo) ?? tipoPorDefecto;
     const tipo = tipoClave ? tipoPorClave(tipoClave) : undefined;
-    const avisos: string[] = [];
-    const campos: Record<string, string> = {};
     if (!tipo) {
-      salida.push({ fila: i + 1, tipo: null, campos: { titulo }, avisos: ["No se reconoció el tipo de producto."] });
+      salida.push({ fila: i + 1, tipo: null, campos: { titulo }, falta: [], avisos: ["No se reconoció el tipo de producto."] });
       continue;
     }
-    const claves = new Set(tipo.campos.map((c) => c.clave));
-    campos[tipo.campoTitulo] = titulo.slice(0, 500);
+    const avisos: string[] = [];
+    const campos: Record<string, string> = {};
+    /** Lo deja en el campo si existe, está libre y tiene buena forma. */
+    const poner = (clave: string, v: string): boolean => {
+      const c = tipo.campos.find((x) => x.clave === clave);
+      if (!c || !v || campos[clave]) return false;
+      const listo = c.tipo === "lista" ? enUna(v) : v.slice(0, c.tipo === "largo" ? 4000 : 300);
+      if (problemaDeFormato(c, listo)) return false;
+      campos[clave] = listo;
+      return true;
+    };
+
+    if (tipo.clave === "experiencia") {
+      // En CvLAC la experiencia se llama como la institución; el cargo va aparte.
+      if (valor("medio")) {
+        poner("institucion", valor("medio"));
+        poner("informacionAdicional", [titulo, valor("rol")].filter(Boolean).join(". "));
+      } else poner("institucion", titulo);
+    } else campos[tipo.campoTitulo] = titulo.slice(0, 500);
 
     const fecha = leerFecha(valor("fecha"));
-    const campoMes = tipo.campos.find((c) => c.tipo === "mes");
-    if (campoMes && fecha.mes && PATRON_MES.test(fecha.mes)) campos[campoMes.clave] = fecha.mes;
-    else if (fecha.anio) avisos.push(`Solo tenía el año ${fecha.anio}: falta el mes.`);
+    const dondeFecha = tipo.campos.find((c) => c.tipo === "mes" || c.tipo === "fecha");
+    if (dondeFecha && fecha.anio) {
+      const completa = dondeFecha.tipo === "fecha" ? fecha.dia : fecha.mes;
+      // Formación, experiencia y proyectos no guardan un año sin mes.
+      const soloAnio = dondeFecha.tipo === "mes" && (tipo.clase === "producto" || tipo.clase === "publicacion");
+      if (completa) campos[dondeFecha.clave] = completa;
+      else if (soloAnio) campos[dondeFecha.clave] = String(fecha.anio);
+      if (!completa) avisos.push(dondeFecha.tipo === "fecha" ? `Falta el día exacto: la hoja dice ${valor("fecha")}.` : `Solo tenía el año ${fecha.anio}: falta el mes.`);
+    }
 
     for (const [dato, destinos] of Object.entries(DESTINOS) as [keyof typeof DESTINOS, string[]][]) {
       const v = valor(dato);
-      if (!v) continue;
-      let destino = destinos.find((k) => claves.has(k) && !campos[k]);
-      if (dato === "issn") destino = /^97[89]/.test(v.replace(/\D/g, "")) ? (claves.has("isbn") ? "isbn" : undefined) : claves.has("issn") ? "issn" : undefined;
-      if (destino) campos[destino] = v.slice(0, 500);
+      if (v) destinos.some((k) => poner(k, v));
     }
-    if (campos.issn && !/^\d{4}-\d{3}[\dXx]$/.test(campos.issn)) {
-      avisos.push(`El ISSN «${campos.issn}» no tiene el formato 0000-0000.`);
-      delete campos.issn;
-    }
-    if (valor("soporte")) avisos.push(`Adjunta el soporte «${valor("soporte")}» en Evidencias.`);
-    salida.push({ fila: i + 1, tipo: tipo.clave, campos, avisos });
+    const serie = valor("issn");
+    if (serie && !poner(/^97[89]/.test(serie.replace(/\D/g, "")) ? "isbn" : "issn", serie)) avisos.push(`«${serie}» no tiene forma de ISSN o ISBN.`);
+    const enlace = valor("doi");
+    if (enlace && !poner("doi", enlace)) poner("url", enlace) || poner("medioVerificacion", enlace);
+    if (valor("soporte")) avisos.push(`Adjunta el soporte «${valor("soporte")}» cuando esté importado.`);
+
+    const extra = completados[i + 1] ?? {};
+    for (const [k, v] of Object.entries(extra)) if (v.trim()) campos[k] = v.trim();
+    const falta = tipo.campos.filter((c) => c.minimo && (!campos[c.clave] || extra[c.clave] !== undefined)).map((c) => c.clave);
+    salida.push({ fila: i + 1, tipo: tipo.clave, campos, falta, avisos });
   }
   return salida;
 }
+
+/** Si la fila ya se puede guardar. `falta` conserva lo que se está escribiendo. */
+export const listaParaImportar = (f: FilaImportable): boolean => {
+  const tipo = f.tipo ? tipoPorClave(f.tipo) : undefined;
+  return Boolean(tipo) && tipo!.campos.every((c) => (!c.minimo || Boolean(f.campos[c.clave])) && !problemaDeFormato(c, f.campos[c.clave] ?? ""));
+};

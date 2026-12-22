@@ -198,7 +198,8 @@ La única mención admitida de `neon_auth` es la clave foránea de
 | Migración | Contenido | Estado en Neon |
 |---|---|---|
 | `0000_perfil_investigador` | `investigador` (perfil) | Aplicada |
-| `0001_trayectoria` | `registro`, `evidencia`, `recordatorio` | **Pendiente de aprobación** |
+| `0001` a `0018` | Publicaciones, trayectoria, recordatorios, evidencias, límites, autorización y productos | Aplicadas |
+| `0019_portada_y_marcas` | Tabla `destacado`; columnas `recordatorio.motivo` y `linea_investigacion.reportado_en` | **Pendiente de aprobación** |
 
 ---
 

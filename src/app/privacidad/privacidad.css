@@ -1,0 +1,39 @@
+.politica {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+  line-height: 1.6;
+  color: var(--tinta-2);
+}
+.politica-logo {
+  display: inline-flex;
+  margin-bottom: 24px;
+}
+.politica h1 {
+  font-size: 26px;
+  line-height: 1.25;
+  color: var(--tinta);
+}
+.politica h2 {
+  margin-top: 28px;
+  font-size: 17px;
+  color: var(--tinta);
+}
+.politica p,
+.politica ul {
+  margin-top: 10px;
+}
+.politica ul {
+  padding-left: 20px;
+}
+.politica li + li {
+  margin-top: 4px;
+}
+.politica-version {
+  font-size: 13px;
+  color: var(--gris);
+}
+.politica-pie {
+  margin-top: 36px;
+  font-size: 14px;
+}

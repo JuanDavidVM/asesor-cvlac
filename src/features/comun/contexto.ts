@@ -1,67 +1,29 @@
 import "@/server/solo-servidor";
 
-import { DrizzleQueryError } from "drizzle-orm";
-
-import { exigirSesionVerificada, type FuenteDeSesion } from "@/server/auth/sesion";
+import { esViolacionClaveForanea } from "@/server/db/errores";
 import type { BaseDeDatos } from "@/server/db/connection";
 import { investigador } from "@/server/db/schema";
-import { aRespuestaError, ErrorNoEncontrado, exito, type Respuesta } from "@/server/errors";
+import { ErrorNoEncontrado } from "@/server/errors";
+import { escrituraPrivada, operacionPrivada, type Contexto, type Dependencias } from "@/server/operacion";
 
 /**
- * Piezas comunes de las operaciones privadas de la trayectoria.
- *
- * Igual que en el perfil: `usuarioId` sale SIEMPRE del puerto de sesión y las
- * dependencias se inyectan para que las pruebas usen una sesión ficticia y una
- * base local.
+ * Atajos sobre `server/operacion.ts` para los módulos cuya validación necesita
+ * datos de la base (por ejemplo, el tipo del registro que se edita).
  */
-export interface Contexto {
-  db: BaseDeDatos;
-  usuarioId: string;
-}
+export type { Contexto, Dependencias };
 
-export interface Dependencias {
-  fuente: FuenteDeSesion;
-  obtenerDb: () => BaseDeDatos;
-}
+export const conSesion = <T>(d: Dependencias, caso: (contexto: Contexto) => Promise<T>) => operacionPrivada(d, () => caso);
 
-/**
- * Comprueba la sesión, ejecuta el caso de uso y traduce cualquier error a la
- * forma única de respuesta. La sesión se comprueba antes de validar o abrir la
- * base.
- */
-export async function conSesion<T>(
-  { fuente, obtenerDb }: Dependencias,
-  caso: (contexto: Contexto) => Promise<T>,
-): Promise<Respuesta<T>> {
-  try {
-    const { usuarioId } = await exigirSesionVerificada(fuente);
-    return exito(await caso({ db: obtenerDb(), usuarioId }));
-  } catch (error) {
-    return aRespuestaError(error);
-  }
-}
+/** Lo que crea, cambia o borra: además cuenta para el límite de escrituras. */
+export const conEscritura = <T>(d: Dependencias, caso: (contexto: Contexto) => Promise<T>) => escrituraPrivada(d, () => caso);
 
-const VIOLACION_CLAVE_FORANEA = "23503";
-
-export function codigoPostgres(error: unknown): unknown {
-  const causa: unknown = error instanceof DrizzleQueryError ? error.cause : error;
-  return causa && typeof causa === "object" && "code" in causa ? causa.code : undefined;
-}
-
-type Ejecutor = Pick<BaseDeDatos, "insert">;
-
-/**
- * Crea la fila de `investigador` si aún no existe. Una cuenta nueva puede no
- * tenerla: se crea al guardar el perfil o, como aquí, al guardar su primer dato.
- */
-export async function asegurarInvestigador(db: Ejecutor, usuarioId: string): Promise<void> {
+/** Crea la fila de `investigador` si aún no existe: nace con el primer dato. */
+export async function asegurarInvestigador(db: Pick<BaseDeDatos, "insert">, usuarioId: string): Promise<void> {
   try {
     await db.insert(investigador).values({ id: usuarioId }).onConflictDoNothing();
   } catch (error) {
     // La cuenta se borró mientras su sesión seguía abierta.
-    if (codigoPostgres(error) === VIOLACION_CLAVE_FORANEA) {
-      throw new ErrorNoEncontrado("La cuenta no existe.");
-    }
+    if (esViolacionClaveForanea(error)) throw new ErrorNoEncontrado("La cuenta no existe.");
     throw error;
   }
 }

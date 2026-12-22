@@ -1,142 +1,104 @@
 import { describe, expect, it } from "vitest";
 
-import { detectarFormato, limpiarNombre } from "@/features/evidencias/casos-de-uso";
-import { sumarDias } from "@/features/recordatorios/casos-de-uso";
-import {
-  anioDe,
-  calcularEstado,
-  codigoRegistro,
-  faltantes,
-  problemaDeFormato,
-  resumir,
-  TIPOS,
-  tipoPorClave,
-} from "@/features/registros/catalogo";
-import { validarCampos } from "@/features/registros/validaciones";
-import { ErrorValidacion } from "@/server/errors";
+import { TIPOS_PRODUCTO } from "@/features/productos/catalogo";
+import { esquemaProducto } from "@/features/productos/validaciones";
+import { esquemaExperiencia } from "@/features/experiencia/validaciones";
+import { esquemaFormacion } from "@/features/formacion/validaciones";
+import { esquemaIdioma } from "@/features/idiomas/validaciones";
+import { esquemaLinea } from "@/features/lineas/validaciones";
+import { esquemaProyecto } from "@/features/proyectos/validaciones";
+import { esquemaPublicacion } from "@/features/publicaciones/validaciones";
+import { esIcono } from "@/components/iconos";
+import { CAMPO_PADRE, camposVigentes, codigoRegistro, enLista, esperaSoporte, FAMILIAS, problemaDeFormato, resumir, TIPOS, tipoPorClave, type CampoCatalogo, type TipoRegistro } from "@/features/registros/catalogo";
+import { aEntrada, deFila, errorDeCampo } from "@/features/registros/conversion";
+import { TIPOS_PROPIOS } from "@/features/registros/propios";
 
-const HOY = new Date(2026, 5, 15); // 15 de junio de 2026
+/** Un valor válido para cada campo, según su tipo. */
+function valorDe(c: CampoCatalogo): string {
+  switch (c.origen?.tipo) {
+    case "issn":
+      return "1234-567X";
+    case "isbn":
+      return "978-958-15481-8-8";
+    case "doi":
+      return "10.1145/1067268";
+    case "url":
+      return "https://ejemplo.test/x";
+  }
+  if (c.tipo === "opcion" || c.tipo === "varios") return c.opciones![0]!;
+  if (c.tipo === "mes") return "2024-03";
+  if (c.tipo === "fecha") return "2024-03-15";
+  if (c.tipo === "numero") return String(Math.max(12, c.origen?.tipo === "numero" ? (c.origen.min ?? 0) : 0));
+  if (c.tipo === "lista") return "Ficticia, Ana\nEjemplo, Luis";
+  if (c.clave === "valor" || c.clave.startsWith("pagina") || c.clave === "promedio") return "4";
+  return `Texto de ${c.clave}`;
+}
+const ESQUEMA = { publicacion: esquemaPublicacion, formacion: esquemaFormacion, experiencia: esquemaExperiencia, proyecto: esquemaProyecto, idioma: esquemaIdioma, linea: esquemaLinea, producto: esquemaProducto };
+/** Lleno, sin lo que otro valor hace imposible. */
+function lleno(t: TipoRegistro): Record<string, string> {
+  const v = Object.fromEntries(t.campos.map((c) => [c.clave, valorDe(c)]));
+  if (t.clase === "experiencia") v.fechaFin = "";
+  const aplican = new Set(camposVigentes(t, v).map((c) => c.clave));
+  return Object.fromEntries(Object.entries(v).filter(([k, x]) => x && aplican.has(k) && k !== CAMPO_PADRE));
+}
 
-const ARTICULO_COMPLETO = {
-  titulo: "Un artículo ficticio",
-  revista: "Revista Ficticia",
-  issn: "1234-567X",
-  doi: "10.0000/ficticio",
-  fecha: "2025-08",
-  autores: "Ana Ficticia",
-};
-
-describe("catálogo de tipos", () => {
-  it("cada tipo tiene un campo título que existe", () => {
-    for (const tp of TIPOS) {
-      expect(tp.campos.some((c) => c.clave === tp.campoTitulo), tp.clave).toBe(true);
-    }
+describe("catálogo unido", () => {
+  it("contiene todos los tipos del servidor, una vez cada uno", () => {
+    expect(TIPOS).toHaveLength(TIPOS_PROPIOS.length + TIPOS_PRODUCTO.length);
+    expect(new Set(TIPOS.map((t) => t.clave)).size).toBe(TIPOS.length);
   });
-
-  it("solo la idea de investigación no exige soporte", () => {
-    expect(TIPOS.filter((tp) => !tp.requiereSoporte).map((tp) => tp.clave)).toEqual(["idi"]);
+  it.each(TIPOS.map((t) => [t.clave, t] as const))("%s tiene título, descripción, familia, lugar en CvLAC y dibujo", (_, t) => {
+    expect(t.campos.find((c) => c.clave === t.campoTitulo)?.minimo).toBe(true);
+    expect(t.descripcion).not.toBe("");
+    expect(t.rutaCvlac).not.toBe("");
+    expect(FAMILIAS.some((f) => f.clave === t.familia)).toBe(true);
+    expect(esIcono(t.clave)).toBe(true);
   });
-});
-
-describe("formato", () => {
-  const fecha = tipoPorClave("art")!.campos.find((c) => c.clave === "fecha")!;
-  const issn = tipoPorClave("art")!.campos.find((c) => c.clave === "issn")!;
-
-  it("acepta año-mes y rechaza otros formatos o meses futuros", () => {
-    expect(problemaDeFormato(fecha, "2025-08", HOY)).toBeNull();
-    expect(problemaDeFormato(fecha, "2025-13", HOY)).not.toBeNull();
-    expect(problemaDeFormato(fecha, "08/2025", HOY)).not.toBeNull();
-    expect(problemaDeFormato(fecha, "2026-07", HOY)).not.toBeNull();
-    expect(problemaDeFormato(fecha, "", HOY)).toBeNull();
-  });
-
-  it("revisa el ISSN", () => {
-    expect(problemaDeFormato(issn, "1234-5678", HOY)).toBeNull();
-    expect(problemaDeFormato(issn, "12345678", HOY)).not.toBeNull();
-  });
-});
-
-describe("faltantes y estado", () => {
-  it("lista campos vacíos, mal escritos y el soporte", () => {
-    const lista = faltantes({ tipo: "art", campos: { titulo: "X", issn: "mal" }, evidencias: 0 }, HOY);
-    const claves = lista.map((f) => f.clave);
-    expect(claves).toContain("issn");
-    expect(claves).toContain("doi");
-    expect(claves).toContain("_soporte");
-    expect(claves).not.toContain("titulo");
-  });
-
-  it("recorre el ciclo pendiente → preparado → reportado → actualizar", () => {
-    const base = { tipo: "art", campos: ARTICULO_COMPLETO, reportadoEn: null, cambiadoTrasReporte: false };
-    expect(calcularEstado({ ...base, evidencias: 0 }, HOY)).toBe("pendiente");
-    expect(calcularEstado({ ...base, evidencias: 1 }, HOY)).toBe("preparado");
-    expect(calcularEstado({ ...base, evidencias: 1, reportadoEn: HOY }, HOY)).toBe("reportado");
-    expect(calcularEstado({ ...base, evidencias: 1, reportadoEn: HOY, cambiadoTrasReporte: true }, HOY)).toBe("actualizar");
-  });
-
-  it("la idea de investigación queda preparada sin soporte", () => {
-    const idi = tipoPorClave("idi")!;
-    const campos = Object.fromEntries(idi.campos.map((c) => [c.clave, c.tipo === "mes" ? "2025-01" : "x"]));
-    expect(calcularEstado({ tipo: "idi", campos, evidencias: 0, reportadoEn: null, cambiadoTrasReporte: false }, HOY)).toBe(
-      "preparado",
-    );
-  });
-
-  it("deriva año, código y resumen", () => {
-    expect(anioDe("art", ARTICULO_COMPLETO)).toBe(2025);
-    expect(anioDe("art", { titulo: "x" })).toBeNull();
-    expect(codigoRegistro(7)).toBe("CV-0007");
-    expect(resumir(["pendiente", "preparado", "reportado", "actualizar"])).toEqual({
-      total: 4,
-      pendientes: 1,
-      preparados: 1,
-      reportados: 1,
-      actualizar: 1,
-      avance: 50,
-    });
-    expect(resumir([]).avance).toBe(0);
+  it("solo idiomas y líneas no llevan soporte", () => {
+    expect(TIPOS.filter((t) => !t.requiereSoporte).map((t) => t.clave).sort()).toEqual(["idioma", "linea_investigacion"]);
+    expect(esperaSoporte({ tipo: "articulo", evidencias: 0 })).toBe(true);
+    expect(esperaSoporte({ tipo: "articulo", evidencias: 1 })).toBe(false);
   });
 });
 
-describe("validarCampos", () => {
-  it("recorta, descarta vacíos y claves ajenas al catálogo", () => {
-    expect(validarCampos("art", { titulo: "  Hola  ", revista: "", otra: "x" }, { hoy: HOY })).toEqual({ titulo: "Hola" });
+describe("conversión con las tablas", () => {
+  it.each(TIPOS.map((t) => [t.clave, t] as const))("%s: lo que se escribe lo acepta el servidor y vuelve igual", (_, t) => {
+    const campos = lleno(t);
+    for (const c of t.campos) if (campos[c.clave]) expect(problemaDeFormato(c, campos[c.clave]!), c.clave).toBeNull();
+    const r = ESQUEMA[t.clase].safeParse(aEntrada(t, campos));
+    expect(r.success, JSON.stringify(r.error?.issues)).toBe(true);
+    expect(deFila(t, r.data as Record<string, unknown>)).toEqual(campos);
   });
-
-  it("exige el título al crear e indexa errores por fila", () => {
-    try {
-      validarCampos("art", { revista: "R" }, { prefijo: "filas.2.", hoy: HOY });
-      expect.unreachable();
-    } catch (e) {
-      expect(e).toBeInstanceOf(ErrorValidacion);
-      expect(Object.keys((e as ErrorValidacion).errores)).toEqual(["filas.2.campos.titulo"]);
-    }
+  it.each(TIPOS.map((t) => [t.clave, t] as const))("%s: con lo mínimo basta para guardar", (_, t) => {
+    const todo = lleno(t);
+    const minimo = Object.fromEntries(t.campos.filter((c) => c.minimo && c.clave !== CAMPO_PADRE).map((c) => [c.clave, todo[c.clave]!]));
+    const r = ESQUEMA[t.clase].safeParse(aEntrada(t, minimo));
+    expect(r.success, JSON.stringify(r.error?.issues)).toBe(true);
   });
-
-  it("rechaza formatos inválidos y valores demasiado largos", () => {
-    expect(() => validarCampos("art", { titulo: "x", fecha: "2099-01" }, { hoy: HOY })).toThrow(ErrorValidacion);
-    expect(() => validarCampos("art", { titulo: "x".repeat(501) }, { hoy: HOY })).toThrow(ErrorValidacion);
-    expect(() => validarCampos("nada", {}, { hoy: HOY })).toThrow(ErrorValidacion);
+  it("lleva cada error a su campo del formulario", () => {
+    expect(errorDeCampo(tipoPorClave("articulo")!, "anio")).toBe("campos.fecha");
+    expect(errorDeCampo(tipoPorClave("software")!, "ciudad")).toBe("campos.ciudad");
+    expect(errorDeCampo(tipoPorClave("evento_presentacion")!, "padreId")).toBe("campos.dentro");
+    expect(errorDeCampo(tipoPorClave("software")!, "_general")).toBe("_general");
   });
 });
 
-describe("evidencias y recordatorios (puro)", () => {
-  it("detecta el formato por el contenido, no por el nombre", () => {
-    expect(detectarFormato(new TextEncoder().encode("%PDF-1.7 ..."))).toBe("application/pdf");
-    expect(detectarFormato(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe("image/png");
-    expect(detectarFormato(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
-    expect(detectarFormato(new TextEncoder().encode("<html>"))).toBeNull();
+describe("ayudas de escritura", () => {
+  const campo = (tipo: string, clave: string) => tipoPorClave(tipo)!.campos.find((c) => c.clave === clave)!;
+  it("acepta un año solo o con mes", () => {
+    for (const v of ["2025", "2025-08", ""]) expect(problemaDeFormato(campo("articulo", "fecha"), v)).toBeNull();
+    for (const v of ["25", "2025-13", "08/2025"]) expect(problemaDeFormato(campo("articulo", "fecha"), v)).not.toBeNull();
   });
-
-  it("limpia nombres de archivo", () => {
-    const nombre = limpiarNombre("../../secreto\u0000.pdf");
-    expect(nombre).not.toContain("/");
-    expect(nombre).not.toContain("\u0000");
-    expect(nombre.endsWith(".pdf")).toBe(true);
+  it("abre los datos del registro solo si el software lo tiene", () => {
+    const software = tipoPorClave("software")!;
+    const claves = (v: Record<string, string>) => camposVigentes(software, v).map((c) => c.clave);
+    expect(claves({})).not.toContain("numeroRegistro");
+    expect(claves({ productoTiene: "Ninguno" })).not.toContain("numeroRegistro");
+    expect(claves({ productoTiene: "Registro" })).toContain("numeroRegistro");
   });
-
-  it("suma días cruzando meses y años", () => {
-    expect(sumarDias("2026-01-28", 7)).toBe("2026-02-04");
-    expect(sumarDias("2026-12-30", 7)).toBe("2027-01-06");
+  it("código estable, listas y resumen", () => {
+    expect(codigoRegistro("3f0a1b2c-0000-4000-8000-000000000000")).toBe("CV-3F0A");
+    expect(enLista(" a \n\n b\r\n")).toEqual(["a", "b"]);
+    expect(resumir(["pendiente", "preparado", "reportado", "actualizar"])).toEqual({ total: 4, pendientes: 1, preparados: 1, reportados: 1, actualizar: 1, avance: 50 });
   });
 });

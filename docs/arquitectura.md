@@ -1,6 +1,6 @@
 # Arquitectura de Asesor CvLAC (Trayecta)
 
-**Última actualización:** 2026-12-02
+**Última actualización:** 2026-12-22
 
 ## 1. Vista general
 
@@ -9,7 +9,8 @@
 | Aplicación | Next.js 16 App Router, React 19, TypeScript estricto | Pantallas, Server Actions y rutas de API en un solo proyecto |
 | Persistencia | PostgreSQL 17 en Neon, Drizzle ORM, driver `pg` | Consultas, restricciones y migraciones SQL versionadas |
 | Identidad | Neon Managed Better Auth (`@neon/auth`) detrás de un puerto de sesión | Cuentas, verificación por código y sesiones |
-| Evidencias | Columna `bytea` en PostgreSQL, hasta 4 MB por archivo | Soportes privados con descarga autorizada ([ADR-0003](adr/0003-evidencias-en-postgresql.md)) |
+| Evidencias | Neon Object Storage, hasta 5 MB por archivo, con enlaces firmados | Soportes privados ([ADR-0009](adr/0009-un-solo-modelo-de-datos.md)) |
+| Grupos y semilleros | GrupLAC y la página de Unicamacho, guardados en la base | Fichas, requisitos y comparación ([ADR-0011](adr/0011-grupos-desde-gruplac.md)) |
 | Excel | Lector y escritor propios de `.xlsx` y `.csv`, sin dependencias | Importar y exportar la producción ([ADR-0004](adr/0004-excel-sin-dependencias.md)) |
 | Checklist | Catálogo de tipos versionado en el repositorio | Qué le falta a cada registro y su estado ([ADR-0005](adr/0005-catalogo-de-tipos-y-estado-calculado.md)) |
 
@@ -22,12 +23,14 @@ flowchart LR
     T -->|SQL por pg| D[(Neon PostgreSQL)]
     A --- D
     I -. copia campo por campo .-> C[CvLAC<br/>MinCiencias]
+    G[GrupLAC<br/>página pública] -. cada lunes .-> T
     I -. sube su hoja .-> X[[Excel / CSV]]
     X --> T
 ```
 
-Trayecta **no** se conecta con CvLAC ni con MinCiencias. Prepara cada registro en
-el orden de CvLAC y la persona lo copia a mano; luego lo marca como reportado.
+El servidor de Trayecta **no** entra a CvLAC. Prepara cada registro en su orden y la
+persona lo copia, o lo llena el bot en su propio navegador y sesión; ella guarda. De
+MinCiencias solo se leen páginas públicas de GrupLAC.
 
 ## 2. Capas
 
@@ -76,15 +79,23 @@ Toda operación devuelve la misma forma: `{ ok: true, datos }` o
 | `src/app/page.tsx` | Entrada: portada pública sin sesión; inicio con sesión |
 | `src/app/_portada` | Portada pública (de la maqueta) |
 | `src/app/(publico)` | Acceso, crear cuenta, verificar correo, recuperar contraseña |
-| `src/app/(privado)` | Pantallas con sesión: inicio, registros, importar, evidencias, recordatorios, trayectoria, copiar, guía, perfil |
-| `src/app/api` | `auth`, subida y descarga de evidencias, exportación y plantilla de Excel |
+| `src/app/(privado)` | Pantallas con sesión: inicio, registros, importar, copiar, guía, perfil, cuenta, portada y seguimiento |
+| `src/app/api` | `auth`, vista y descarga de evidencias, imágenes de la portada, exportación y plantilla de Excel |
 | `src/components/ui.tsx` | Piezas compartidas de interfaz |
 | `src/features/auth` | Registro, verificación, acceso y recuperación |
 | `src/features/perfil` | Perfil del investigador |
-| `src/features/registros` | Catálogo de tipos, checklist, estado, CRUD, reporte e importación |
+| `src/features/registros` | La vista única: catálogo unido, conversión, estado e importación |
+| `src/features/{publicaciones,formacion,experiencia,proyectos,idiomas,lineas,productos}` | Reglas, validación y consultas de cada categoría |
+| `src/features/cuenta` | Autorización de datos, copia y borrado (Ley 1581) |
 | `src/features/evidencias` | Subida, vínculo, descarga y borrado de soportes |
 | `src/features/recordatorios` | Recordatorios y su cierre automático |
 | `src/features/excel` | Lectura y escritura de `.xlsx`/`.csv`, detección de columnas |
+| `src/features/destacados` | Publicaciones de la portada ([ADR-0006](adr/0006-publicaciones-y-rol-de-administrador.md)) |
+| `src/features/grupos` | Grupos, semilleros, requisitos de MinCiencias y comparación ([contratos](contratos-grupos.md)) |
+| `src/features/seguimiento` | Lo único que lee otra cuenta, y solo con permiso ([ADR-0010](adr/0010-seguimiento-con-permiso.md)) |
+| `src/features/cvlac` | Lo que se lleva a CvLAC y el botón ya armado ([Llevar a CvLAC](asistente-cvlac.md)) |
+| `src/features/asistente` | Responder preguntas, con reglas o con un modelo ([ADR-0008](adr/0008-asistente-de-preguntas-con-varios-modelos.md)) |
+| `marcador`, `extension` | El bot que corre dentro de CvLAC, y su empaque como extensión |
 | `src/features/comun` | Contexto y dependencias compartidas |
 | `src/server/auth` | Puerto de sesión, guardias de ruta, instancia de Neon Auth |
 | `src/server/db/schema` | **Solo** tablas de `public`. Es lo que lee `drizzle-kit` |
@@ -97,91 +108,91 @@ Toda operación devuelve la misma forma: `{ ok: true, datos }` o
 ```mermaid
 erDiagram
     NEON_AUTH_USER ||--|| INVESTIGADOR : "mismo id"
-    INVESTIGADOR ||--o{ REGISTRO : posee
-    INVESTIGADOR ||--o{ EVIDENCIA : posee
-    INVESTIGADOR ||--o{ RECORDATORIO : posee
-    REGISTRO |o--o{ EVIDENCIA : respalda
-    REGISTRO |o--o{ RECORDATORIO : contextualiza
+    INVESTIGADOR ||--o{ PUBLICACION : posee
+    INVESTIGADOR ||--o{ FORMACION : posee
+    INVESTIGADOR ||--o{ EXPERIENCIA : posee
+    INVESTIGADOR ||--o{ PROYECTO : posee
+    INVESTIGADOR ||--o{ IDIOMA : posee
+    INVESTIGADOR ||--o{ LINEA_INVESTIGACION : posee
+    INVESTIGADOR ||--o{ PRODUCTO : posee
+    INVESTIGADOR ||--o{ ENLACE_ACADEMICO : posee
+    INVESTIGADOR ||--o{ AUTORIZACION_DATOS : otorga
+    INVESTIGADOR |o--o{ DESTACADO : publica
+    PRODUCTO |o--o{ PRODUCTO : contiene
+    EVIDENCIA }o--|| REGISTRO : "respalda exactamente uno"
+    RECORDATORIO }o--o| REGISTRO : "puede referirse a uno"
 
-    NEON_AUTH_USER {
-        uuid id PK
-        text name
-        text email
-        bool emailVerified
+    GRUPO {
+        varchar clave "sin relación: es público"
+        jsonb datos "leídos de GrupLAC"
     }
-    INVESTIGADOR {
-        uuid id PK "FK neon_auth.user"
-        varchar titulo_profesional
-        varchar area_investigacion
-        varchar institucion
-        text resumen
-        timestamptz actualizado_en
+    SEMILLERO {
+        varchar clave
+        varchar grupo "clave, o vacío"
     }
     REGISTRO {
-        uuid id PK
-        uuid investigador_id FK
-        int numero "consecutivo, CV-0007"
+        nota no_es_tabla "cualquiera de las anteriores, salvo línea"
+    }
+    PRODUCTO {
         varchar tipo "clave del catálogo"
+        uuid padre_id "la ponencia, en su evento"
         varchar titulo
-        int anio
         jsonb campos
         timestamptz reportado_en
-        bool cambiado_tras_reporte
-        varchar origen "manual | importado"
     }
     EVIDENCIA {
-        uuid id PK
-        uuid investigador_id FK
-        uuid registro_id FK "nullable"
-        varchar nombre
-        varchar tipo_mime
-        int tamano
-        varchar clase
-        bytea contenido
+        varchar clave "archivo en Neon Object Storage"
+        timestamptz confirmada_en
     }
     RECORDATORIO {
-        uuid id PK
-        uuid investigador_id FK
-        uuid registro_id FK "nullable"
-        varchar titulo
-        text nota
         date fecha
-        varchar motivo "soporte | campos | reporte"
+        smallint aviso_dias "correo"
+        varchar motivo "soporte, campos, reporte"
         timestamptz completado_en
     }
 ```
 
-- `neon_auth` lo gestiona Managed Better Auth. Nuestras migraciones solo tocan
+- `neon_auth` lo gestiona Managed Better Auth. Las migraciones solo tocan
   `public` ([ADR-0002](adr/0002-driver-postgresql-y-frontera-neon-auth.md)).
-- Borrar un investigador borra en cascada sus registros, evidencias y
-  recordatorios. Borrar un registro deja sus evidencias y recordatorios sin
-  vincular (`set null`).
-- `(investigador_id, numero)` es único: el consecutivo se asigna dentro de una
-  transacción que bloquea la fila del investigador.
-- El **estado no se guarda**: se calcula con el catálogo, las evidencias y la
-  marca de reporte.
+- `features/registros` reúne esas tablas en una sola lista para las pantallas y
+  escribe con los casos de uso de cada una
+  ([ADR-0009](adr/0009-un-solo-modelo-de-datos.md)).
+- Borrar un registro borra sus evidencias; los recordatorios se conservan sin
+  enlace. Borrar la cuenta borra todo.
+- El **estado no se guarda**: sale del checklist y de las fechas.
+
+```mermaid
+flowchart LR
+    P[Pantallas, Excel,<br/>asistente y bot] --> R[features/registros<br/>una vista, un catálogo]
+    R --> C1[publicaciones]
+    R --> C2[formación, experiencia,<br/>proyectos, idiomas, líneas]
+    R --> C3[productos: 65 tipos]
+    C1 & C2 & C3 --> DB[(PostgreSQL)]
+    P --> E[evidencias] --> S[(Neon Object Storage)]
+    E --> DB
+    P --> A[recordatorios] --> DB
+    A --> M[Avisos por correo]
+```
 
 ## 5. Ciclo de vida de un registro
 
 ```mermaid
 stateDiagram-v2
     [*] --> Pendiente: crear o importar
-    Pendiente --> Preparado: se completan los campos<br/>y llega el soporte
-    Preparado --> Pendiente: se borra un campo<br/>o el soporte
-    Preparado --> Reportado: «Ya lo pasé a CvLAC»
-    Reportado --> Actualizar: se edita después de reportar
+    Pendiente --> Preparado: tiene lo que CvLAC exige
+    Preparado --> Pendiente: se borra un dato exigido
+    Preparado --> Reportado: «Ya está en CvLAC»
+    Reportado --> Actualizar: se edita después
     Actualizar --> Reportado: se vuelve a marcar
-    Reportado --> Preparado: deshacer reporte<br/>(nada falta)
-    Reportado --> Pendiente: deshacer reporte<br/>(algo falta)
-    Reportado --> [*]
+    Reportado --> Preparado: deshacer
 ```
 
 | Estado | Regla |
 |---|---|
-| `pendiente` | Falta un campo requerido, un campo tiene formato inválido o falta el soporte exigido |
-| `preparado` | Nada falta; aparece «Copiar a CvLAC» |
+| `pendiente` | Falta un campo que CvLAC marca con asterisco |
+| `preparado` | No falta nada exigido. El soporte se recomienda, no bloquea |
 | `reportado` | La persona confirmó que ya está en CvLAC |
-| `actualizar` | Cambió después de reportado; CvLAC muestra una versión anterior |
+| `actualizar` | Cambió después de marcarlo |
 
 ## 6. Flujos principales
 
@@ -193,19 +204,22 @@ sequenceDiagram
     participant P as Pantalla Registros
     participant S as Servidor
     participant D as PostgreSQL
+    participant A as Object Storage
     U->>P: Clic en un faltante desde Inicio
     P->>P: Abre el registro con el campo enfocado
     U->>P: Escribe y guarda
     P->>S: actualizarRegistro({ id, campos })
     S->>S: Sesión da el propietario y valida con el catálogo
-    S->>D: UPDATE ... WHERE id AND investigador_id
+    S->>D: UPDATE ... WHERE id AND propietario_id
     S-->>P: Registro con estado y faltantes recalculados
     U->>P: Sube el soporte
-    P->>S: POST /api/evidencias (archivo, registroId)
-    S->>S: Valida firma de bytes y tamaño
-    S->>D: INSERT evidencia
+    P->>S: prepararSubida
+    S-->>P: URL firmada
+    P->>A: PUT del archivo
+    P->>S: confirmarSubida
+    S->>A: Comprueba tamaño y firma de bytes
+    S->>D: Confirma la evidencia
     S->>D: Completa recordatorios con motivo «soporte»
-    S-->>P: 201
     P-->>U: Estado «Preparado» y botón «Copiar a CvLAC»
 ```
 
@@ -225,7 +239,7 @@ sequenceDiagram
     loop Lotes de hasta 200 filas
         B->>S: importarRegistros({ filas })
         S->>S: Valida cada fila (errores filas.N.campos.x)
-        S->>D: INSERT en una transacción con consecutivos
+        S->>D: INSERT en una transacción
         S-->>B: { importados }
     end
     B-->>U: Resumen e ir a Registros
@@ -250,6 +264,19 @@ sequenceDiagram
     P->>U: Siguiente registro
 ```
 
+### Preguntar
+
+```mermaid
+flowchart LR
+    Q[Pregunta] --> R{¿La entienden<br/>las reglas?}
+    R -- Sí --> A[Respuesta con sus datos y botones]
+    R -- No --> M{¿Hay modelo<br/>configurado?}
+    M -- No --> N[Dice qué sí sabe]
+    M -- Sí --> L[Modelo: títulos y estados, sin correo ni archivos]
+    L --> V[Se valida y se enlaza solo lo propio] --> A
+    L -- falla --> N
+```
+
 ## 7. Seguridad
 
 ```mermaid
@@ -257,7 +284,7 @@ flowchart LR
     R[Petición] --> G{¿Sesión válida y<br/>correo verificado?}
     G -- No --> E401[NO_AUTENTICADO]
     G -- Sí --> O[usuarioId = sesión.sub]
-    O --> Q[Consulta con<br/>WHERE investigador_id = usuarioId]
+    O --> Q[Consulta con<br/>WHERE propietario_id = usuarioId]
     Q -- 0 filas --> E404[NO_ENCONTRADO]
     Q -- fila propia --> OK[Respuesta]
 ```
@@ -270,6 +297,10 @@ flowchart LR
   `Cache-Control: private, no-store` y `X-Content-Type-Options: nosniff`.
 - Las evidencias se validan por **firma de bytes** (PDF, PNG, JPEG), no por la
   extensión.
+- El rol de administrador se lee de la base en cada operación; la app nunca lo escribe.
+- Lo de otra cuenta solo se lee en `features/seguimiento`: exige rol de administrador **y** el permiso de esa persona.
+- El asistente de CvLAC no ve la contraseña ni presiona Guardar. Lo que devuelve solo propone: la persona confirma.
+- Las respuestas de un modelo se validan y nunca ejecutan cambios.
 - `src/server/db/client.ts` lleva `server-only`: importarlo desde el cliente
   rompe el build a propósito.
 
