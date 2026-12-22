@@ -3019,3 +3019,5 @@ a.perfil-falta { display: flex; align-items: center; text-decoration: none; }
 .copiable span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .copiable svg { flex: none; color: var(--azul); }
 .asis-pasos .agregar-extension { margin: 0 9px 10px; }
+.asis-pasos .boton-quitado, .boton-quitado { margin: 6px 0 0; color: var(--gris); font-size: var(--t1); }
+.asis-pasos .boton-listo, .asis-pasos .boton-quitado { margin-left: 10px; margin-right: 10px; }

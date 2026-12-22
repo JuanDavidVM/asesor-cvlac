@@ -329,6 +329,7 @@ Para cambiar una publicación, ábrela. Para retirarla, toca la papelera.
 | Problema | Solución |
 |---|---|
 | El botón muestra un globo y no el logo | Es normal: el navegador no permite otro icono en ese tipo de botón |
+| Quité el botón de la barra | En **CvLAC, Con asistente**, toca **Ponerlo otra vez** y arrástralo |
 | Toco el botón y no pasa nada en CvLAC | Recarga CvLAC y tócalo otra vez. Si sigue igual, en Trayecta usa **Ponerlo otra vez** |
 | No se abre CvLAC | El navegador bloqueó la ventana. Permite las ventanas emergentes de Trayecta |
 | El bot pide pegar la lista | Se cerró la pestaña de Trayecta. Vuelve a **CvLAC**, toca **Llevar** y pega con `Ctrl V` |

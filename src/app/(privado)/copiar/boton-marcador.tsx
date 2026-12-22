@@ -27,10 +27,14 @@ export function BotonMarcador({ marcador, boton, recordar }: { marcador: string;
   return (
     <>
       {boton === "comprobado" && !otraVez ? (
-        <p className="boton-listo" role="status">
-          <Icono nombre="listo" tamano={18} />
-          Funciona y está en tu barra
-        </p>
+        <>
+          <p className="boton-listo" role="status">
+            <Icono nombre="listo" tamano={18} />
+            Tu botón funciona
+          </p>
+          {/* Ninguna página puede ver la barra: si lo quitan, no hay cómo saberlo. */}
+          <p className="boton-quitado">¿Lo quitaste de la barra? {ponerOtraVez}</p>
+        </>
       ) : boton === "puesto" && !otraVez ? (
         <p className="asis-pista" role="status">
           Ya está en tu barra. ¿No lo ves? {ponerOtraVez}
@@ -71,7 +75,8 @@ export function BotonMarcador({ marcador, boton, recordar }: { marcador: string;
             className="btn btn-fantasma btn-sm"
             onClick={() => {
               setOtraVez(false);
-              recordar(true);
+              // Si ya se comprobó, sigue comprobado.
+              if (boton !== "comprobado") recordar(true);
             }}
           >
             Ya lo tengo

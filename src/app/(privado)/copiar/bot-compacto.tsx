@@ -64,10 +64,8 @@ export function BotCompacto({
           ) : null}
         </>
       ) : null}
-      {bot.extension || bot.boton === "comprobado" ? null : agregar && bot.boton === "no" ? (
-        <AgregarExtension agregar={agregar} />
-      ) : null}
-      {bot.extension || bot.boton === "comprobado" ? null : <BotonMarcador marcador={marcador} boton={bot.boton} recordar={bot.recordar} />}
+      {!bot.extension && agregar && bot.boton === "no" ? <AgregarExtension agregar={agregar} /> : null}
+      {bot.extension ? null : <BotonMarcador marcador={marcador} boton={bot.boton} recordar={bot.recordar} />}
       {bot.preparado ? (
         <p className="bot-paso" role="status">
           {bot.extension
