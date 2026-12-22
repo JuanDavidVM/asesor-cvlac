@@ -14,7 +14,7 @@ export function FormularioVerificacion({ correoInicial, nuevo }: { correoInicial
   const [pendiente, iniciar] = useTransition();
   const [correo, setCorreo] = useState(correoInicial);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "error"; texto: string } | null>(
-    nuevo ? { tipo: "ok", texto: "Te enviamos un código a tu correo. Revisa también la carpeta de spam." } : null,
+    nuevo ? { tipo: "ok", texto: "Te enviamos un código de 6 dígitos. Revisa también la carpeta de spam." } : null,
   );
   const [errores, setErrores] = useState<Record<string, string[]>>({});
 
@@ -48,15 +48,15 @@ export function FormularioVerificacion({ correoInicial, nuevo }: { correoInicial
     <>
       <Sello />
       <h1>Verifica tu correo</h1>
-      <p className="bajada">Escribe el código que llegó a tu correo.</p>
+      <p className="bajada">Escribe el código que llegó a tu correo institucional.</p>
       {aviso ? (
-        <div style={{ marginTop: 20 }}>
+        <div className="acceso-aviso">
           <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>
         </div>
       ) : null}
       <form action={enviar} className="acceso-campos" noValidate>
         <CampoAcceso
-          etiqueta="Correo"
+          etiqueta="Correo institucional"
           name="correo"
           icono="correo"
           type="email"

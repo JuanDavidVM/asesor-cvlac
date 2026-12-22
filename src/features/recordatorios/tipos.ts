@@ -8,6 +8,13 @@
 export const MAXIMOS = { titulo: 200, nota: 1000 } as const;
 
 /**
+ * Qué espera el recordatorio de su registro. Cuando eso ocurre se completa solo:
+ * llega el soporte, se completan los datos o se marca en CvLAC.
+ */
+export const MOTIVOS = ["soporte", "campos", "reporte"] as const;
+export type Motivo = (typeof MOTIVOS)[number];
+
+/**
  * Aviso por correo (etapa 3.3): cada recordatorio elige si avisa y con cuántos
  * días de antelación. Un solo aviso por recordatorio.
  */

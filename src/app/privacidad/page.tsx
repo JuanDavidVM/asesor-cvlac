@@ -43,7 +43,7 @@ export default function PrivacidadPage() {
       <h2>Qué datos guardamos</h2>
       <ul>
         <li>De tu cuenta: nombre, correo y contraseña. La contraseña la guarda cifrada el servicio de identidad; nadie del equipo puede leerla.</li>
-        <li>Lo que escribes en la app: perfil académico, publicaciones, formación, experiencia, proyectos, idiomas, líneas de investigación y recordatorios.</li>
+        <li>Lo que escribes en la app: perfil académico, grupo de investigación, publicaciones, formación, experiencia, proyectos, idiomas, líneas de investigación y recordatorios.</li>
         <li>Los archivos que subes como evidencia (PDF, JPG o PNG).</li>
         <li>Datos técnicos: la fecha en que autorizaste esta política y un contador de cambios por minuto para frenar abusos.</li>
       </ul>
@@ -58,7 +58,17 @@ export default function PrivacidadPage() {
         <li>Mostrarte qué le falta a cada registro y avisarte por correo de tus recordatorios.</li>
         <li>Verificar tu correo, proteger tu cuenta y recuperar el servicio si algo falla.</li>
       </ul>
-      <p>No vendemos ni cedemos tus datos, y no los usamos para publicidad. Solo tú ves tu información en la app.</p>
+      <p>No vendemos ni cedemos tus datos, y no los usamos para publicidad. Solo tú ves tu información en la app,
+        con una excepción que decides tú:
+      </p>
+      <ul>
+        <li>
+          Si activas «Compartir mi avance» en tu perfil, quien administra Trayecta ve tu nombre, tu grupo, cuántos
+          registros tienes de cada tipo y en cada estado, sus títulos, qué dato les falta y qué te falta para el
+          siguiente reconocimiento de MinCiencias, para recordártelo y orientar al grupo. No ve tus
+          archivos, tu correo ni lo que escribiste. Lo desactivas cuando quieras y deja de verlo en ese momento.
+        </li>
+      </ul>
 
       <h2>Quién nos ayuda a tratarlos</h2>
       <p>
@@ -72,8 +82,16 @@ export default function PrivacidadPage() {
         <li>GitHub: copias de seguridad diarias, cifradas antes de salir.</li>
       </ul>
       <p>
-        Si en un recordatorio usas «Abrir en Google Calendar», el título y la fecha se envían a Google porque tú lo
-        decides; Trayecta no le envía nada más.
+        Si pasas un recordatorio a Google u Outlook, el título y la fecha se envían a Google o a Microsoft porque tú lo
+        decides; Trayecta no les envía nada más.
+      </p>
+
+      <h2 id="bot">El bot de CvLAC</h2>
+      <p>
+        El botón «Llenar con Trayecta» y la extensión del navegador trabajan en tu computador, en la sesión de CvLAC que
+        abres tú. Llevan solo los registros que eliges y sus archivos, de Trayecta a los formularios de CvLAC. No leen ni
+        guardan tu contraseña, no presionan Guardar y no envían nada a otros sitios. La lista queda en tu navegador y se
+        borra al terminar.
       </p>
 
       <h2>Tus derechos</h2>

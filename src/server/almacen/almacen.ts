@@ -2,6 +2,8 @@ import "@/server/solo-servidor";
 
 import { obtenerEntornoAlmacen } from "@/server/env";
 import { firmarUrl, type Firma } from "@/server/almacen/firma";
+import { almacenLocal } from "@/server/almacen/local";
+import { modoDemoActivo } from "@/server/auth/demo";
 
 /**
  * Puerto del almacenamiento de archivos. Las acciones lo conectan con Neon
@@ -146,8 +148,9 @@ function desescaparXml(texto: string): string {
 
 let almacen: Almacen | null = null;
 
-/** El almacenamiento de Neon, configurado desde el entorno. */
+/** El almacenamiento de Neon, configurado desde el entorno; en la presentación local, una carpeta. */
 export function obtenerAlmacen(): Almacen {
+  if (modoDemoActivo()) return almacenLocal;
   almacen ??= crearAlmacenS3(obtenerEntornoAlmacen());
   return almacen;
 }

@@ -3,7 +3,7 @@ import "@/server/solo-servidor";
 import { sql } from "drizzle-orm";
 import { check, date, index, pgTable, smallint, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
-import { ANTELACIONES_AVISO, MAXIMOS } from "@/features/recordatorios/tipos";
+import { ANTELACIONES_AVISO, MAXIMOS, MOTIVOS } from "@/features/recordatorios/tipos";
 import { experiencia } from "@/server/db/schema/experiencia";
 import { formacion } from "@/server/db/schema/formacion";
 import { idioma } from "@/server/db/schema/idioma";
@@ -34,6 +34,8 @@ export const recordatorio = pgTable(
     proyectoId: uuid().references(() => proyecto.id, { onDelete: "set null" }),
     idiomaId: uuid().references(() => idioma.id, { onDelete: "set null" }),
     productoId: uuid().references(() => producto.id, { onDelete: "set null" }),
+    /** Qué espera de su registro; `null` es un recordatorio que solo cierra la persona. */
+    motivo: varchar({ length: 16, enum: MOTIVOS }),
     completadoEn: timestamp({ withTimezone: true }),
     /** Días de antelación del aviso por correo; `null` es sin aviso (etapa 3.3). */
     avisoDias: smallint(),
@@ -45,6 +47,7 @@ export const recordatorio = pgTable(
   (t) => [
     index("recordatorio_propietario_fecha_idx").on(t.propietarioId, t.fecha),
     check("recordatorio_titulo_no_vacio", sql`btrim(${t.titulo}) <> ''`),
+    check("recordatorio_motivo_valido", sql`${t.motivo} in (${sql.raw(MOTIVOS.map((m) => `'${m}'`).join(", "))})`),
     check("recordatorio_aviso_valido", sql`${t.avisoDias} in (${sql.raw(ANTELACIONES_AVISO.join(", "))})`),
     check(
       "recordatorio_un_solo_registro",

@@ -1,9 +1,10 @@
 import type { TipoRegistro } from "@/features/comun/registros";
+import type { Evidencia } from "@/features/evidencias/casos-de-uso";
 import { confirmarSubida, prepararSubida } from "@/features/evidencias/acciones";
 
 import { primerError, revisarArchivo } from "./archivo";
 
-export type ResultadoSubida = { ok: true } | { ok: false; mensaje: string };
+export type ResultadoSubida = { ok: true; evidencia: Evidencia } | { ok: false; mensaje: string };
 
 /**
  * Sube un archivo en los tres pasos del contrato: pedir la subida, enviar el
@@ -35,7 +36,7 @@ export async function subirEvidencia(
   }
 
   const confirmada = await confirmarSubida(id);
-  return confirmada.ok ? { ok: true } : { ok: false, mensaje: primerError(confirmada) };
+  return confirmada.ok ? { ok: true, evidencia: confirmada.datos.evidencia } : { ok: false, mensaje: primerError(confirmada) };
 }
 
 function enviar(url: string, cabeceras: Record<string, string>, archivo: File, progreso: (f: number) => void): Promise<boolean> {

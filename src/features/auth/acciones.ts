@@ -3,6 +3,7 @@
 import { obtenerAuth } from "@/server/auth/instancia";
 import { aErrorApp, type ContextoAuth, type ErrorAuth } from "@/server/auth/errores";
 import { obtenerCodigoCorreo } from "@/server/auth/email-otp";
+import { modoDemoActivo } from "@/server/auth/demo";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import { sesionDeInicio, type Sesion } from "@/server/auth/sesion";
 import { aRespuestaError, exito, type Respuesta } from "@/server/errors";
@@ -157,6 +158,8 @@ export async function iniciarSesion(entrada: unknown): Promise<Respuesta<{ sesio
 
 export async function cerrarSesion(): Promise<Respuesta<{ cerrada: true }>> {
   try {
+    // Sin Neon Auth no hay sesión que cerrar; la interfaz vuelve a la portada.
+    if (modoDemoActivo()) return exito({ cerrada: true as const });
     const { error } = await obtenerAuth().signOut();
     fallarSi(error, "generico");
     return exito({ cerrada: true as const });

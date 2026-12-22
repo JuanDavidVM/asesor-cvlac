@@ -1,5 +1,6 @@
 import "server-only";
 
+import { modoDemoActivo, SESION_DEMO } from "@/server/auth/demo";
 import { obtenerAuth } from "@/server/auth/instancia";
 import type { FuenteDeSesion, Sesion } from "@/server/auth/sesion";
 
@@ -16,6 +17,7 @@ import type { FuenteDeSesion, Sesion } from "@/server/auth/sesion";
  */
 export const fuenteDeSesionNeon: FuenteDeSesion = {
   async obtenerSesion(): Promise<Sesion | null> {
+    if (modoDemoActivo()) return SESION_DEMO;
     let respuesta: Awaited<ReturnType<ReturnType<typeof obtenerAuth>["getSession"]>>;
     try {
       respuesta = await obtenerAuth().getSession();

@@ -62,6 +62,21 @@ export async function actualizarLinea(
   return fila;
 }
 
+/** Marca o desmarca como reportada en CvLAC; volver a marcar conserva la fecha. */
+export async function marcarLineaReportada(
+  { db, usuarioId }: Contexto,
+  id: string,
+  reportada: boolean,
+): Promise<Linea> {
+  const [fila] = await db
+    .update(lineaInvestigacion)
+    .set({ reportadoEn: reportada ? sql`coalesce(${lineaInvestigacion.reportadoEn}, now())` : null })
+    .where(propia(usuarioId, id))
+    .returning(columnas);
+  if (!fila) throw new ErrorNoEncontrado(LINEA_NO_EXISTE);
+  return fila;
+}
+
 export async function borrarLinea({ db, usuarioId }: Contexto, id: string): Promise<void> {
   const borradas = await db
     .delete(lineaInvestigacion)

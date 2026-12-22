@@ -13,6 +13,7 @@ ficticias por caso.
 | A no modifica ni borra lo de B | Propiedad y escritura en una sola sentencia (`where id and propietario`) | `una cuenta no modifica ni borra lo de otra`; `valida la marca y no permite marcar lo ajeno` |
 | Lo ajeno no se distingue de lo inexistente | Mismo `NO_ENCONTRADO` en ambos casos | `lo ajeno responde exactamente igual que lo inexistente` |
 | Sin sesión o sin correo verificado, nada | `exigirSesionVerificada` antes de validar o abrir la base | `rechaza todas las operaciones sin sesión o sin correo verificado`, en perfil, publicaciones y líneas |
+| Quien administra solo ve a quien le dio permiso, y nunca correo, archivos ni contenido | Todas las consultas de `features/seguimiento/casos-de-uso.ts` filtran por `comparte_avance_en` | `tests/integracion/seguimiento.test.ts` |
 | Borrar la cuenta borra sus datos y no los ajenos | Claves foráneas con borrado en cascada | `borrar la cuenta borra sus publicaciones y deja las ajenas` |
 | Ninguna operación se salta la sesión ni el límite | Inventario automático de `src/features/*/operaciones.ts` y `acciones.ts`: cada operación es lectura o escritura por su nombre, sin sesión verificada no toca la base ni el almacenamiento, las escrituras pasan por `escrituraPrivada` y cada acción del servidor solo delega en su operación | `tests/unidad/inventario-operaciones.test.ts`. Una operación nueva queda cubierta sin añadirla a mano |
 
@@ -37,9 +38,12 @@ correspondiente falla.
 | Avisos por correo | Solo a correos verificados y solo de recordatorios propios. Lo que escribió la persona se escapa en el HTML y el asunto va en una línea. El registro de GitHub Actions solo muestra cuentas, nunca correos ni títulos. `DATABASE_URL` y la clave de Brevo viven como secretos del repositorio |
 | Datos personales (Ley 1581) | Autorización obligatoria al crear la cuenta y pantalla para quien no la tenga en la versión vigente de la política; guardada con fecha, versión y medio. La persona descarga todos sus datos y borra su cuenta desde la app; el borrado pide la contraseña. La exportación filtra por la cuenta de la sesión y no incluye claves del almacenamiento; una prueba obliga a que toda tabla nueva se exporte o se excluya con motivo |
 | Escritura en `neon_auth` | La única: borrar la fila de `neon_auth.user` de la propia cuenta al borrarla, que arrastra sesiones y datos en cascada. Son datos, no estructura: las migraciones siguen sin tocar ese esquema |
-| Calendario | «Añadir a mi calendario» se genera en el navegador con los datos de la ficha. El enlace de Google lleva solo título, fecha y enlace al recordatorio, nunca la nota; una prueba lo comprueba. Sin suscripción iCal: no hay URL secreta que filtre recordatorios |
+| Calendario | «Añadir a mi calendario» se genera en el navegador con los datos de la ficha. Los enlaces de Google y Outlook llevan solo título, fecha y enlace a la agenda, nunca la nota; una prueba lo comprueba. Sin suscripción iCal: no hay URL secreta que filtre recordatorios |
 | Productos del catálogo | Los campos propios van en JSON y solo se guarda lo que su tipo declara, validado en el servidor con el catálogo; la base exige un objeto y un tope de tamaño. Un producto dentro de otro solo admite un padre de la misma cuenta: lo comprueba la operación y lo repite la base con una clave foránea compuesta. Prueba: `tests/integracion/productos.test.ts` |
-| Bot de carga a CvLAC | Trayecta no entra a CvLAC ni guarda sus contraseñas: «Descargar para el bot» es una lectura del evento científico o del desarrollo web propio y arma el JSON en el servidor. El bot corre en el equipo de la persona, que inicia sesión ella misma ([bot-cvlac.md](bot-cvlac.md)). Prueba: `tests/integracion/productos.test.ts` |
+| Bot de Python | Ya no se ofrece en pantalla ([bot-cvlac.md](bot-cvlac.md)); su JSON sigue en el servidor y solo con datos propios |
+| Administradores | Solo un administrador nombra o quita. Se comprueba al entrar y otra vez dentro del candado. Nadie se quita a sí mismo ni quita al que viene de la base. Prueba: `tests/integracion/administradores.test.ts` |
+| Lectura de GrupLAC | Solo administradores y la tarea semanal. La dirección se arma con el código, solo cifras, así que siempre es GrupLAC; sin redirecciones, con tope de tamaño y de tiempo. No se guardan personas |
+| Extensión y botón de CvLAC | Corren en el navegador de la persona. No ven la contraseña ni presionan Guardar. Todo el código de la extensión va en su paquete |
 | Proxy de sesión | `src/proxy.ts` renueva la cookie y redirige sin sesión, pero es una capa adicional: el layout y cada operación comprueban por su cuenta |
 
 ## Pendiente antes del piloto
@@ -49,6 +53,7 @@ correspondiente falla.
   revise el texto de `/privacidad`.
 - Remitente institucional para los correos de identidad y de avisos: hoy es una
   dirección personal de Gmail ([operacion.md](operacion.md#correo-de-verificación)).
+- Confirmar con quien revise la política el permiso «Compartir mi avance» ([ADR-0010](adr/0010-seguimiento-con-permiso.md)).
 - Los secretos de GitHub Actions dan acceso a la base de producción: revisar
   quién administra el repositorio y rotarlos si cambia el equipo.
 - Las evidencias no se analizan con antivirus: se comprueba el formato, no el

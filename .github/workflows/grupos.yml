@@ -1,0 +1,36 @@
+name: Grupos de investigación
+
+# Cada lunes a las 5:00 de Colombia (10:00 UTC) vuelve a leer los grupos en
+# GrupLAC, que es público. Si un grupo falla, conserva sus datos anteriores.
+on:
+  schedule:
+    - cron: "0 10 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: grupos-gruplac
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  actualizar:
+    name: Leer GrupLAC
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Actualizar los grupos
+        run: npm run grupos:actualizar

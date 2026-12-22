@@ -15,8 +15,8 @@ import type { BaseDeDatos } from "@/server/db/connection";
 const RAIZ = join(import.meta.dirname, "../../src/features");
 const MODULOS = readdirSync(RAIZ).filter((m) => readdirSync(join(RAIZ, m)).includes("operaciones.ts"));
 
-const LECTURA = /^ejecutar(Listar|Consultar|Descargar)/;
-const ESCRITURA = /^ejecutar(Crear|Actualizar|Borrar|Marcar|Completar|Preparar|Confirmar)/;
+const LECTURA = /^ejecutar(Listar|Consultar|Descargar|Puede|Preguntar)/;
+const ESCRITURA = /^ejecutar(Crear|Actualizar|Borrar|Marcar|Completar|Preparar|Confirmar|Mover|Importar|Deshacer|Publicar|Retirar)/;
 
 type Operacion = (dependencias: unknown, ...argumentos: unknown[]) => Promise<{ ok: boolean; codigo?: string }>;
 
@@ -113,8 +113,8 @@ describe("acciones del servidor", () => {
     const funciones = [...texto.matchAll(/export async function (\w+)[\s\S]*?\n\}/g)];
     expect(funciones.length).toBeGreaterThan(0);
     for (const [completa, nombre] of funciones) {
-      expect(completa, `${nombre} debe ser solo «return ejecutar…(dependencias, …)»`).toMatch(
-        /\{\s*return ejecutar\w+\(dependencias\b[^;]*;\s*\}$/,
+      expect(completa, `${nombre} debe ser solo «return ejecutar…(dependencias, …)», con o sin refrescando(…)`).toMatch(
+        /\{\s*return (refrescando\()?ejecutar\w+\(dependencias\b[^;]*;\s*\}$/,
       );
     }
     // Nada más exportado: ni constantes ni funciones sin pasar por la operación.
@@ -129,8 +129,10 @@ describe("acciones del servidor", () => {
 
 describe("cupos por cuenta", () => {
   // El perfil es uno por cuenta, las evidencias tienen sus propios topes y la
-  // cuenta solo guarda una autorización por versión de la política.
-  const SIN_CUPO = new Set(["perfil", "evidencias", "cuenta"]);
+  // cuenta solo guarda una autorización por versión de la política. Los
+  // registros crean con los casos de uso de cada categoría, que sí lo comprueban;
+  // el asistente no crea nada y la portada tiene su propio máximo.
+  const SIN_CUPO = new Set(["perfil", "evidencias", "cuenta", "registros", "asistente", "destacados", "seguimiento", "grupos", "administradores"]);
   const CASOS = MODULOS.filter((m) => !SIN_CUPO.has(m)).map((m) => ({
     modulo: m,
     texto: readFileSync(join(RAIZ, m, "casos-de-uso.ts"), "utf8"),

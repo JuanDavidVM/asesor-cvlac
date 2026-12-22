@@ -11,6 +11,7 @@ import type { BaseDeDatos } from "@/server/db/connection";
 import { esViolacionClaveForanea } from "@/server/db/errores";
 import { usuarioAuth } from "@/server/db/neon-auth";
 import {
+  administrador,
   autorizacionDatos,
   enlaceAcademico,
   evidencia,
@@ -82,18 +83,24 @@ export const TABLAS_EXPORTADAS = {
   idiomas: { tabla: idioma, propietario: idioma.propietarioId },
   recordatorios: { tabla: recordatorio, propietario: recordatorio.propietarioId },
   evidencias: { tabla: evidencia, propietario: evidencia.propietarioId },
+  administracion: { tabla: administrador, propietario: administrador.usuarioId },
   autorizaciones: { tabla: autorizacionDatos, propietario: autorizacionDatos.propietarioId },
 } as const satisfies Record<string, { tabla: PgTable; propietario: PgColumn }>;
 
 /** Tablas del esquema que no se exportan, con el motivo. */
 export const FUERA_DE_LA_EXPORTACION = {
   limite_escritura: "Contador interno de escrituras del último minuto; no describe a la persona.",
+  semillero: "Datos públicos de los semilleros de la institución.",
+  grupo: "Datos públicos de los grupos, leídos de GrupLAC; no describe a la persona. Su propio grupo sale en `perfil`.",
+  destacado: "Publicaciones de la portada: son públicas y de la institución, no de la cuenta que las subió.",
 } as const;
 
 /** Columnas que no salen nunca al navegador. */
 const COLUMNAS_OCULTAS: Partial<Record<keyof typeof TABLAS_EXPORTADAS, readonly string[]>> = {
   // La clave del objeto en el almacenamiento: no sale al navegador.
   evidencias: ["clave"],
+  // El identificador de otra cuenta no es dato de esta persona.
+  administracion: ["nombradoPor"],
 };
 
 export type DatosExportados = {

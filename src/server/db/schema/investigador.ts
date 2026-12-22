@@ -9,6 +9,7 @@ import {
   MAXIMO_AREA_CONOCIMIENTO,
   MAXIMO_APORTES,
   MAXIMO_AREA_INVESTIGACION,
+  MAXIMO_GRUPO,
   MAXIMO_INSTITUCION,
   MAXIMO_NOMBRE_CITACIONES,
   MAXIMO_NOMBRE_LINEA,
@@ -38,6 +39,8 @@ export const investigador = pgTable("investigador", {
   tituloProfesional: varchar({ length: MAXIMO_TITULO_PROFESIONAL }),
   areaInvestigacion: varchar({ length: MAXIMO_AREA_INVESTIGACION }),
   institucion: varchar({ length: MAXIMO_INSTITUCION }),
+  /** Grupo de investigación: su clave en `features/grupos`, o el nombre si es de otra institución. */
+  grupo: varchar({ length: MAXIMO_GRUPO }),
   resumen: text(),
   /** Como aparece en CvLAC: «Nombre en citaciones bibliográficas». */
   nombreCitaciones: varchar({ length: MAXIMO_NOMBRE_CITACIONES }),
@@ -45,6 +48,13 @@ export const investigador = pgTable("investigador", {
   areasConocimiento: varchar({ length: MAXIMO_AREA_CONOCIMIENTO }).array(),
   /** «Aportes y contribuciones del desarrollo de su carrera como investigador». */
   aportes: varchar({ length: MAXIMO_APORTES }),
+  /**
+   * Permiso para que quien administra vea su avance, con la fecha en que lo dio.
+   * `null`: no comparte. Solo la propia persona lo cambia.
+   */
+  comparteAvanceEn: timestamp({ withTimezone: true }),
+  /** Último recordatorio que le envió quien administra. */
+  recordadoEn: timestamp({ withTimezone: true }),
   creadoEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
   actualizadoEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
@@ -76,6 +86,8 @@ export const lineaInvestigacion = pgTable(
     nombre: varchar({ length: MAXIMO_NOMBRE_LINEA }).notNull(),
     activa: boolean().notNull().default(true),
     objeto: varchar({ length: MAXIMO_OBJETO_LINEA }).notNull(),
+    /** Marca manual: la persona ya pasó esta línea a CvLAC. */
+    reportadoEn: timestamp({ withTimezone: true }),
     creadoEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
     actualizadoEn: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

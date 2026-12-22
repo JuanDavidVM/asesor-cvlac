@@ -1,30 +1,37 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 
-import type { EstadoChecklist } from "@/features/publicaciones/checklist";
+import { ETIQUETA_ESTADO, type Estado } from "@/features/registros/catalogo";
 
-/** Logotipo de Trayecta: una línea que sube por hitos. */
-export function Logo({ claro = false }: { claro?: boolean }) {
-  const color = claro ? "#FFFFFF" : "var(--azul)";
+/** La marca: una T cuya barra termina en la esquina doblada de un documento. */
+export function Marca({ tamano = 26, claro = false }: { tamano?: number; claro?: boolean }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 9, fontWeight: 650, fontSize: 18, letterSpacing: "-0.02em" }}>
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-        <rect width="26" height="26" rx="8" fill={color} />
-        <path d="M6 18 L11 13 L14 15.5 L20 8" stroke={claro ? "var(--azul)" : "#FFFFFF"} strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="20" cy="8" r="2" fill={claro ? "var(--azul)" : "#FFFFFF"} />
-      </svg>
-      <span style={{ color: claro ? "#FFFFFF" : "var(--tinta)" }}>Trayecta</span>
+    <svg width={tamano} height={tamano} viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+      <rect width="26" height="26" rx="6.5" fill={claro ? "#FFFFFF" : "var(--azul)"} />
+      <path d="M5.5 6h11.2l3.8 3.8v1.4h-5.2V20h-4.6v-8.8H5.5z" fill={claro ? "var(--azul)" : "#FFFFFF"} />
+    </svg>
+  );
+}
+
+/** Logotipo de Trayecta: la marca y el nombre. */
+export function Logo({ claro = false }: { claro?: boolean }) {
+  return (
+    <span className="logo" style={{ color: claro ? "#FFFFFF" : "var(--tinta)" }}>
+      <Marca claro={claro} />
+      Trayecta
     </span>
   );
 }
 
-export const ETIQUETA_ESTADO: Record<EstadoChecklist, string> = {
-  pendiente: "Pendiente",
-  preparado: "Preparado",
-  reportado: "Reportado",
+/** Color de cada familia de producto (mismos tokens que `--f-*`). */
+export const COLOR_FAMILIA: Record<string, string> = {
+  gnc: "var(--f-gnc)",
+  dti: "var(--f-dti)",
+  asc: "var(--f-asc)",
+  frh: "var(--f-frh)",
+  per: "var(--f-per)",
 };
 
-/** El estado se dice con palabras, no solo con color. */
-export function PildoraEstado({ estado }: { estado: EstadoChecklist }) {
+export function PildoraEstado({ estado }: { estado: Estado }) {
   return <span className={`pildora estado-${estado}`}>{ETIQUETA_ESTADO[estado]}</span>;
 }
 
@@ -41,51 +48,11 @@ type PropsCampo = InputHTMLAttributes<HTMLInputElement> & {
   name: string;
   errores?: string[] | undefined;
   ayuda?: string | undefined;
-  /** Marca el campo como obligatorio en CvLAC, sin impedir guardar. */
-  exigidoCvlac?: boolean;
 };
 
 /** Campo de texto con etiqueta, ayuda y errores asociados por `aria-describedby`. */
-export function Campo({ etiqueta, name, errores, ayuda, required, exigidoCvlac, id, ...resto }: PropsCampo) {
+export function Campo({ etiqueta, name, errores, ayuda, required, id, ...resto }: PropsCampo) {
   const idCampo = id ?? `campo-${name}`;
-  return (
-    <CajaCampo etiqueta={etiqueta} idCampo={idCampo} errores={errores} ayuda={ayuda} required={required} exigidoCvlac={exigidoCvlac}>
-      {(describe) => (
-        <input
-          id={idCampo}
-          name={name}
-          className="entrada"
-          required={required}
-          aria-invalid={errores?.length ? true : undefined}
-          aria-describedby={describe}
-          {...resto}
-        />
-      )}
-    </CajaCampo>
-  );
-}
-
-/**
- * Etiqueta, ayuda y errores de cualquier control. `required` es lo que exige
- * Trayecta para guardar; `exigidoCvlac`, lo que CvLAC marca con asterisco.
- */
-export function CajaCampo({
-  etiqueta,
-  idCampo,
-  errores,
-  ayuda,
-  required,
-  exigidoCvlac,
-  children,
-}: {
-  etiqueta: string;
-  idCampo: string;
-  errores?: string[] | undefined;
-  ayuda?: string | undefined;
-  required?: boolean | undefined;
-  exigidoCvlac?: boolean | undefined;
-  children: (describe: string | undefined) => ReactNode;
-}) {
   const idAyuda = `${idCampo}-ayuda`;
   const idError = `${idCampo}-error`;
   const describe = [ayuda ? idAyuda : null, errores?.length ? idError : null].filter(Boolean).join(" ") || undefined;
@@ -94,9 +61,16 @@ export function CajaCampo({
       <label htmlFor={idCampo}>
         {etiqueta}
         {required ? <span className="req" aria-hidden="true">*</span> : null}
-        {exigidoCvlac && !required ? <span className="sutil"> · lo pide CvLAC</span> : null}
       </label>
-      {children(describe)}
+      <input
+        id={idCampo}
+        name={name}
+        className="entrada"
+        required={required}
+        aria-invalid={errores?.length ? true : undefined}
+        aria-describedby={describe}
+        {...resto}
+      />
       {ayuda ? <span id={idAyuda} className="ayuda">{ayuda}</span> : null}
       {errores?.length ? <span id={idError} className="error-campo">{errores.join(" ")}</span> : null}
     </div>
@@ -107,4 +81,17 @@ export function CajaCampo({
 export function fechaCorta(valor: string | Date): string {
   const d = typeof valor === "string" ? new Date(valor.length === 10 ? `${valor}T12:00:00` : valor) : valor;
   return d.toLocaleDateString("es-CO", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+/** `2025-08` → `ago 2025`. */
+export function mesCorto(valor: string): string {
+  const [a, m] = valor.split("-");
+  if (!a || !m) return valor;
+  return new Date(Number(a), Number(m) - 1, 1).toLocaleDateString("es-CO", { month: "short", year: "numeric" });
+}
+
+export function pesoLegible(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }

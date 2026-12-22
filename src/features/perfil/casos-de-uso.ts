@@ -16,6 +16,8 @@ export interface Perfil {
   tituloProfesional: string | null;
   areaInvestigacion: string | null;
   institucion: string | null;
+  /** Clave de un grupo de Unicamacho, o el nombre de otro. */
+  grupo: string | null;
   resumen: string | null;
   nombreCitaciones: string | null;
   /** En orden de relevancia; lista vacía si no hay. */
@@ -24,6 +26,8 @@ export interface Perfil {
   aportes: string | null;
   /** Solo los tipos registrados. */
   enlaces: Partial<Record<TipoEnlace, string>>;
+  /** Desde cuándo comparte su avance con quien administra, o `null`. */
+  comparteAvanceEn: Date | null;
   /** `null` si la persona todavía no ha guardado su perfil. */
   actualizadoEn: Date | null;
 }
@@ -42,10 +46,12 @@ export async function leerPerfil({ db, usuarioId }: Contexto): Promise<Perfil> {
       tituloProfesional: investigador.tituloProfesional,
       areaInvestigacion: investigador.areaInvestigacion,
       institucion: investigador.institucion,
+      grupo: investigador.grupo,
       resumen: investigador.resumen,
       nombreCitaciones: investigador.nombreCitaciones,
       areasConocimiento: investigador.areasConocimiento,
       aportes: investigador.aportes,
+      comparteAvanceEn: investigador.comparteAvanceEn,
       actualizadoEn: investigador.actualizadoEn,
     })
     .from(usuarioAuth)
@@ -81,10 +87,13 @@ export async function guardarPerfil(
     tituloProfesional: datos.tituloProfesional,
     areaInvestigacion: datos.areaInvestigacion,
     institucion: datos.institucion,
+    grupo: datos.grupo,
     resumen: datos.resumen,
     nombreCitaciones: datos.nombreCitaciones,
     areasConocimiento: datos.areasConocimiento,
     aportes: datos.aportes,
+    // Sin grupo no hay con quién compartir: el permiso se retira.
+    ...(datos.grupo === null ? { comparteAvanceEn: null } : {}),
   };
 
   try {

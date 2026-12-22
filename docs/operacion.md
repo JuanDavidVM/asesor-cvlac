@@ -436,3 +436,35 @@ Si el servicio cambia de vocabulario, `npm run auth:verificar -- codigos` lo
 detecta: imprime el código real de cada fallo. El respaldo por estado HTTP de
 `src/server/auth/errores.ts` evita que un código desconocido se convierta en un
 error 500 mientras se actualiza la tabla.
+
+## Trayecta: variables y comandos propios
+
+| Variable | Obligatoria | Uso |
+|---|---|---|
+| `TRAYECTA_DEMO` | No | `1` activa la presentación local, solo con `next dev` y una base local |
+| `TRAYECTA_ALMACEN_LOCAL` | No | Carpeta de los soportes en la presentación. Por defecto `.demo/almacen` |
+| `TRAYECTA_IA` | No | Modelos para lo que el asistente no sabe responder, en orden: `claude,gemini`. Sus claves están en `.env.example` |
+| `TRAYECTA_EXTENSION_URL` | No | Página de la extensión en la tienda de Chrome |
+
+| Comando | Qué hace |
+|---|---|
+| `npm run demo:db` y `npm run demo:sembrar` | Base local con datos ficticios. Ana es administradora solo ahí |
+| `npm run marcador:armar` | Rearma el marcador de CvLAC tras cambiar sus fuentes |
+| `npm run extension:zip -- URL` | Paquete de la extensión para la tienda de Chrome |
+| `npm run prueba:marcador` y `npm run prueba:extension` | El bot contra una copia simulada de CvLAC |
+| `npm run grupos:actualizar` | Lee los grupos en GrupLAC y los guarda en la base. Con `-- archivo`, rehace los datos de partida |
+| `npm run manual` | PDF del manual. Con `-- capturas`, toma otra vez las pantallas de la presentación |
+| `npm run demo:sembrar -- integrantes` | Rehace solo los integrantes ficticios del seguimiento |
+
+### Tareas programadas (GitHub Actions)
+
+| Tarea | Cuándo | Necesita |
+|---|---|---|
+| `avisos.yml` | Cada día, 7:00 de Colombia | `DATABASE_URL`, Brevo |
+| `grupos.yml` | Cada lunes, 5:00 de Colombia | `DATABASE_URL` |
+| `respaldo.yml` | Cada día | Ver [respaldos](#respaldos-y-recuperación) |
+
+### Publicar esta versión
+
+Paso a paso en [publicar.md](publicar.md). `npm run produccion:revisar` comprueba, sin
+cambiar nada, las variables, la base y lo publicado.

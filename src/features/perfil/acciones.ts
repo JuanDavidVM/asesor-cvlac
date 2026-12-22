@@ -5,6 +5,7 @@ import { ejecutarActualizarPerfil, ejecutarConsultarPerfil } from "@/features/pe
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import { obtenerDb } from "@/server/db/client";
 import type { Respuesta } from "@/server/errors";
+import { refrescando } from "@/server/refrescar";
 import type { Dependencias } from "@/server/operacion";
 
 /**
@@ -22,5 +23,5 @@ export async function consultarPerfil(): Promise<Respuesta<{ perfil: Perfil }>> 
 export async function actualizarPerfil(
   entrada: unknown,
 ): Promise<Respuesta<{ perfil: Perfil }>> {
-  return ejecutarActualizarPerfil(dependencias, entrada);
+  return refrescando(ejecutarActualizarPerfil(dependencias, entrada));
 }

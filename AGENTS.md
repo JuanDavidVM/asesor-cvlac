@@ -1,6 +1,6 @@
 # Guía de trabajo para agentes
 
-Leer primero README, BACKLOG y docs/plan-de-trabajo.md. Mantener Next.js, React y TypeScript en una sola aplicación. Colocar pantallas en src/app y la lógica de cada módulo en src/features. Mantener credenciales, sesiones y consultas en módulos de servidor.
+Leer primero README, BACKLOG, docs/plan-de-trabajo.md y docs/proceso-de-desarrollo.md. Mantener Next.js, React y TypeScript en una sola aplicación. Colocar pantallas en src/app y la lógica de cada módulo en src/features. Mantener credenciales, sesiones y consultas en módulos de servidor.
 
 Verificar sesión y propiedad en cada operación privada, también en descargas. Usar solo datos ficticios en ejemplos y en revisiones. Revisar el plan y actualizar los documentos relacionados al cambiar un flujo, permiso o decisión. Presentar cada cambio en un PR acotado con pasos para reproducirlo.
 
@@ -25,3 +25,12 @@ guarda `server-only` y rompe el build a propósito. Scripts y pruebas usan
 
 Obtener el identificador del investigador siempre del puerto de sesión del
 servidor, nunca de datos enviados por el navegador.
+
+## Publicar cambios
+
+El ruleset de GitHub exige Pull Request en toda rama ya publicada: una rama
+`feature/*` acepta un solo `git push -u`. Terminar el cambio en local antes de
+publicarlo y no intentar saltar la regla. Ver
+[Proceso de desarrollo](docs/proceso-de-desarrollo.md#ramas).
+
+Ninguna migración se aplica en Neon sin la aprobación de Juan.

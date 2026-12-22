@@ -10,3 +10,10 @@ next-env.d.ts
 # Respaldos cifrados de la base y del bucket (npm run respaldo): nunca al repositorio.
 respaldos/
 *.trayecta
+
+# Base local del modo de presentación
+.demo/
+
+# Paquetes que se generan
+.salida/
+extension/_metadata/

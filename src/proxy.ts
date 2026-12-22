@@ -1,5 +1,6 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
+import { modoDemoActivo } from "@/server/auth/demo";
 import { obtenerAuth } from "@/server/auth/instancia";
 
 /**
@@ -19,11 +20,13 @@ import { obtenerAuth } from "@/server/auth/instancia";
  * Las rutas públicas se listan una a una: `"/"` solo cubre la portada, no sus
  * subrutas. `/api/auth` ya la omite el propio middleware.
  */
-const RUTAS_PUBLICAS = ["/", "/acceso", "/crear-cuenta", "/verificar-correo", "/recuperar", "/privacidad"];
+const RUTAS_PUBLICAS = ["/", "/acceso", "/crear-cuenta", "/verificar-correo", "/recuperar", "/privacidad", "/api/destacados", "/manual-de-uso.pdf"];
 
 let middleware: ReturnType<ReturnType<typeof obtenerAuth>["middleware"]> | undefined;
 
 export function proxy(request: NextRequest) {
+  // La presentación local no usa Neon Auth: no hay cookie que renovar.
+  if (modoDemoActivo()) return NextResponse.next();
   middleware ??= obtenerAuth().middleware({ loginUrl: "/acceso", publicRoutes: RUTAS_PUBLICAS });
   return middleware(request);
 }

@@ -7,6 +7,7 @@ import {
   ejecutarConsultarEvidencia,
   ejecutarDescargarEvidencia,
   ejecutarListarEvidencias,
+  ejecutarMoverEvidencia,
   ejecutarPrepararSubida,
   type DependenciasEvidencias,
 } from "@/features/evidencias/operaciones";
@@ -14,6 +15,7 @@ import { obtenerAlmacen } from "@/server/almacen/almacen";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import { obtenerDb } from "@/server/db/client";
 import type { Respuesta } from "@/server/errors";
+import { refrescando } from "@/server/refrescar";
 
 /**
  * Evidencias (HU-07). Este archivo ES el contrato con el Frontend. Los `id`
@@ -42,7 +44,7 @@ export async function prepararSubida(entrada: unknown): Promise<Respuesta<{ id: 
 }
 
 export async function confirmarSubida(id: string): Promise<Respuesta<{ evidencia: Evidencia }>> {
-  return ejecutarConfirmarSubida(dependencias, id);
+  return refrescando(ejecutarConfirmarSubida(dependencias, id));
 }
 
 /** URL de descarga válida un minuto: hay que pedirla en el momento de descargar. */
@@ -50,6 +52,11 @@ export async function descargarEvidencia(id: string): Promise<Respuesta<{ url: s
   return ejecutarDescargarEvidencia(dependencias, id);
 }
 
+/** Pasa el soporte a otro registro: `{ registroTipo, registroId }`. */
+export async function moverEvidencia(id: string, entrada: unknown): Promise<Respuesta<{ evidencia: Evidencia }>> {
+  return refrescando(ejecutarMoverEvidencia(dependencias, id, entrada));
+}
+
 export async function borrarEvidencia(id: string): Promise<Respuesta<{ borrada: true }>> {
-  return ejecutarBorrarEvidencia(dependencias, id);
+  return refrescando(ejecutarBorrarEvidencia(dependencias, id));
 }

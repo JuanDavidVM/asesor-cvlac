@@ -9,46 +9,10 @@ import {
   fechaRecordatorio,
   partesFecha,
 } from "@/components/recordatorios/plazo";
-import { agruparOpciones, leerOpcion, nombreRegistro, rutaRegistro, valorOpcion } from "@/components/registros/ligados";
 import { esquemaSubida } from "@/features/evidencias/validaciones";
 import { MAXIMO_BYTES, MAXIMO_NOMBRE } from "@/features/evidencias/tipos";
 
 const ID = "3f1c2a7e-5b8d-4c1e-9a2f-6d0b8e4c7a11";
-
-describe("registros ligados", () => {
-  it("lleva a la pantalla de edición de cada categoría", () => {
-    expect(rutaRegistro("publicacion", ID)).toBe(`/publicaciones/${ID}`);
-    expect(rutaRegistro("formacion", ID)).toBe(`/trayectoria/formacion/${ID}`);
-    expect(rutaRegistro("experiencia", ID)).toBe(`/trayectoria/experiencia/${ID}`);
-    expect(rutaRegistro("proyecto", ID)).toBe(`/trayectoria/proyectos/${ID}`);
-    expect(rutaRegistro("idioma", ID)).toBe(`/trayectoria/idiomas/${ID}`);
-  });
-
-  it("ida y vuelta entre opción y campos del contrato", () => {
-    expect(leerOpcion(valorOpcion({ tipo: "proyecto", id: ID }))).toEqual({ registroTipo: "proyecto", registroId: ID });
-  });
-
-  it("vacío o una categoría desconocida es «sin registro»", () => {
-    expect(leerOpcion("")).toBeNull();
-    expect(leerOpcion("grupo:abc")).toBeNull();
-    expect(leerOpcion("publicacion:")).toBeNull();
-  });
-
-  it("agrupa por categoría en el orden del contrato, sin grupos vacíos, por título", () => {
-    const grupos = agruparOpciones([
-      { tipo: "idioma", id: "1", titulo: "Inglés" },
-      { tipo: "publicacion", id: "2", titulo: "Zeta" },
-      { tipo: "publicacion", id: "3", titulo: "álgebra" },
-    ]);
-    expect(grupos.map((g) => g.tipo)).toEqual(["publicacion", "idioma"]);
-    expect(grupos[0]!.opciones.map((o) => o.titulo)).toEqual(["álgebra", "Zeta"]);
-    expect(grupos[0]!.nombre).toBe("Publicación");
-  });
-
-  it("nombra el registro con su categoría", () => {
-    expect(nombreRegistro({ tipo: "formacion", id: ID, titulo: "Maestría ficticia" })).toBe("Formación · Maestría ficticia");
-  });
-});
 
 describe("plazo de un recordatorio", () => {
   it("cuenta días de calendario, también entre meses y años", () => {

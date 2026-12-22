@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { CasillaAutorizacion } from "@/components/cuenta/casilla-autorizacion";
 import { Aviso } from "@/components/ui";
 import { LONGITUD_MINIMA_CONTRASENA } from "@/features/auth/validaciones";
 import { registrar } from "@/features/auth/acciones";
-
-import { CasillaAutorizacion } from "@/components/cuenta/casilla-autorizacion";
 
 import { CampoAcceso, CampoContrasena, Privacidad, Sello } from "../piezas";
 
@@ -20,12 +19,7 @@ export function FormularioRegistro() {
   function enviar(f: FormData) {
     setError(null);
     iniciar(async () => {
-      const r = await registrar({
-        nombre: f.get("nombre"),
-        correo: f.get("correo"),
-        contrasena: f.get("contrasena"),
-        autoriza: f.get("autoriza"),
-      });
+      const r = await registrar({ nombre: f.get("nombre"), correo: f.get("correo"), contrasena: f.get("contrasena"), autoriza: f.get("autoriza") });
       if (r.ok) {
         router.push(`/verificar-correo?correo=${encodeURIComponent(r.datos.correo)}&nuevo=1`);
         return;
@@ -42,7 +36,7 @@ export function FormularioRegistro() {
       <form action={enviar} className="acceso-campos" noValidate>
         <CampoAcceso etiqueta="Nombre completo" name="nombre" icono="persona" autoComplete="name" required errores={error?.errores.nombre} />
         <CampoAcceso
-          etiqueta="Correo"
+          etiqueta="Correo institucional"
           name="correo"
           icono="correo"
           type="email"

@@ -1,5 +1,7 @@
 # Pantallas de la Entrega 2
 
+> Histórico: estas pantallas se reemplazaron el 2026-12-22 ([ADR-0009](adr/0009-un-solo-modelo-de-datos.md)).
+
 Pantallas sobre el backend de las etapas 2.1 a 2.4
 ([contratos-entrega2.md](contratos-entrega2.md)), con el mismo aspecto que la
 Entrega 1.

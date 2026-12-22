@@ -1,6 +1,6 @@
 import "@/server/solo-servidor";
 
-import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 
 import { fechaActualColombia } from "@/features/comun/fechas";
 import type { RegistroLigado, TipoRegistro } from "@/features/comun/registros";
@@ -8,6 +8,7 @@ import {
   estadoRecordatorio,
   resumirRecordatorios,
   type EstadoRecordatorio,
+  type Motivo,
   type ResumenRecordatorios,
 } from "@/features/recordatorios/tipos";
 import type { DatosRecordatorio } from "@/features/recordatorios/validaciones";
@@ -36,6 +37,8 @@ export interface Recordatorio {
   /** Días de antelación del aviso por correo, o `null` si no avisa. */
   avisoDias: number | null;
   avisadoEn: Date | null;
+  /** Qué lo completa solo, o `null`. */
+  motivo: Motivo | null;
   estado: EstadoRecordatorio;
   completadoEn: Date | null;
   creadoEn: Date;
@@ -69,6 +72,7 @@ function seleccionar(ejecutor: Ejecutor, donde: SQL | undefined) {
       nota: recordatorio.nota,
       avisoDias: recordatorio.avisoDias,
       avisadoEn: recordatorio.avisadoEn,
+      motivo: recordatorio.motivo,
       completadoEn: recordatorio.completadoEn,
       creadoEn: recordatorio.creadoEn,
       actualizadoEn: recordatorio.actualizadoEn,
@@ -108,6 +112,7 @@ function aRecordatorio(fila: FilaLeida, hoy: string): Recordatorio {
     nota: fila.nota,
     avisoDias: fila.avisoDias,
     avisadoEn: fila.avisadoEn,
+    motivo: fila.motivo,
     completadoEn: fila.completadoEn,
     creadoEn: fila.creadoEn,
     actualizadoEn: fila.actualizadoEn,
@@ -246,6 +251,31 @@ export async function completarRecordatorio(
   });
 }
 
+/**
+ * Completa los recordatorios de un registro que esperaban lo que acaba de
+ * ocurrir. Quien llama ya comprobó que el registro es de la cuenta.
+ */
+export async function cerrarPorMotivo(
+  { db, usuarioId }: { db: Ejecutor; usuarioId: string },
+  tipo: TipoRegistro,
+  registroId: string,
+  motivo: Motivo,
+): Promise<number> {
+  const cerrados = await db
+    .update(recordatorio)
+    .set({ completadoEn: sql`now()` })
+    .where(
+      and(
+        eq(recordatorio.propietarioId, usuarioId),
+        eq(ENLACE[tipo], registroId),
+        eq(recordatorio.motivo, motivo),
+        isNull(recordatorio.completadoEn),
+      ),
+    )
+    .returning({ id: recordatorio.id });
+  return cerrados.length;
+}
+
 export async function borrarRecordatorio({ db, usuarioId }: Contexto, id: string): Promise<void> {
   const borrados = await db.delete(recordatorio).where(propio(usuarioId, id)).returning({ id: recordatorio.id });
   if (borrados.length === 0) throw new ErrorNoEncontrado(RECORDATORIO_NO_EXISTE);
@@ -259,6 +289,8 @@ function aFila(datos: DatosRecordatorio) {
     fecha: datos.fecha,
     nota: datos.nota ?? null,
     avisoDias: datos.avisoDias ?? null,
+    // Sin registro no hay nada que esperar.
+    motivo: datos.registroId ? (datos.motivo ?? null) : null,
     publicacionId: enlace("publicacion"),
     formacionId: enlace("formacion"),
     experienciaId: enlace("experiencia"),

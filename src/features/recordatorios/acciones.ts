@@ -13,6 +13,7 @@ import type { ResumenRecordatorios } from "@/features/recordatorios/tipos";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import { obtenerDb } from "@/server/db/client";
 import type { Respuesta } from "@/server/errors";
+import { refrescando } from "@/server/refrescar";
 import type { Dependencias } from "@/server/operacion";
 
 /**
@@ -34,7 +35,7 @@ export async function consultarRecordatorio(id: string): Promise<Respuesta<{ rec
 }
 
 export async function crearRecordatorio(entrada: unknown): Promise<Respuesta<{ recordatorio: Recordatorio }>> {
-  return ejecutarCrearRecordatorio(dependencias, entrada);
+  return refrescando(ejecutarCrearRecordatorio(dependencias, entrada));
 }
 
 /** Reemplaza el recordatorio completo; la marca de completado se conserva. */
@@ -42,7 +43,7 @@ export async function actualizarRecordatorio(
   id: string,
   entrada: unknown,
 ): Promise<Respuesta<{ recordatorio: Recordatorio }>> {
-  return ejecutarActualizarRecordatorio(dependencias, id, entrada);
+  return refrescando(ejecutarActualizarRecordatorio(dependencias, id, entrada));
 }
 
 /** `entrada` es `{ completado: boolean }` o un `FormData` con `completado` en "true" o "false". */
@@ -50,9 +51,9 @@ export async function completarRecordatorio(
   id: string,
   entrada: unknown,
 ): Promise<Respuesta<{ recordatorio: Recordatorio }>> {
-  return ejecutarCompletarRecordatorio(dependencias, id, entrada);
+  return refrescando(ejecutarCompletarRecordatorio(dependencias, id, entrada));
 }
 
 export async function borrarRecordatorio(id: string): Promise<Respuesta<{ borrado: true }>> {
-  return ejecutarBorrarRecordatorio(dependencias, id);
+  return refrescando(ejecutarBorrarRecordatorio(dependencias, id));
 }

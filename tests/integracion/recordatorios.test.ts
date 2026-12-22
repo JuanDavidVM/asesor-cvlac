@@ -75,7 +75,7 @@ describirConBase("recordatorios", () => {
     const creado = await crear(ana);
     expect(creado).toMatchObject({ ...base, registro: null, estado: "pendiente", completadoEn: null, avisoDias: null, avisadoEn: null });
     expect(Object.keys(creado).sort()).toEqual(
-      ["actualizadoEn", "avisadoEn", "avisoDias", "completadoEn", "creadoEn", "estado", "fecha", "id", "nota", "registro", "titulo"].sort(),
+      ["actualizadoEn", "avisadoEn", "avisoDias", "completadoEn", "creadoEn", "estado", "fecha", "id", "motivo", "nota", "registro", "titulo"].sort(),
     );
     expect(await db.$count(investigador, eq(investigador.id, ana.usuarioId))).toBe(1);
   });

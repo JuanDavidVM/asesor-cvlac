@@ -6,6 +6,7 @@ import {
   ejecutarBorrarLinea,
   ejecutarCrearLinea,
   ejecutarListarLineas,
+  ejecutarMarcarLineaReportada,
 } from "@/features/lineas/operaciones";
 import { fuenteDeSesionNeon } from "@/server/auth/fuente-neon";
 import { obtenerDb } from "@/server/db/client";
@@ -35,6 +36,11 @@ export async function actualizarLinea(
   entrada: unknown,
 ): Promise<Respuesta<{ linea: Linea }>> {
   return ejecutarActualizarLinea(dependencias, id, entrada);
+}
+
+/** `entrada` es `{ reportada: boolean }`. */
+export async function marcarLineaReportada(id: string, entrada: unknown): Promise<Respuesta<{ linea: Linea }>> {
+  return ejecutarMarcarLineaReportada(dependencias, id, entrada);
 }
 
 export async function borrarLinea(id: string): Promise<Respuesta<{ borrada: true }>> {

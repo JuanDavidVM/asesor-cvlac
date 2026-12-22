@@ -92,14 +92,14 @@ export function FormularioRecuperar({ correoInicial }: { correoInicial: string }
       <h1>Recuperar contraseña</h1>
       <p className="bajada">{bajada}</p>
       {aviso ? (
-        <div style={{ marginTop: 20 }}>
+        <div className="acceso-aviso">
           <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>
         </div>
       ) : null}
       {paso === "pedir" ? (
         <form key="pedir" action={pedir} className="acceso-campos" noValidate>
           <CampoAcceso
-            etiqueta="Correo"
+            etiqueta="Correo institucional"
             name="correo"
             icono="correo"
             type="email"

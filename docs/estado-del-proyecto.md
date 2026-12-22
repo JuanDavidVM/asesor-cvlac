@@ -4,9 +4,9 @@ Documento de contexto para retomar el desarrollo del Backend en una sesión
 nueva. Resume lo construido, las decisiones tomadas con su razón, los hallazgos
 que corrigieron suposiciones equivocadas, y lo que sigue.
 
-**Última actualización:** 2026-12-01
-**Rama de trabajo:** `feature/backend-database-setup`
-**Responsable:** B · Backend
+**Última actualización:** 2026-12-22
+**Rama de trabajo:** `feature/trayecta`
+**Responsables:** A · Frontend y B · Backend
 
 ---
 
@@ -78,13 +78,36 @@ Repositorio: `https://github.com/JuanDavidVM/asesor-cvlac`
 | **Mejora** | Exportar el desarrollo web para el bot de carga | **Completada** |
 | **Mejora** | Quitar de `publicacion` las columnas del evento | **Completada** |
 
-**Verificación actual:** 195 pruebas en verde,
-`tsc --noEmit` limpio, `next build` correcto.
+**Verificación actual:** en [pruebas.md](pruebas.md).
 
 El 2026-12-01 Juan confirmó que probó sin problemas el restablecimiento de
 contraseña y el perfil con una sesión real.
 
 ---
+
+### 2026-12-22: interfaz Trayecta sobre este backend (`feature/trayecta`)
+
+Las pantallas nuevas leen y escriben en las tablas de este documento
+([ADR-0009](adr/0009-un-solo-modelo-de-datos.md)). Reemplazan a las de las
+entregas 1 a 5, que redirigen a su lugar de hoy. Los datos existentes sirven tal
+como están.
+
+| Se añadió | Dónde se explica |
+|---|---|
+| Bot de CvLAC como botón y como extensión, con el mismo código | [Llevar a CvLAC](asistente-cvlac.md) |
+| Grupos y semilleros de Unicamacho, al día desde GrupLAC | [ADR-0011](adr/0011-grupos-desde-gruplac.md) |
+| Camino a Junior, Asociado y Sénior, con requisitos oficiales | [ADR-0011](adr/0011-grupos-desde-gruplac.md) |
+| Seguimiento para quien administra, con permiso de cada persona | [ADR-0010](adr/0010-seguimiento-con-permiso.md) |
+| Recordatorios a Google, Outlook y Apple; edición, nota y aviso en la agenda | [Manual](manual-de-uso.md#8-recordatorios-y-calendario) |
+| Manual de uso, también en PDF | [Manual](manual-de-uso.md) |
+
+**Pendiente**
+
+- Aprobar y aplicar `0019` a `0022`, y publicar ([paso a paso](publicar.md)).
+- Poner al primer administrador y revisar el texto nuevo de `/privacidad`.
+- Probar el bot en el CvLAC real: hasta ahora solo contra una copia simulada.
+- Publicar la extensión en la tienda de Chrome (exige cuenta de desarrollador).
+- Asignar grupo a cinco semilleros: AthenIA, SETIAS, SIAP, IDEAS y SEMOSIMA.
 
 ## 3. Entorno
 
@@ -365,6 +388,8 @@ Component module`.
 ---
 
 ## 6. Mapa del código
+
+> Es el de la Entrega 1. El de hoy está en [arquitectura.md](arquitectura.md#3-estructura-del-código).
 
 ```
 src/

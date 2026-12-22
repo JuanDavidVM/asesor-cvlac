@@ -2,6 +2,8 @@
 export const MAXIMO_TITULO_PROFESIONAL = 200;
 export const MAXIMO_AREA_INVESTIGACION = 200;
 export const MAXIMO_INSTITUCION = 200;
+/** Clave de un grupo de Unicamacho, o el nombre de otro. */
+export const MAXIMO_GRUPO = 200;
 export const MAXIMO_RESUMEN = 2000;
 export const MAXIMO_NOMBRE_CITACIONES = 200;
 export const MAXIMO_AREA_CONOCIMIENTO = 200;

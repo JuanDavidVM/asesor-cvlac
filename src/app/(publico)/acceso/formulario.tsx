@@ -12,7 +12,7 @@ import { CampoAcceso, CampoContrasena, Privacidad, Sello } from "../piezas";
 const AVISOS: Record<string, string> = {
   restablecida: "Listo, tu contraseña cambió. Ingresa con la nueva.",
   salida: "Cerraste sesión. Hasta pronto.",
-  borrada: "Tu cuenta y tus datos se borraron.",
+  borrada: "Borramos tu cuenta y tus datos.",
 };
 
 export function FormularioIngreso({ correoInicial, aviso }: { correoInicial: string; aviso?: string | undefined }) {
@@ -38,17 +38,17 @@ export function FormularioIngreso({ correoInicial, aviso }: { correoInicial: str
     <>
       <Sello />
       <h1>Ingresar</h1>
-      <p className="bajada">Usa el correo con el que creaste tu cuenta.</p>
+      <p className="bajada">Usa tu correo institucional de Unicamacho.</p>
 
       {aviso && AVISOS[aviso] ? (
-        <div style={{ marginTop: 20 }}>
+        <div className="acceso-aviso">
           <Aviso tipo="ok">{AVISOS[aviso]}</Aviso>
         </div>
       ) : null}
 
       <form action={enviar} className="acceso-campos" noValidate>
         <CampoAcceso
-          etiqueta="Correo"
+          etiqueta="Correo institucional"
           name="correo"
           icono="correo"
           type="email"
@@ -62,8 +62,8 @@ export function FormularioIngreso({ correoInicial, aviso }: { correoInicial: str
         />
         <div>
           <CampoContrasena errores={error?.errores.contrasena} />
-          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
-            <Link href={`/recuperar${correo ? `?correo=${encodeURIComponent(correo)}` : ""}`} style={{ fontSize: 13 }}>
+          <div className="acceso-olvido">
+            <Link href={`/recuperar${correo ? `?correo=${encodeURIComponent(correo)}` : ""}`}>
               ¿Olvidaste tu contraseña?
             </Link>
           </div>

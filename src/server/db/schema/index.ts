@@ -23,6 +23,9 @@ import "@/server/solo-servidor";
  *  - Entrega 3: recordatorios y evidencias
  *  - Entrega 4: límite de escrituras por cuenta y autorizaciones de tratamiento de datos
  *  - Entrega 5: productos del catálogo genérico
+ *  - Portada: destacado (fotos y artículos que publica un administrador; es público)
+ *  - Administradores: administrador (el primero, desde la base; los demás, desde la app)
+ *  - Grupos: grupo (lo público de GrupLAC, sin nombres de personas)
  */
 
 export * from "./investigador";
@@ -36,3 +39,6 @@ export * from "./recordatorio";
 export * from "./evidencia";
 export * from "./limite-escritura";
 export * from "./autorizacion";
+export * from "./administrador";
+export * from "./destacado";
+export * from "./grupo";

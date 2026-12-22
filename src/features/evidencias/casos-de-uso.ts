@@ -14,6 +14,7 @@ import {
   type TipoArchivo,
 } from "@/features/evidencias/tipos";
 import type { DatosSubida } from "@/features/evidencias/validaciones";
+import { cerrarPorMotivo } from "@/features/recordatorios/casos-de-uso";
 import type { Almacen } from "@/server/almacen/almacen";
 import { esViolacionClaveForanea } from "@/server/db/errores";
 import { REGISTROS, TIPOS, existeRegistroPropio, type Ejecutor } from "@/server/db/registros";
@@ -241,7 +242,50 @@ export async function confirmarSubida({ db, usuarioId }: Contexto, almacen: Alma
     .update(evidencia)
     .set({ confirmadaEn: sql`coalesce(${evidencia.confirmadaEn}, now())` })
     .where(propia(usuarioId, id));
-  return leerConfirmada(db, usuarioId, id);
+  const lista = await leerConfirmada(db, usuarioId, id);
+  // Llegó el soporte que un recordatorio esperaba.
+  await cerrarPorMotivo({ db, usuarioId }, lista.registro.tipo, lista.registro.id, "soporte");
+  return lista;
+}
+
+/**
+ * Pasa una evidencia a otro registro propio. El archivo no se mueve: solo
+ * cambia a cuál pertenece, con el mismo tope por registro que al subirla.
+ */
+export async function moverEvidencia(
+  { db, usuarioId }: Contexto,
+  id: string,
+  destino: { registroTipo: TipoRegistro; registroId: string },
+): Promise<Evidencia> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select 1 from ${investigador} where ${investigador.id} = ${usuarioId} for update`);
+    const actual = await leerConfirmada(tx, usuarioId, id);
+    if (actual.registro.id === destino.registroId) return actual;
+    if (!(await existeRegistroPropio(tx, usuarioId, destino.registroTipo, destino.registroId))) throw errorRegistro();
+    const enRegistro = await tx.$count(
+      evidencia,
+      and(eq(evidencia.propietarioId, usuarioId), eq(ENLACE[destino.registroTipo], destino.registroId)),
+    );
+    if (enRegistro >= MAXIMO_POR_REGISTRO) throw new ErrorConflicto(`Este registro ya tiene ${MAXIMO_POR_REGISTRO} evidencias.`);
+    await tx.update(evidencia).set(enlaces(destino.registroTipo, destino.registroId)).where(propia(usuarioId, id));
+    await cerrarPorMotivo({ db: tx, usuarioId }, destino.registroTipo, destino.registroId, "soporte");
+    return leerConfirmada(tx, usuarioId, id);
+  });
+}
+
+/**
+ * El archivo completo, para verlo dentro de la app sin exponer la dirección del
+ * almacenamiento ni abrir su CORS a lecturas. Solo de lo propio y confirmado.
+ */
+export async function leerArchivo(
+  { db, usuarioId }: Contexto,
+  almacen: Almacen,
+  id: string,
+): Promise<{ nombre: string; tipo: TipoArchivo; datos: Uint8Array }> {
+  const fila = await leerFila(db, usuarioId, id);
+  if (!fila.confirmadaEn) throw new ErrorNoEncontrado(EVIDENCIA_NO_EXISTE);
+  const { datos } = await almacen.leer(fila.clave);
+  return { nombre: fila.nombre, tipo: fila.tipo, datos };
 }
 
 /** URL temporal que guarda el archivo con su nombre. Solo de lo propio y confirmado. */

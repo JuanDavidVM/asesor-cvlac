@@ -134,6 +134,34 @@
       "when": 1797829554214,
       "tag": "0018_quitar_columnas_evento",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797967654541,
+      "tag": "0019_portada_y_marcas",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797970698210,
+      "tag": "0020_grupo_y_seguimiento",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797971606060,
+      "tag": "0021_grupos_y_semilleros",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797972687167,
+      "tag": "0022_administradores",
+      "breakpoints": true
     }
   ]
 }

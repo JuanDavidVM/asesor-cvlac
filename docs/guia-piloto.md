@@ -3,14 +3,14 @@
 El piloto responde a la pregunta del [plan de trabajo](plan-de-trabajo.md):
 **¿el flujo ahorra trabajo antes de ampliar el alcance?** Según el
 [backlog](../BACKLOG.md), el producto vale si una persona identifica qué le falta
-y prepara una publicación para registrarla en CvLAC. La carga en CvLAC sigue
-siendo manual.
+y prepara una publicación para registrarla en CvLAC. La carga en CvLAC la
+confirma siempre la persona: copia los datos o los llena el bot, y ella guarda.
 
 ## Qué queremos saber
 
 | Pregunta | Cómo se responde |
 |---|---|
-| P1. ¿La persona entiende sola qué le falta a un producto para CvLAC? | Tarea 3: deja la publicación en «preparado» sin ayuda |
+| P1. ¿La persona entiende sola qué le falta a un producto para CvLAC? | Tarea 3: deja la publicación en «Listo» sin ayuda |
 | P2. ¿Preparar en Trayecta y después cargar en CvLAC le ahorra tiempo o vueltas? | Tarea 6 frente a su experiencia previa, y cuántas veces se detuvo a buscar un dato |
 | P3. ¿Lo volvería a usar para su próxima carga? | Cuestionario final |
 | P4. ¿Algo falla, confunde o se pierde? | Registro de fallos y observaciones |
@@ -26,6 +26,8 @@ siendo manual.
   quedan en la hoja de citas, que se borra al cerrar el informe.
 
 ## Antes de empezar
+
+A cada participante se le puede dar el [manual de uso](manual-de-uso.md).
 
 Técnico (Backend):
 
@@ -55,8 +57,8 @@ De la interfaz (Frontend):
 
 ### Guion de apertura (2 minutos)
 
-1. Qué es Trayecta: una ayuda para preparar la producción antes de cargarla a
-   mano en CvLAC. No se conecta con CvLAC ni envía nada a MinCiencias.
+1. Qué es Trayecta: una ayuda para preparar la producción y llevarla a CvLAC.
+   No pide la clave de CvLAC ni guarda nada allá por su cuenta.
 2. Se prueba la herramienta, no a la persona. Pedir que piense en voz alta.
 3. **Consentimiento del estudio:** se tomarán tiempos y notas sin su nombre; la
    cuenta y los datos que cree son suyos, y puede borrarlos al final desde «Mi
@@ -72,7 +74,7 @@ completó**.
 |---|---|---|
 | T1 | «Crea tu cuenta con tu correo institucional.» | Entra a Inicio tras verificar el código y autorizar los datos |
 | T2 | «Completa los datos generales de tu perfil que conozcas.» | Guarda el perfil al menos una vez |
-| T3 | «Registra la publicación que trajiste y déjala lista para CvLAC.» | Queda en «preparado», o la persona explica qué dato no tiene |
+| T3 | «Registra la publicación que trajiste y déjala lista para CvLAC.» | Queda en «Listo», o la persona explica qué dato no tiene |
 | T4 | «Adjunta el documento que la respalda.» (si lo trajo) | La evidencia aparece en la publicación |
 | T5 | «Crea un recordatorio para cargarla en CvLAC esta semana.» | El recordatorio aparece en Inicio |
 | T6 | «Ahora cárgala en CvLAC, usando lo que preparaste.» (opcional, con su sesión de CvLAC) | Guarda el producto en CvLAC y lo marca como reportado en Trayecta |
@@ -151,7 +153,7 @@ datos reales.
 | Campo | Contenido |
 |---|---|
 | Código y participante | F3, P2 |
-| Pantalla y dispositivo | `/publicaciones/nueva`, celular |
+| Pantalla y dispositivo | `/registros/nuevo`, celular |
 | Pasos | Lo mínimo para repetirlo, con datos ficticios |
 | Esperado y obtenido | |
 | Gravedad | **Bloquea** (no pudo seguir o perdió datos), **molesta** (siguió con ayuda o rodeo) o **cosmético** |
@@ -165,7 +167,7 @@ detiene el piloto hasta corregirlo.
 Tras la última sesión, el equipo llena una tabla con los tiempos, resultados y
 puntajes. **Se amplía el alcance** si se cumple todo esto:
 
-- Al menos el 70 % deja la publicación en «preparado» sin ayuda (P1).
+- Al menos el 70 % deja la publicación en «Listo» sin ayuda (P1).
 - La mitad o más dice que le ahorró trabajo, y en T6 hubo menos vueltas que las
   que la persona describe cuando carga directo (P2).
 - El puntaje SUS medio es de 68 o más, la media habitual (P3).

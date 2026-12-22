@@ -8,8 +8,10 @@ import {
   EVIDENCIA_NO_EXISTE,
   borrarEvidencia,
   confirmarSubida,
+  leerArchivo,
   leerEvidencia,
   listarEvidencias,
+  moverEvidencia,
   prepararSubida,
   urlDescarga,
 } from "@/features/evidencias/casos-de-uso";
@@ -62,6 +64,24 @@ export const ejecutarDescargarEvidencia = (dependencias: DependenciasEvidencias,
   operacionPrivada(dependencias, () => {
     const idValido = analizarId(id);
     return async (contexto) => ({ url: await urlDescarga(contexto, dependencias.obtenerAlmacen(), idValido) });
+  });
+
+const esquemaDestino = z.object(
+  { registroTipo: z.enum(TIPOS_REGISTRO, "Elige el registro de la lista."), registroId: z.uuid("Elige el registro de la lista.") },
+  "Elige el registro de la lista.",
+);
+
+export const ejecutarMoverEvidencia = (dependencias: DependenciasEvidencias, id: unknown, entrada: unknown) =>
+  escrituraPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    const destino = analizar(esquemaDestino, entrada);
+    return async (contexto) => ({ evidencia: await moverEvidencia(contexto, idValido, destino) });
+  });
+
+export const ejecutarDescargarArchivo = (dependencias: DependenciasEvidencias, id: unknown) =>
+  operacionPrivada(dependencias, () => {
+    const idValido = analizarId(id);
+    return (contexto) => leerArchivo(contexto, dependencias.obtenerAlmacen(), idValido);
   });
 
 export const ejecutarBorrarEvidencia = (dependencias: DependenciasEvidencias, id: unknown) =>

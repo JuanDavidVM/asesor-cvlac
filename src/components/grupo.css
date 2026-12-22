@@ -1,0 +1,26 @@
+/* Contenido de la ficha de un grupo. Doble clase: la portada tiene reglas propias para `p`, `ul` y `h3`. */
+.grupo-datos.grupo-datos { display: grid; gap: 20px; color: #0a1628; }
+.grupo-datos.grupo-datos :is(p, dl, dd, ul, h3) { margin: 0; padding: 0; }
+.grupo-datos.grupo-datos .grupo-que { font-size: 19px; line-height: 1.45; color: #0a1628; }
+.grupo-datos dl { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 12px 32px; }
+.grupo-datos dt { font-size: 14px; color: #4a5568; }
+.grupo-datos dd { font-size: 18px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.grupo-datos.grupo-datos h3 { font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.grupo-datos section { display: grid; gap: 10px; }
+.grupo-datos.grupo-datos ul { display: grid; gap: 6px; list-style: none; }
+.grupo-datos li { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 10px 14px; border-radius: 14px; background: #eef4fb; font-size: 16px; line-height: 1.35; }
+.grupo-datos li svg { flex: none; color: #004f9f; }
+.grupo-enlaces { display: flex; flex-wrap: wrap; gap: 8px; }
+.grupo-enlaces.grupo-enlaces a { flex: 1 1 210px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; border-radius: 99px; background: #e3edf8; color: #004f9f; font-size: 15px; font-weight: 550; text-decoration: none; transition: background 0.2s; }
+.grupo-enlaces a:hover { background: #d3e3f5; }
+.grupo-datos.grupo-datos .grupo-fuente { font-size: 13px; color: #4a5568; }
+@media (max-width: 480px) {
+  .grupo-datos dl { grid-template-columns: auto minmax(0, 1fr); }
+  .grupo-datos .grupo-area { grid-column: 1 / -1; }
+}
+.grupo-semillero span b { display: block; font-weight: 600; }
+.grupo-semillero > span { flex: 1; min-width: 0; font-size: 15px; }
+.grupo-semillero.grupo-semillero a { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; background: none; color: #004f9f; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.grupo-datos .grupo-produccion { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 20px; }
+.grupo-produccion div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.grupo-produccion.grupo-produccion dd { font-size: 24px; letter-spacing: -.02em; line-height: 1.1; }

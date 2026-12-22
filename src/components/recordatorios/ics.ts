@@ -70,15 +70,9 @@ function marcaUtc(ahora: Date): string {
   return ahora.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
 
-/** El archivo `.ics` completo, con saltos `\r\n`. */
-export function icsRecordatorio(r: EventoRecordatorio, { url, ahora = new Date() }: { url: string; ahora?: Date }): string {
+function evento(r: EventoRecordatorio, url: string, ahora: Date): string[] {
   const descripcion = [r.nota?.trim(), `En Trayecta: ${url}`].filter(Boolean).join("\n\n");
   const lineas = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Trayecta//Recordatorios//ES",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
     "BEGIN:VEVENT",
     `UID:recordatorio-${r.id}@trayecta`,
     `DTSTAMP:${marcaUtc(ahora)}`,
@@ -98,8 +92,37 @@ export function icsRecordatorio(r: EventoRecordatorio, { url, ahora = new Date()
       "END:VALARM",
     );
   }
-  lineas.push("END:VEVENT", "END:VCALENDAR");
+  return [...lineas, "END:VEVENT"];
+}
+
+/** Un archivo `.ics` con uno o varios recordatorios, con saltos `\r\n`. */
+export function icsRecordatorios(lista: readonly EventoRecordatorio[], { url, ahora = new Date() }: { url: string; ahora?: Date }): string {
+  const lineas = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Trayecta//Recordatorios//ES",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    ...lista.flatMap((r) => evento(r, url, ahora)),
+    "END:VCALENDAR",
+  ];
   return lineas.map(plegarLinea).join("\r\n") + "\r\n";
+}
+export const icsRecordatorio = (r: EventoRecordatorio, opciones: { url: string; ahora?: Date }) => icsRecordatorios([r], opciones);
+
+/** Enlace que abre Outlook en la web con el evento listo para guardar. Sin la nota. */
+export function enlaceOutlook(r: Pick<EventoRecordatorio, "titulo" | "fecha">, url: string): string {
+  const parametros = {
+    path: "/calendar/action/compose",
+    rru: "addevent",
+    subject: r.titulo,
+    startdt: r.fecha,
+    enddt: diaSiguiente(r.fecha),
+    allday: "true",
+    body: `Recordatorio de Trayecta: ${url}`,
+  };
+  // Outlook muestra los «+» tal cual: los espacios van como %20.
+  return `https://outlook.office.com/calendar/0/deeplink/compose?${Object.entries(parametros).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
 }
 
 /** Enlace que abre Google Calendar con el evento listo para guardar. Sin la nota. */

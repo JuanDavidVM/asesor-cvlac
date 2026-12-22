@@ -64,11 +64,13 @@ describirConBase("perfil del investigador", () => {
       tituloProfesional: null,
       areaInvestigacion: null,
       institucion: null,
+      grupo: null,
       resumen: null,
       nombreCitaciones: null,
       areasConocimiento: [],
       aportes: null,
       enlaces: {},
+      comparteAvanceEn: null,
       actualizadoEn: null,
     });
     expect(await filasDe(ana)).toBe(0);

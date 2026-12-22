@@ -1,6 +1,11 @@
 import { redirect } from "next/navigation";
 
-/** Ruta anterior al área privada actual. */
-export default function PanelPage() {
+import { exigirSesionEnRuta } from "@/server/auth/guardia";
+
+/** Ruta antigua: el panel ahora es el inicio. Comprueba sesión antes de redirigir. */
+export const dynamic = "force-dynamic";
+
+export default async function PanelPage() {
+  await exigirSesionEnRuta();
   redirect("/inicio");
 }

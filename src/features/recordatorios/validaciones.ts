@@ -3,7 +3,7 @@ import { z } from "zod";
 import { esFechaReal } from "@/features/comun/fechas";
 import { TIPOS_REGISTRO } from "@/features/comun/registros";
 import { textoObligatorio, textoOpcional } from "@/features/comun/texto";
-import { ANTELACIONES_AVISO, MAXIMOS } from "@/features/recordatorios/tipos";
+import { ANTELACIONES_AVISO, MAXIMOS, MOTIVOS } from "@/features/recordatorios/tipos";
 
 /**
  * Validación de servidor de un recordatorio. Módulo puro.
@@ -48,6 +48,7 @@ export const esquemaRecordatorio = z
       registroTipo: z.preprocess(vacioANulo, z.enum(TIPOS_REGISTRO, MENSAJE_REGISTRO).nullable()).optional(),
       registroId: z.preprocess(vacioANulo, z.uuid(MENSAJE_REGISTRO).nullable()).optional(),
       avisoDias,
+      motivo: z.preprocess(vacioANulo, z.enum(MOTIVOS, "El motivo no es válido.").nullable()).optional(),
     },
     "Los datos del recordatorio no son válidos.",
   )

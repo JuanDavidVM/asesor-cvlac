@@ -1,27 +1,43 @@
 import type { Metadata } from "next";
 
+import { hoyEnColombia } from "@/components/fechas";
 import { Aviso } from "@/components/ui";
-import { listarLineas } from "@/features/lineas/acciones";
 import { consultarPerfil } from "@/features/perfil/acciones";
 
-import { FormularioPerfil } from "./formulario";
-import { Lineas } from "./lineas";
+import { listarRegistros } from "@/features/registros/acciones";
+
+import { Perfil } from "./perfil";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 export const dynamic = "force-dynamic";
 
-export default async function PerfilPage() {
-  const [perfil, lineas] = await Promise.all([consultarPerfil(), listarLineas()]);
+export default async function PerfilPage({ searchParams }: { searchParams: Promise<{ grupo?: string }> }) {
+  const [{ grupo }, r, reg] = await Promise.all([searchParams, consultarPerfil(), listarRegistros()]);
   return (
-    <div className="contenedor pila" style={{ maxWidth: 860 }}>
-      <div className="encabezado" style={{ marginBottom: 0 }}>
-        <div>
-          <h1>Mi perfil</h1>
-          <p>Los datos generales que pide CvLAC. Tu nombre y correo vienen de tu cuenta.</p>
-        </div>
-      </div>
-      {perfil.ok ? <FormularioPerfil perfil={perfil.datos.perfil} /> : <Aviso tipo="error">{perfil.mensaje}</Aviso>}
-      {lineas.ok ? <Lineas lineas={lineas.datos.lineas} /> : <Aviso tipo="error">{lineas.mensaje}</Aviso>}
+    <div className="contenedor">
+      {r.ok ? (
+        <Perfil
+          registros={reg.ok ? reg.datos.registros : []}
+          hoy={hoyEnColombia()}
+          elegirGrupo={grupo === "1"}
+          perfil={{
+            nombre: r.datos.perfil.nombre,
+            correo: r.datos.perfil.correo,
+            tituloProfesional: r.datos.perfil.tituloProfesional ?? "",
+            areaInvestigacion: r.datos.perfil.areaInvestigacion ?? "",
+            institucion: r.datos.perfil.institucion ?? "",
+            grupo: r.datos.perfil.grupo ?? "",
+            comparte: r.datos.perfil.comparteAvanceEn !== null,
+            resumen: r.datos.perfil.resumen ?? "",
+            nombreCitaciones: r.datos.perfil.nombreCitaciones ?? "",
+            areasConocimiento: r.datos.perfil.areasConocimiento.join("\n"),
+            aportes: r.datos.perfil.aportes ?? "",
+            enlaces: r.datos.perfil.enlaces,
+          }}
+        />
+      ) : (
+        <Aviso tipo="error">{r.mensaje}</Aviso>
+      )}
     </div>
   );
 }

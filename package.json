@@ -12,6 +12,14 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "marcador:armar": "tsx scripts/armar-marcador.ts",
+    "extension:imagenes": "tsx scripts/imagenes-tienda.mts",
+    "extension:zip": "tsx scripts/empaquetar-extension.ts",
+    "prueba:marcador": "tsx tests/cvlac-simulado/marcador.mts",
+    "grupos:actualizar": "tsx scripts/grupos.mts",
+    "produccion:revisar": "tsx scripts/revisar-produccion.mts",
+    "manual": "tsx scripts/manual.mts",
+    "prueba:extension": "tsx tests/cvlac-simulado/extension.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/server/db/migrate.ts",
     "db:check": "drizzle-kit check",
@@ -19,6 +27,8 @@
     "db:verify": "tsx scripts/verificar-db.ts",
     "db:auth-local": "tsx scripts/preparar-neon-auth-local.ts",
     "auth:verificar": "tsx scripts/verificar-auth.ts",
+    "demo:db": "node -e \"require('fs').mkdirSync('.demo',{recursive:true})\" && pglite-server --db=.demo/pgdata --port=54329 --max-connections=20",
+    "demo:sembrar": "npm run db:auth-local && tsx scripts/sembrar-demo.ts",
     "evidencias:verificar": "tsx scripts/verificar-almacen.ts",
     "evidencias:limpiar": "tsx scripts/limpiar-evidencias.ts",
     "evidencias:cors": "tsx scripts/cors-evidencias.ts",
@@ -27,6 +37,7 @@
     "respaldo:restaurar": "tsx scripts/restaurar-respaldo.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@neon/auth": "^0.8.2",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
@@ -37,12 +48,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "^0.3.1",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "dotenv": "^17.4.2",
     "drizzle-kit": "^0.31.11",
+    "playwright-core": "^1.66.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.0",
     "vitest": "^5.1.1"

@@ -1,5 +1,7 @@
 # Pantallas de la Entrega 1
 
+> Histórico: estas pantallas se reemplazaron el 2026-12-22 ([ADR-0009](adr/0009-un-solo-modelo-de-datos.md)).
+
 Pantallas reales sobre el backend de `main`. El aspecto sigue la maqueta
 aprobada (propuesta B, «Trayecta»), tomada de la rama `feature/trayecta`, que es
 referencia visual: su modelo de datos no se usa.

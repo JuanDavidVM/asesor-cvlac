@@ -7,6 +7,7 @@ import {
   MAXIMO_AREA_CONOCIMIENTO,
   MAXIMO_AREA_INVESTIGACION,
   MAXIMO_AREAS_CONOCIMIENTO,
+  MAXIMO_GRUPO,
   MAXIMO_INSTITUCION,
   MAXIMO_NOMBRE_CITACIONES,
   MAXIMO_RESUMEN,
@@ -88,6 +89,7 @@ export const esquemaActualizarPerfil = z.preprocess(
         tituloProfesional: textoOpcional("El título profesional", MAXIMO_TITULO_PROFESIONAL),
         areaInvestigacion: textoOpcional("El área de investigación", MAXIMO_AREA_INVESTIGACION),
         institucion: textoOpcional("La institución", MAXIMO_INSTITUCION),
+        grupo: textoOpcional("El grupo de investigación", MAXIMO_GRUPO),
         resumen: textoOpcional("El resumen", MAXIMO_RESUMEN),
         nombreCitaciones: textoOpcional("El nombre en citaciones", MAXIMO_NOMBRE_CITACIONES),
         areasConocimiento: lista(

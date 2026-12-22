@@ -1,5 +1,7 @@
 # Pantallas de la Entrega 3
 
+> Histórico: estas pantallas se reemplazaron el 2026-12-22 ([ADR-0009](adr/0009-un-solo-modelo-de-datos.md)).
+
 Pantallas sobre el backend de las etapas 3.1 a 3.3
 ([contratos-entrega3.md](contratos-entrega3.md)), con el mismo aspecto que las
 entregas anteriores.
